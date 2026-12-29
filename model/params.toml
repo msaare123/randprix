@@ -1,0 +1,79 @@
+# Copyright 2026 msaare123
+# SPDX-License-Identifier: Apache-2.0
+
+# Ring values and limits, shared by the Python models, racer_model.v and the RTL.
+# Sources: docs/design/edge-racing-trng-architecture.md and racer-spice-results.md.
+
+clock_ns = 20.0
+
+[ring]
+close_ps = 300.0            # The edges close at once below this gap
+noise_ps = 0.5              # Thermal noise per lap; SPICE gave 0.9 to 2.1, this is the safe side
+flicker_ps = 0.0            # Mismatch change from race to race; SPICE gave 0.12 to 0.26
+miss_laps = 0.03            # Extra chance that the last lap is lost for one value of laps[0]
+ripple_ps = 200.0           # Delay from one lap counter bit to the next; an estimate, only for racer_model.v
+offset_sigma_ps = 20.0      # Untrimmed offset, 1 sigma over racers
+coarse_ps = 28.0            # Per step, -4 to 4
+medium_ps = 5.0             # Per step, -3 to 3
+choice_sigma_ps = 3.0       # Effect of one choice bit, 1 sigma
+
+[ring.lap_ps]
+typical = 4070.0            # 27 C, 1.2 V
+fast = 2710.0               # -40 C, 1.32 V
+slow = 6520.0               # 125 C, 1.08 V
+
+[trim]
+coarse_max = 4
+medium_max = 3
+choice_bits = 16
+
+[tuner]
+patterns = 64               # Choice patterns per search, the first one included
+coarse_below_sum = 31744    # Coarse step under 124 laps on average
+first_pattern = 0x5555      # Alternating choice bits, start of a full search
+lfsr_seed = 0xACE1          # After reset; the LFSR is never restarted
+lfsr_taps = 0xB400          # x^16 + x^14 + x^13 + x^11 + 1, right shift
+
+[output]
+min_usable = 1
+
+[race]
+timeout_clocks = 800
+
+[stop]
+bits = 5                    # Lap counter bits that stop_det compares
+equal = 4                   # Equal samples in a row that mean stopped
+
+[measure]
+races = 256
+diff_max = 255              # Limit of one lap difference in acc
+# The sums stop here, past every limit, so that their registers can be small
+acc_top = 16384             # 2^14
+sum_top = 786432            # 3 x 2^18
+tmo_top = 31
+stop_tmo = 9                # A calibration measurement ends at this many timeouts
+skip_select = 1             # Races ignored after stats changes racer
+
+[health]
+repeat_max = 61             # Fails when a bit repeats this many times, timeouts included
+window = 1024               # Bits per proportion window, and clean bits before opening
+proportion_max = 793        # Fails when the first bit of a window appears this often
+strikes = 2                 # Spread results in a row before a warning or failure
+
+# The sum limits have one value per MINLAPS level, 0 to 3: at least 960, 1300,
+# 1700 or 2000 laps on average. Warning and fail follow in the same proportion.
+[limits.accept]
+acc_min = 12750
+sum_min = [245800, 332800, 435200, 512000]
+sum_max = [563200, 768000, 768000, 768000]     # 2200 or 3000 laps, only for speed
+tmo_max = 8
+
+[limits.warning]            # Below acc or sum, or above tmo
+acc_min = 6272
+sum_min = [193000, 261376, 341760, 401920]     # 754, 1021, 1335, 1570 laps
+tmo_max = 8
+
+[limits.fail]
+acc_min = 4608
+sum_min = [174300, 236032, 308480, 363008]     # 681, 922, 1205, 1418 laps
+tmo_max = 16

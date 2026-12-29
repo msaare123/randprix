@@ -1,0 +1,43 @@
+{
+  "//": "LibreLane settings that turn racer.v into a macro. The netlist is final: nothing may be added, resized or removed.",
+  "DESIGN_NAME": "racer",
+  "VERILOG_FILES": ["dir::racer.v", "dir::racer_half.v", "dir::racer_stage.v"],
+  "CLOCK_PORT": null,
+  "RUN_LINTER": false,
+
+  "//": "No tool may touch a ring net",
+  "RSZ_DONT_TOUCH_RX": ".*",
+  "RUN_POST_GPL_DESIGN_REPAIR": false,
+  "RUN_POST_CTS_RESIZER_TIMING": false,
+  "RUN_CTS": false,
+  "RUN_ANTENNA_REPAIR": false,
+
+  "//": "Half B is half A turned by 180 degrees, cell by cell and wire by wire. See layout_place.py and layout_route.py",
+  "meta": {
+    "flow": "Classic",
+    "substituting_steps": {
+      "+OpenROAD.DetailedPlacement": "Racer.Place",
+      "OpenROAD.DetailedRouting": "Racer.Route"
+    }
+  },
+
+  "//": "Size in um: 16 rows of 3.78 and 126 sites of 0.48. The cells fill 58% of it",
+  "FP_SIZING": "absolute",
+  "DIE_AREA": "0 0 60.48 60.48",
+  "TOP_MARGIN_MULT": 1,
+  "BOTTOM_MARGIN_MULT": 1,
+  "LEFT_MARGIN_MULT": 2,
+  "RIGHT_MARGIN_MULT": 2,
+  "PL_TARGET_DENSITY_PCT": 70,
+
+  "//": "One VPWR and one VGND column on Metal4, 4.1 apart like the stripes of the tile, and on whole tracks of 0.48. Signals stay on Metal1 to Metal3.",
+  "VDD_PIN": "VPWR",
+  "GND_PIN": "VGND",
+  "RT_MAX_LAYER": "Metal3",
+  "PDN_MULTILAYER": false,
+  "PDN_EXTEND_TO": "boundary",
+  "PDN_VWIDTH": 2.1,
+  "PDN_VSPACING": 2.0,
+  "PDN_VPITCH": 50.0,
+  "PDN_VOFFSET": 26.88
+}

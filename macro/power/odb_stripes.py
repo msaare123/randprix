@@ -1,0 +1,300 @@
+# Source: https://github.com/kdp1965/ihp-um-janestreet-prism (Apache-2.0, (c) Ken Pettit)
+# Changed for Randprix: the parts for IHP SRAM macros are removed.
+#
+# Extend the tile's vertical power stripes across every hard macro.
+#
+# The Tiny Tapeout CMOS5L tile has a single-layer PDN (Metal4 stripes, no
+# horizontal straps), so a macro's Metal4 power pins can only be reached by a
+# tile stripe running straight over them. pdngen trims its stripes around
+# macros; this step draws each macro's VPWR/VGND pin columns from the bottom
+# to the top of the core as tile stripes (and tile power pins), which bridges
+# the gap and lands exactly on the macro pins. It warns if a macro pin column
+# is not aligned with an existing tile stripe.
+#
+# It finishes by leaving exactly one full-height box per stripe x: the
+# abstract LEF turns every Metal4 power box into a PORT rect, and the Tiny
+# Tapeout pin check rejects a power port rect that stops short of either
+# edge (pdngen's segments between the macros of a column, and its channel
+# repair stripe beside a macro; see tidy()).
+
+import click
+import odb
+from reader import click_odb
+
+
+@click.command()
+@click.option("--layer", default="Metal4", help="Vertical PDN layer of the tile")
+@click.option("--clearance", "clearance_um", default=0.24, type=float, help="Spacing (um) kept between a drawn stripe and the other net's macro rails / tile pins on the stripe layer")
+@click.option("--pin-face-margin", default=3.0, type=float, help="No rail via stack within this distance (um) of a macro edge that carries pins: "
+              "the stack's landing patches would sit on the pins' escape route (an unfixable short)")
+@click_odb
+def extend(reader, layer, clearance_um, pin_face_margin):
+    block = reader.block
+    tech = reader.tech
+    m = tech.findLayer(layer)
+    core = block.getCoreArea()
+    ylo, yhi = core.yMin(), core.yMax()
+    dbu = block.getDefUnits()
+
+    # pdngen's via masters by layer pair (bottom -> top)
+    routing = sorted((l for l in tech.getLayers() if l.getType() == "ROUTING"), key=lambda l: l.getRoutingLevel())
+    names = [l.getName() for l in routing]
+    by_pair = {}
+    for v in block.getVias():
+        if v.getBottomLayer() is not None and v.getTopLayer() is not None:
+            by_pair.setdefault((v.getBottomLayer().getName(), v.getTopLayer().getName()), []).append(v)
+
+    def stack(lo, hi, pick):
+        """one via master per layer pair from lo up to hi"""
+        out = []
+        for a, b in zip(names[names.index(lo):names.index(hi)], names[names.index(lo) + 1:names.index(hi) + 1]):
+            cands = by_pair.get((a, b), [])
+            if not cands:
+                print(f"[WARNING] no via master between {a} and {b} in the design: stacks through it are skipped")
+                return []
+            out.append(pick(cands))
+        return out
+
+    def height(v):
+        bb = v.getBBox()
+        return bb.yMax() - bb.yMin()
+
+    # The stacks that join a Metal1 rail to a stripe (rail-sized, one cut row)
+    rail_vias = stack("Metal1", layer, lambda c: min(c, key=height))
+    print(f"[INFO] rail via stack: {' + '.join(v.getName() for v in rail_vias) or 'none'}")
+
+    # Signal pins of the tile on the stripe layer: a stripe may not sit under one
+    pin_xs = []
+    for bterm in block.getBTerms():
+        if bterm.getSigType() in ("POWER", "GROUND"):
+            continue
+        for bpin in bterm.getBPins():
+            for box in bpin.getBoxes():
+                if box.getTechLayer() is not None and box.getTechLayer().getName() == layer:
+                    pin_xs.append((box.xMin(), box.xMax()))
+
+    # The rails of every macro on the stripe layer (per net), so a stripe drawn
+    # for one macro can be checked against all the others it crosses.
+    macro_rails = {"VPWR": [], "VGND": []}
+    for inst in block.getInsts():
+        master = inst.getMaster()
+        if not master.isBlock():
+            continue
+        ox = inst.getBBox().xMin()
+        for nn in ("VPWR", "VGND"):
+            mterm = master.findMTerm(nn)
+            if mterm is None:
+                continue
+            for mpin in mterm.getMPins():
+                for box in mpin.getGeometry():
+                    if box.getTechLayer().getName() == layer:
+                        macro_rails[nn].append((ox + box.xMin(), ox + box.xMax()))
+    clearance = int(clearance_um * dbu)      # spacing on the stripe layer (0.24 um for a 2.1 um Metal4 wire, 1.64 on TopMetal1)
+
+    # Macro edges that carry signal pins (x range, y of the edge): no rail via
+    # stack may land within pin_face_margin of them.  A stack's Metal1-Metal3
+    # patches are 1.9 um wide and sit on the row rail 1-2 um beyond the edge,
+    # exactly where the pins' escape wires must go; the router then has no
+    # legal connection for those pins (the stuck single short of run g2_8x4).
+    pin_faces = []
+    edge_tol = int(3.0 * dbu)
+    for inst in block.getInsts():
+        if not inst.getMaster().isBlock():
+            continue
+        ib = inst.getBBox()
+        top = bottom = 0
+        for it in inst.getITerms():
+            if it.getMTerm().getSigType() != "SIGNAL":
+                continue
+            bb = it.getBBox()
+            if ib.yMax() - bb.yMax() <= edge_tol:
+                top += 1
+            if bb.yMin() - ib.yMin() <= edge_tol:
+                bottom += 1
+        if top:
+            pin_faces.append((ib.xMin(), ib.xMax(), ib.yMax()))
+        if bottom:
+            pin_faces.append((ib.xMin(), ib.xMax(), ib.yMin()))
+    face_margin = int(pin_face_margin * dbu)
+
+    def near_pin_face(x, y):
+        return any(fx0 - face_margin <= x <= fx1 + face_margin and abs(y - fy) <= face_margin for fx0, fx1, fy in pin_faces)
+
+    def clear_of_rails(x0, x1, nn):
+        other = "VGND" if nn == "VPWR" else "VPWR"
+        return all(x1 + clearance <= r0 or x0 - clearance >= r1 for (r0, r1) in macro_rails[other])
+
+    def clear_of_pins(x0, x1):
+        return all(x1 + clearance <= px0 or x0 - clearance >= px1 for (px0, px1) in pin_xs)
+
+    full_tol = int(1.0 * dbu)
+
+    def is_full(b):
+        return b.yMin() <= ylo + full_tol and b.yMax() >= yhi - full_tol
+
+    def xkey(b):
+        return int(((b.xMin() + b.xMax()) // 2) // (0.01 * dbu))   # stripe centre, 0.01 um bins
+
+    def tidy(net_name, swire, bpin, rails):
+        """Leave exactly one full-height stripe box (and one pin box) per
+        stripe x.  The abstract LEF exports every Metal4 power box as a PORT
+        rect and the Tiny Tapeout pin check rejects any power port rect that
+        does not reach within 10 um of both the bottom and the top edge, so:
+          - where a full-height stripe exists, drop the partial-height
+            segments pdngen left in the gaps between the macros of a column,
+            and the duplicate full-height copies drawn once per macro;
+          - where only partial-height segments exist (pdngen's channel repair
+            beside a macro whose halo pushes the rows past the grid stripe),
+            replace them by one full-height stripe and give it rail vias on
+            every row it newly crosses.
+        Vias are never removed: a via on a dropped segment still lands on the
+        full-height stripe at the same x."""
+        boxes = [
+            b for b in swire.getWires()
+            if b.getTechLayer() is not None and b.getTechLayer().getName() == layer
+            and (b.yMax() - b.yMin()) > (b.xMax() - b.xMin())
+        ]
+        vias = [b for b in swire.getWires() if b.getTechLayer() is None]
+        pboxes = []
+        if bpin is not None:
+            pboxes = [
+                p for p in bpin.getBoxes()
+                if p.getTechLayer() is not None and p.getTechLayer().getName() == layer
+                and (p.yMax() - p.yMin()) > (p.xMax() - p.xMin())
+            ]
+        groups, pgroups = {}, {}
+        for b in boxes:
+            groups.setdefault(xkey(b), []).append(b)
+        for p in pboxes:
+            pgroups.setdefault(xkey(p), []).append(p)
+        dropped = extended = pins_dropped = orphans = 0
+        for k, sb in sorted(groups.items()):
+            x0 = min(b.xMin() for b in sb)
+            x1 = max(b.xMax() for b in sb)
+            cx = (x0 + x1) // 2
+            full = [b for b in sb if is_full(b)]
+            if full:
+                keep = max(full, key=lambda b: b.yMax() - b.yMin())
+                for b in sb:
+                    if b is not keep:
+                        odb.dbSBox_destroy(b)
+                        dropped += 1
+            else:
+                if not (clear_of_rails(x0, x1, net_name) and clear_of_pins(x0, x1)):
+                    print(f"[WARNING] {net_name}: partial-height stripe at x={cx/dbu:.2f} um is blocked from running "
+                          f"full height; the Tiny Tapeout pin check will reject its pin boxes")
+                    continue
+                for b in sb:
+                    odb.dbSBox_destroy(b)
+                keep = odb.dbSBox_create(swire, m, x0, ylo, x1, yhi, "STRIPE")
+                have = [(v.yMin() + v.yMax()) // 2 for v in vias if abs((v.xMin() + v.xMax()) // 2 - cx) < 0.5 * dbu]
+                new_vias = 0
+                for r in rails:
+                    if r.xMin() <= cx <= r.xMax():
+                        ry = (r.yMin() + r.yMax()) // 2
+                        if near_pin_face(cx, ry):
+                            continue
+                        if not any(abs(h - ry) < 0.3 * dbu for h in have):
+                            for via in rail_vias:
+                                odb.dbSBox_create(swire, via, cx, ry, "STRIPE")
+                            new_vias += 1
+                extended += 1
+                print(f"[INFO] {net_name}: {len(sb)} partial-height segments at x={cx/dbu:.2f} um replaced by one "
+                      f"full-height stripe (+{new_vias} rail via stacks)")
+            if bpin is not None:
+                for p in pgroups.pop(k, []):
+                    odb.dbBox_destroy(p)
+                    pins_dropped += 1
+                odb.dbBox_create(bpin, m, keep.xMin(), keep.yMin(), keep.xMax(), keep.yMax())
+                pins_dropped -= 1
+        for k, ps in pgroups.items():           # pin boxes with no stripe under them
+            for p in ps:
+                odb.dbBox_destroy(p)
+                orphans += 1
+        print(f"[INFO] {net_name}: tidy: {dropped} redundant stripe segments dropped, {extended} partial-height "
+              f"stripes extended to full height, {pins_dropped} duplicate and {orphans} orphan pin boxes dropped, "
+              f"{len(groups)} stripes remain")
+
+    for net_name in ("VPWR", "VGND"):
+        net = block.findNet(net_name)
+        if net is None:
+            raise click.ClickException(f"net {net_name} not found")
+        swires = net.getSWires()
+        swire = swires[0] if swires else odb.dbSWire_create(net, "ROUTED")
+        stripes = [
+            b for b in swire.getWires()
+            if b.getTechLayer() is not None  # via boxes carry no layer
+            and b.getTechLayer().getName() == layer
+            and (b.yMax() - b.yMin()) > (b.xMax() - b.xMin())
+        ]
+        rails = [
+            b for b in swire.getWires()
+            if b.getTechLayer() is not None
+            and b.getTechLayer().getName() == "Metal1"
+            and (b.xMax() - b.xMin()) > (b.yMax() - b.yMin())
+        ]
+        bpin = None
+        for bterm in net.getBTerms():
+            pins = bterm.getBPins()
+            if pins:
+                bpin = pins[0]
+                break
+        added = 0
+        for inst in block.getInsts():
+            master = inst.getMaster()
+            if not master.isBlock():
+                continue
+            if inst.getOrient() not in ("R0", "MX"):
+                raise click.ClickException(
+                    f"{inst.getName()} is placed with orientation {inst.getOrient()}; "
+                    "only R0 (N) and MX (FS) are supported by this step"
+                )
+            ib = inst.getBBox()
+            ox, oy = ib.xMin(), ib.yMin()  # macro origin in tile coordinates
+
+            mterm = master.findMTerm(net_name)
+            if mterm is None:
+                print(f"[WARNING] macro {inst.getName()} has no pin {net_name}")
+                continue
+            # R0 (N) or MX (FS, flipped about the x axis): both keep the pin
+            # x positions, and the stripes drawn here span the full core height
+            # so the pins' y positions do not matter.
+            for mpin in mterm.getMPins():
+                for box in mpin.getGeometry():
+                    if box.getTechLayer().getName() != layer:
+                        continue
+                    r = odb.Rect(ox + box.xMin(), oy + box.yMin(), ox + box.xMax(), oy + box.yMax())
+                    cx = (r.xMin() + r.xMax()) / 2
+                    if not all(r.xMax() + clearance <= px0 or r.xMin() - clearance >= px1 for (px0, px1) in pin_xs):
+                        print(f"[WARNING] {inst.getName()} {net_name} rail at x={cx/dbu:.2f} um sits under a tile signal "
+                              f"pin: no full-height stripe on it (fed through the macro's row rails)")
+                        continue
+                    nearest = min(
+                        (abs((e.xMin() + e.xMax()) / 2 - cx) for e in stripes), default=None
+                    )
+                    if nearest is None or nearest > 0.05 * dbu:
+                        print(
+                            f"[WARNING] {inst.getName()} {net_name} pin column at x={cx/dbu:.3f} um is "
+                            f"{'not near any' if nearest is None else f'{nearest/dbu:.3f} um off the nearest'} tile stripe"
+                        )
+                    odb.dbSBox_create(swire, m, r.xMin(), ylo, r.xMax(), yhi, "STRIPE")
+                    if bpin is not None:
+                        odb.dbBox_create(bpin, m, r.xMin(), ylo, r.xMax(), yhi)
+                    added += 1
+        print(f"[INFO] {net_name}: {len(stripes)} tile stripes kept, {added} full-height stripes added over macro pin columns")
+
+        # pdngen's own rail stacks (and any patches) inside a pin-face band go too
+        cleared = 0
+        for b in list(swire.getWires()):
+            lyr = b.getTechLayer()
+            is_via = lyr is None
+            is_patch = (not is_via) and lyr.getName() not in (layer, "Metal1") and (b.xMax() - b.xMin()) < (b.yMax() - b.yMin()) * 8
+            if (is_via or is_patch) and near_pin_face((b.xMin() + b.xMax()) // 2, (b.yMin() + b.yMax()) // 2):
+                odb.dbSBox_destroy(b); cleared += 1
+        print(f"[INFO] {net_name}: {cleared} via / patch shapes removed from the {pin_face_margin} um bands beside {len(pin_faces)} macro pin faces")
+
+        tidy(net_name, swire, bpin, rails)
+
+
+if __name__ == "__main__":
+    extend()

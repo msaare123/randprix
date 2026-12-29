@@ -1,0 +1,16 @@
+/*
+ * Copyright 2026 msaare123
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+// Project-wide Verilator exceptions. Everything else is waived in the code.
+`verilator_config
+
+// Unused outputs are connected to () on purpose (rule L6)
+lint_off -rule PINCONNECTEMPTY
+
+// Shared parameters are not used in every module
+lint_off -rule UNUSEDPARAM
+
+// Tiny Tapeout fixes both the file name and the module name (rule F2)
+lint_off -rule DECLFILENAME -file "*src/project.v"

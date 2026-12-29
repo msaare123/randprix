@@ -1,0 +1,31 @@
+# Copyright 2026 msaare123
+# SPDX-License-Identifier: Apache-2.0
+
+name: model
+on: [push, workflow_dispatch]
+jobs:
+  model:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - name: Setup python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+
+      - name: Test the models
+        run: make test model
+
+      - name: Install yosys
+        run: sudo apt-get update && sudo apt-get install -y yosys
+
+      - name: Compare the racer netlist with the simulated ring
+        run: make test racer
+
+      - name: Prove the rules of the control logic
+        run: make test formal

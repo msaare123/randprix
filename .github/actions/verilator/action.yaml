@@ -1,0 +1,39 @@
+# Copyright 2026 msaare123
+# SPDX-License-Identifier: Apache-2.0
+
+# Ubuntu 26.04 has Verilator 5.032. The library cells of the gate-level test need
+# 5.036, as does cocotb. The first run builds it, later ones take it from the cache
+name: verilator
+description: Verilator from source
+inputs:
+  version:
+    description: Tag of the Verilator repository
+    default: v5.050
+runs:
+  using: composite
+  steps:
+    - name: Install packages
+      shell: bash
+      run: sudo apt-get update && sudo apt-get install -y git help2man perl python3 make autoconf g++ flex bison libfl2 libfl-dev zlib1g zlib1g-dev
+
+    - name: Restore Verilator
+      id: cache
+      uses: actions/cache@v6
+      with:
+        path: ~/verilator
+        key: verilator-${{ inputs.version }}-${{ runner.os }}-${{ runner.arch }}-${{ env.ImageOS }}
+
+    - name: Build Verilator
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        git clone --depth 1 -b ${{ inputs.version }} https://github.com/verilator/verilator "$RUNNER_TEMP/verilator"
+        cd "$RUNNER_TEMP/verilator"
+        autoconf
+        ./configure --prefix="$HOME/verilator"
+        make -j"$(nproc)"
+        make install
+
+    - name: Use it
+      shell: bash
+      run: echo "$HOME/verilator/bin" >> "$GITHUB_PATH"

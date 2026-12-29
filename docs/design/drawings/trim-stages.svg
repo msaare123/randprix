@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" width="760" height="262" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Each trim stage picks one of two NAND gates">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8A8A85"/></marker></defs>
+<rect width="760" height="262" fill="#FFFFFF"/>
+<text x="24" y="30" font-size="15" fill="#222222" text-anchor="start" font-weight="600">Each trim stage picks one of two NAND gates</text>
+<path d="M24 120H38" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M86 90H38V150H86" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M74 110H86" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M74 170H86" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M132 100H148V120H162" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M132 160H148V140H162" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M208 130H230" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M86 80H104A20 20 0 0 1 104 120H86Z" fill="none" stroke="#222222" stroke-width="1.5"/>
+<circle cx="128" cy="100" r="4" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M86 140H104A20 20 0 0 1 104 180H86Z" fill="none" stroke="#222222" stroke-width="1.5"/>
+<circle cx="128" cy="160" r="4" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M162 110H180A20 20 0 0 1 180 150H162Z" fill="none" stroke="#222222" stroke-width="1.5"/>
+<circle cx="204" cy="130" r="4" fill="none" stroke="#222222" stroke-width="1.5"/>
+<text x="102" y="104" font-size="11.5" fill="#222222" text-anchor="middle" font-weight="400">2-in</text>
+<text x="102" y="164" font-size="11.5" fill="#222222" text-anchor="middle" font-weight="400">3-in</text>
+<text x="61" y="127" font-size="11.5" fill="#5E5E5E" text-anchor="middle" font-weight="400">not sel</text>
+<text x="64" y="187" font-size="11.5" fill="#5E5E5E" text-anchor="middle" font-weight="400">sel</text>
+<text x="127" y="214" font-size="13" fill="#222222" text-anchor="middle" font-weight="600">Coarse</text>
+<text x="127" y="232" font-size="11.5" fill="#5E5E5E" text-anchor="middle" font-weight="400">2 or 3 inputs, 28 ps</text>
+<path d="M268 120H282" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M330 90H282V150H330" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M318 110H330" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M318 170H330" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M376 100H392V120H406" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M376 160H392V140H406" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M452 130H474" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M330 80H348A20 20 0 0 1 348 120H330Z" fill="none" stroke="#222222" stroke-width="1.5"/>
+<circle cx="372" cy="100" r="4" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M330 140H348A20 20 0 0 1 348 180H330Z" fill="none" stroke="#222222" stroke-width="1.5"/>
+<circle cx="372" cy="160" r="4" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M406 110H424A20 20 0 0 1 424 150H406Z" fill="none" stroke="#222222" stroke-width="1.5"/>
+<circle cx="448" cy="130" r="4" fill="none" stroke="#222222" stroke-width="1.5"/>
+<text x="346" y="104" font-size="11.5" fill="#222222" text-anchor="middle" font-weight="400">x1</text>
+<text x="346" y="164" font-size="11.5" fill="#222222" text-anchor="middle" font-weight="400">x2</text>
+<text x="305" y="127" font-size="11.5" fill="#5E5E5E" text-anchor="middle" font-weight="400">not sel</text>
+<text x="308" y="187" font-size="11.5" fill="#5E5E5E" text-anchor="middle" font-weight="400">sel</text>
+<text x="371" y="214" font-size="13" fill="#222222" text-anchor="middle" font-weight="600">Medium</text>
+<text x="371" y="232" font-size="11.5" fill="#5E5E5E" text-anchor="middle" font-weight="400">small or larger, 5 ps</text>
+<path d="M512 120H526" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M574 90H526V150H574" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M562 110H574" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M562 170H574" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M620 100H636V120H650" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M620 160H636V140H650" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M696 130H718" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+<path d="M574 80H592A20 20 0 0 1 592 120H574Z" fill="none" stroke="#222222" stroke-width="1.5"/>
+<circle cx="616" cy="100" r="4" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M574 140H592A20 20 0 0 1 592 180H574Z" fill="none" stroke="#222222" stroke-width="1.5"/>
+<circle cx="616" cy="160" r="4" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M650 110H668A20 20 0 0 1 668 150H650Z" fill="none" stroke="#222222" stroke-width="1.5"/>
+<circle cx="692" cy="130" r="4" fill="none" stroke="#222222" stroke-width="1.5"/>
+<text x="590" y="104" font-size="11.5" fill="#222222" text-anchor="middle" font-weight="400">x1</text>
+<text x="590" y="164" font-size="11.5" fill="#222222" text-anchor="middle" font-weight="400">x1</text>
+<text x="549" y="127" font-size="11.5" fill="#5E5E5E" text-anchor="middle" font-weight="400">not sel</text>
+<text x="552" y="187" font-size="11.5" fill="#5E5E5E" text-anchor="middle" font-weight="400">sel</text>
+<text x="615" y="214" font-size="13" fill="#222222" text-anchor="middle" font-weight="600">Choice</text>
+<text x="615" y="232" font-size="11.5" fill="#5E5E5E" text-anchor="middle" font-weight="400">equal pair, random difference</text>
+</svg>

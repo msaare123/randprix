@@ -1,0 +1,86 @@
+{
+  "//": "Settings of this chip. scripts/config.py puts them on top of config_tt.json, the template of Tiny Tapeout, and writes config.json. Paths are relative to src/.",
+
+  "//": "Paddock fills the chip to about 82%, too much for the 60 of the template",
+  "PL_TARGET_DENSITY_PCT": 86,
+
+  "//": "Every gated clock gets its own clock tree. The default root, a buf_16, would make these many small trees much larger",
+  "CTS_ROOT_BUFFER": "sg13cmos5l_buf_4",
+
+  "//": "The latches of Paddock need their own timing rules, for the layout and for the final check",
+  "PNR_SDC_FILE": "dir::latches.sdc",
+  "SIGNOFF_SDC_FILE": "dir::latches.sdc",
+
+  "//": "Small instead of fast: at 50 MHz there is time to spare. Registers of 8 bits or more that share an enable get one clock gate instead of a mux per bit.",
+  "SYNTH_STRATEGY": "AREA 0",
+  "SYNTH_CLOCKGATE_POSEDGE_ICG": "sg13cmos5l_lgcp_1/GATE/CLK/GCLK",
+  "SYNTH_CLOCKGATE_MIN_WIDTH": 8,
+
+  "//": "Power stripes on whole wiring tracks of 0.48. The template has 50.0",
+  "PDN_VPITCH": 49.92,
+
+  "//": "Two racer macros. They and the power stripes stand on whole wiring tracks of 0.48, and every racer has one VPWR and one VGND stripe on its power columns. ROUTING_OBSTRUCTIONS keeps other Metal4 off the rings.",
+  "PDN_VOFFSET": 10.08,
+  "meta": {
+    "flow": "Classic",
+    "substituting_steps": {
+      "+OpenROAD.GeneratePDN": "Project.ExtendPowerStripes"
+    }
+  },
+  "MACROS": {
+    "racer": {
+      "instances": {
+        "trng_core_inst.g_racer[0].racer_ch_inst.racer_inst": {
+          "location": [
+            35.04,
+            124.74
+          ],
+          "orientation": "N"
+        },
+        "trng_core_inst.g_racer[1].racer_ch_inst.racer_inst": {
+          "location": [
+            134.88,
+            124.74
+          ],
+          "orientation": "N"
+        }
+      },
+      "gds": [
+        "dir::../macro/racer/layout/racer.gds"
+      ],
+      "lef": [
+        "dir::../macro/racer/layout/racer.lef"
+      ],
+      "vh": [
+        "dir::../macro/racer/layout/racer.vh"
+      ],
+      "spef": {
+        "nom_*": [
+          "dir::../macro/racer/layout/racer.spef"
+        ]
+      },
+      "lib": {
+        "*_typ_*": [
+          "dir::../macro/racer/layout/racer__nom_typ_1p20V_25C.lib"
+        ],
+        "*_fast_*": [
+          "dir::../macro/racer/layout/racer__nom_fast_1p32V_m40C.lib"
+        ],
+        "*_slow_*": [
+          "dir::../macro/racer/layout/racer__nom_slow_1p08V_125C.lib"
+        ]
+      }
+    }
+  },
+  "PDN_MACRO_CONNECTIONS": [
+    ".*racer_inst VPWR VGND VPWR VGND"
+  ],
+  "PDN_CFG": "dir::../macro/power/pdn_cfg.tcl",
+  "ERROR_ON_PDN_VIOLATIONS": 0,
+  "ROUTING_OBSTRUCTIONS": [
+    "Metal4 35.04 124.74 61.32 185.22",
+    "Metal4 68.52 124.74 95.52 185.22",
+    "Metal4 134.88 124.74 161.16 185.22",
+    "Metal4 168.36 124.74 195.36 185.22"
+  ]
+}

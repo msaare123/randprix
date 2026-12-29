@@ -1,0 +1,5163 @@
+*SPEF "ieee 1481-1999"
+*DESIGN "racer"
+*DATE "12:18:32 Monday December 28, 2026"
+*VENDOR "The OpenROAD Project"
+*PROGRAM "OpenROAD"
+*VERSION "lln-26.4.post5"
+*DESIGN_FLOW "NAME_SCOPE LOCAL" "PIN_CAP NONE"
+*DIVIDER /
+*DELIMITER :
+*BUS_DELIMITER []
+*T_UNIT 1 NS
+*C_UNIT 1 PF
+*R_UNIT 1 OHM
+*L_UNIT 1 HENRY
+
+*NAME_MAP
+*51 ak
+*52 bk
+*3 clr
+*53 clr_n
+*54 dummy
+*55 dummy_n
+*56 half_a_inst\.g_group\[0\]\.choice_0
+*57 half_a_inst\.g_group\[0\]\.choice_0_inst\.in
+*58 half_a_inst\.g_group\[0\]\.choice_0_inst\.path_0
+*59 half_a_inst\.g_group\[0\]\.choice_0_inst\.path_1
+*60 half_a_inst\.g_group\[0\]\.choice_0_inst\.sel_n
+*61 half_a_inst\.g_group\[0\]\.choice_1
+*62 half_a_inst\.g_group\[0\]\.choice_1_inst\.path_0
+*63 half_a_inst\.g_group\[0\]\.choice_1_inst\.path_1
+*64 half_a_inst\.g_group\[0\]\.choice_1_inst\.sel_n
+*65 half_a_inst\.g_group\[0\]\.coarse_inst\.in
+*66 half_a_inst\.g_group\[0\]\.coarse_inst\.out
+*67 half_a_inst\.g_group\[0\]\.coarse_inst\.path_0
+*68 half_a_inst\.g_group\[0\]\.coarse_inst\.path_1
+*69 half_a_inst\.g_group\[0\]\.coarse_inst\.sel_n
+*70 half_a_inst\.g_group\[0\]\.g_medium\.medium_inst\.path_0
+*71 half_a_inst\.g_group\[0\]\.g_medium\.medium_inst\.path_1
+*72 half_a_inst\.g_group\[0\]\.g_medium\.medium_inst\.sel_n
+*73 half_a_inst\.g_group\[0\]\.inv
+*74 half_a_inst\.g_group\[1\]\.choice_0
+*75 half_a_inst\.g_group\[1\]\.choice_0_inst\.in
+*76 half_a_inst\.g_group\[1\]\.choice_0_inst\.path_0
+*77 half_a_inst\.g_group\[1\]\.choice_0_inst\.path_1
+*78 half_a_inst\.g_group\[1\]\.choice_0_inst\.sel_n
+*79 half_a_inst\.g_group\[1\]\.choice_1
+*80 half_a_inst\.g_group\[1\]\.choice_1_inst\.path_0
+*81 half_a_inst\.g_group\[1\]\.choice_1_inst\.path_1
+*82 half_a_inst\.g_group\[1\]\.choice_1_inst\.sel_n
+*83 half_a_inst\.g_group\[1\]\.coarse_inst\.in
+*84 half_a_inst\.g_group\[1\]\.coarse_inst\.out
+*85 half_a_inst\.g_group\[1\]\.coarse_inst\.path_0
+*86 half_a_inst\.g_group\[1\]\.coarse_inst\.path_1
+*87 half_a_inst\.g_group\[1\]\.coarse_inst\.sel_n
+*88 half_a_inst\.g_group\[1\]\.g_medium\.medium_inst\.path_0
+*89 half_a_inst\.g_group\[1\]\.g_medium\.medium_inst\.path_1
+*90 half_a_inst\.g_group\[1\]\.g_medium\.medium_inst\.sel_n
+*91 half_a_inst\.g_group\[1\]\.inv
+*92 half_a_inst\.g_group\[2\]\.choice_0
+*93 half_a_inst\.g_group\[2\]\.choice_0_inst\.in
+*94 half_a_inst\.g_group\[2\]\.choice_0_inst\.path_0
+*95 half_a_inst\.g_group\[2\]\.choice_0_inst\.path_1
+*96 half_a_inst\.g_group\[2\]\.choice_0_inst\.sel_n
+*97 half_a_inst\.g_group\[2\]\.choice_1
+*98 half_a_inst\.g_group\[2\]\.choice_1_inst\.path_0
+*99 half_a_inst\.g_group\[2\]\.choice_1_inst\.path_1
+*100 half_a_inst\.g_group\[2\]\.choice_1_inst\.sel_n
+*101 half_a_inst\.g_group\[2\]\.coarse_inst\.in
+*102 half_a_inst\.g_group\[2\]\.coarse_inst\.out
+*103 half_a_inst\.g_group\[2\]\.coarse_inst\.path_0
+*104 half_a_inst\.g_group\[2\]\.coarse_inst\.path_1
+*105 half_a_inst\.g_group\[2\]\.coarse_inst\.sel_n
+*106 half_a_inst\.g_group\[2\]\.g_medium\.medium_inst\.path_0
+*107 half_a_inst\.g_group\[2\]\.g_medium\.medium_inst\.path_1
+*108 half_a_inst\.g_group\[2\]\.g_medium\.medium_inst\.sel_n
+*109 half_a_inst\.g_group\[2\]\.inv
+*110 half_a_inst\.g_group\[3\]\.choice_0
+*111 half_a_inst\.g_group\[3\]\.choice_0_inst\.in
+*112 half_a_inst\.g_group\[3\]\.choice_0_inst\.path_0
+*113 half_a_inst\.g_group\[3\]\.choice_0_inst\.path_1
+*114 half_a_inst\.g_group\[3\]\.choice_0_inst\.sel_n
+*115 half_a_inst\.g_group\[3\]\.choice_1
+*116 half_a_inst\.g_group\[3\]\.choice_1_inst\.path_0
+*117 half_a_inst\.g_group\[3\]\.choice_1_inst\.path_1
+*118 half_a_inst\.g_group\[3\]\.choice_1_inst\.sel_n
+*119 half_a_inst\.g_group\[3\]\.coarse_inst\.in
+*120 half_a_inst\.g_group\[3\]\.coarse_inst\.path_0
+*121 half_a_inst\.g_group\[3\]\.coarse_inst\.path_1
+*122 half_a_inst\.g_group\[3\]\.coarse_inst\.sel_n
+*123 half_a_inst\.g_group\[3\]\.inv
+*124 half_b_inst\.g_group\[0\]\.choice_0
+*125 half_b_inst\.g_group\[0\]\.choice_0_inst\.in
+*126 half_b_inst\.g_group\[0\]\.choice_0_inst\.path_0
+*127 half_b_inst\.g_group\[0\]\.choice_0_inst\.path_1
+*128 half_b_inst\.g_group\[0\]\.choice_0_inst\.sel_n
+*129 half_b_inst\.g_group\[0\]\.choice_1
+*130 half_b_inst\.g_group\[0\]\.choice_1_inst\.path_0
+*131 half_b_inst\.g_group\[0\]\.choice_1_inst\.path_1
+*132 half_b_inst\.g_group\[0\]\.choice_1_inst\.sel_n
+*133 half_b_inst\.g_group\[0\]\.coarse_inst\.in
+*134 half_b_inst\.g_group\[0\]\.coarse_inst\.out
+*135 half_b_inst\.g_group\[0\]\.coarse_inst\.path_0
+*136 half_b_inst\.g_group\[0\]\.coarse_inst\.path_1
+*137 half_b_inst\.g_group\[0\]\.coarse_inst\.sel_n
+*138 half_b_inst\.g_group\[0\]\.g_medium\.medium_inst\.path_0
+*139 half_b_inst\.g_group\[0\]\.g_medium\.medium_inst\.path_1
+*140 half_b_inst\.g_group\[0\]\.g_medium\.medium_inst\.sel_n
+*141 half_b_inst\.g_group\[0\]\.inv
+*142 half_b_inst\.g_group\[1\]\.choice_0
+*143 half_b_inst\.g_group\[1\]\.choice_0_inst\.in
+*144 half_b_inst\.g_group\[1\]\.choice_0_inst\.path_0
+*145 half_b_inst\.g_group\[1\]\.choice_0_inst\.path_1
+*146 half_b_inst\.g_group\[1\]\.choice_0_inst\.sel_n
+*147 half_b_inst\.g_group\[1\]\.choice_1
+*148 half_b_inst\.g_group\[1\]\.choice_1_inst\.path_0
+*149 half_b_inst\.g_group\[1\]\.choice_1_inst\.path_1
+*150 half_b_inst\.g_group\[1\]\.choice_1_inst\.sel_n
+*151 half_b_inst\.g_group\[1\]\.coarse_inst\.in
+*152 half_b_inst\.g_group\[1\]\.coarse_inst\.out
+*153 half_b_inst\.g_group\[1\]\.coarse_inst\.path_0
+*154 half_b_inst\.g_group\[1\]\.coarse_inst\.path_1
+*155 half_b_inst\.g_group\[1\]\.coarse_inst\.sel_n
+*156 half_b_inst\.g_group\[1\]\.g_medium\.medium_inst\.path_0
+*157 half_b_inst\.g_group\[1\]\.g_medium\.medium_inst\.path_1
+*158 half_b_inst\.g_group\[1\]\.g_medium\.medium_inst\.sel_n
+*159 half_b_inst\.g_group\[1\]\.inv
+*160 half_b_inst\.g_group\[2\]\.choice_0
+*161 half_b_inst\.g_group\[2\]\.choice_0_inst\.in
+*162 half_b_inst\.g_group\[2\]\.choice_0_inst\.path_0
+*163 half_b_inst\.g_group\[2\]\.choice_0_inst\.path_1
+*164 half_b_inst\.g_group\[2\]\.choice_0_inst\.sel_n
+*165 half_b_inst\.g_group\[2\]\.choice_1
+*166 half_b_inst\.g_group\[2\]\.choice_1_inst\.path_0
+*167 half_b_inst\.g_group\[2\]\.choice_1_inst\.path_1
+*168 half_b_inst\.g_group\[2\]\.choice_1_inst\.sel_n
+*169 half_b_inst\.g_group\[2\]\.coarse_inst\.in
+*170 half_b_inst\.g_group\[2\]\.coarse_inst\.out
+*171 half_b_inst\.g_group\[2\]\.coarse_inst\.path_0
+*172 half_b_inst\.g_group\[2\]\.coarse_inst\.path_1
+*173 half_b_inst\.g_group\[2\]\.coarse_inst\.sel_n
+*174 half_b_inst\.g_group\[2\]\.g_medium\.medium_inst\.path_0
+*175 half_b_inst\.g_group\[2\]\.g_medium\.medium_inst\.path_1
+*176 half_b_inst\.g_group\[2\]\.g_medium\.medium_inst\.sel_n
+*177 half_b_inst\.g_group\[2\]\.inv
+*178 half_b_inst\.g_group\[3\]\.choice_0
+*179 half_b_inst\.g_group\[3\]\.choice_0_inst\.in
+*180 half_b_inst\.g_group\[3\]\.choice_0_inst\.path_0
+*181 half_b_inst\.g_group\[3\]\.choice_0_inst\.path_1
+*182 half_b_inst\.g_group\[3\]\.choice_0_inst\.sel_n
+*183 half_b_inst\.g_group\[3\]\.choice_1
+*184 half_b_inst\.g_group\[3\]\.choice_1_inst\.path_0
+*185 half_b_inst\.g_group\[3\]\.choice_1_inst\.path_1
+*186 half_b_inst\.g_group\[3\]\.choice_1_inst\.sel_n
+*187 half_b_inst\.g_group\[3\]\.coarse_inst\.in
+*188 half_b_inst\.g_group\[3\]\.coarse_inst\.path_0
+*189 half_b_inst\.g_group\[3\]\.coarse_inst\.path_1
+*190 half_b_inst\.g_group\[3\]\.coarse_inst\.sel_n
+*191 half_b_inst\.g_group\[3\]\.inv
+*192 lap_clk\[10\]
+*193 lap_clk\[11\]
+*194 lap_clk\[12\]
+*195 lap_clk\[13\]
+*196 lap_clk\[14\]
+*197 lap_clk\[1\]
+*198 lap_clk\[2\]
+*199 lap_clk\[3\]
+*200 lap_clk\[4\]
+*201 lap_clk\[5\]
+*202 lap_clk\[6\]
+*203 lap_clk\[7\]
+*204 lap_clk\[8\]
+*205 lap_clk\[9\]
+*4 laps[0]
+*5 laps[10]
+*6 laps[11]
+*7 laps[12]
+*8 laps[13]
+*9 laps[1]
+*10 laps[2]
+*11 laps[3]
+*12 laps[4]
+*13 laps[5]
+*14 laps[6]
+*15 laps[7]
+*16 laps[8]
+*17 laps[9]
+*18 mon
+*19 sel[0]
+*20 sel[10]
+*21 sel[11]
+*22 sel[12]
+*23 sel[13]
+*24 sel[14]
+*25 sel[15]
+*26 sel[16]
+*27 sel[17]
+*28 sel[18]
+*29 sel[19]
+*30 sel[1]
+*31 sel[20]
+*32 sel[21]
+*33 sel[22]
+*34 sel[23]
+*35 sel[24]
+*36 sel[25]
+*37 sel[26]
+*38 sel[27]
+*39 sel[28]
+*40 sel[29]
+*41 sel[2]
+*42 sel[3]
+*43 sel[4]
+*44 sel[5]
+*45 sel[6]
+*46 sel[7]
+*47 sel[8]
+*48 sel[9]
+*49 start
+*50 winner
+*206 winner_dummy
+*207 FILLER_0_0
+*208 FILLER_0_106
+*209 FILLER_0_113
+*210 FILLER_0_120
+*211 FILLER_0_91
+*212 FILLER_0_99
+*213 FILLER_10_103
+*214 FILLER_10_110
+*215 FILLER_10_117
+*216 FILLER_10_121
+*217 FILLER_10_33
+*218 FILLER_10_40
+*219 FILLER_10_47
+*220 FILLER_10_54
+*221 FILLER_10_61
+*222 FILLER_10_68
+*223 FILLER_10_75
+*224 FILLER_10_82
+*225 FILLER_10_89
+*226 FILLER_10_96
+*227 FILLER_11_0
+*228 FILLER_11_105
+*229 FILLER_11_112
+*230 FILLER_11_119
+*231 FILLER_11_121
+*232 FILLER_11_14
+*233 FILLER_11_21
+*234 FILLER_11_28
+*235 FILLER_11_35
+*236 FILLER_11_42
+*237 FILLER_11_49
+*238 FILLER_11_56
+*239 FILLER_11_63
+*240 FILLER_11_7
+*241 FILLER_11_70
+*242 FILLER_11_77
+*243 FILLER_11_84
+*244 FILLER_11_91
+*245 FILLER_11_98
+*246 FILLER_12_0
+*247 FILLER_12_105
+*248 FILLER_12_112
+*249 FILLER_12_119
+*250 FILLER_12_121
+*251 FILLER_12_14
+*252 FILLER_12_21
+*253 FILLER_12_28
+*254 FILLER_12_35
+*255 FILLER_12_42
+*256 FILLER_12_49
+*257 FILLER_12_56
+*258 FILLER_12_63
+*259 FILLER_12_7
+*260 FILLER_12_70
+*261 FILLER_12_77
+*262 FILLER_12_84
+*263 FILLER_12_91
+*264 FILLER_12_98
+*265 FILLER_13_0
+*266 FILLER_13_105
+*267 FILLER_13_112
+*268 FILLER_13_119
+*269 FILLER_13_121
+*270 FILLER_13_14
+*271 FILLER_13_21
+*272 FILLER_13_28
+*273 FILLER_13_35
+*274 FILLER_13_42
+*275 FILLER_13_49
+*276 FILLER_13_56
+*277 FILLER_13_63
+*278 FILLER_13_7
+*279 FILLER_13_70
+*280 FILLER_13_77
+*281 FILLER_13_84
+*282 FILLER_13_91
+*283 FILLER_13_98
+*284 FILLER_1_0
+*285 FILLER_1_121
+*286 FILLER_2_0
+*287 FILLER_2_121
+*288 FILLER_3_0
+*289 FILLER_3_14
+*290 FILLER_3_18
+*291 FILLER_3_26
+*292 FILLER_3_7
+*293 FILLER_3_88
+*294 FILLER_4_0
+*295 FILLER_4_10
+*296 FILLER_4_103
+*297 FILLER_4_108
+*298 FILLER_4_110
+*299 FILLER_4_115
+*300 FILLER_4_17
+*301 FILLER_4_22
+*302 FILLER_4_24
+*303 FILLER_4_29
+*304 FILLER_4_36
+*305 FILLER_4_4
+*306 FILLER_4_41
+*307 FILLER_4_48
+*308 FILLER_4_53
+*309 FILLER_4_55
+*310 FILLER_4_60
+*311 FILLER_4_67
+*312 FILLER_4_72
+*313 FILLER_4_79
+*314 FILLER_4_84
+*315 FILLER_4_86
+*316 FILLER_4_91
+*317 FILLER_4_98
+*318 FILLER_5_121
+*319 FILLER_6_0
+*320 FILLER_6_102
+*321 FILLER_6_108
+*322 FILLER_6_110
+*323 FILLER_6_115
+*324 FILLER_6_117
+*325 FILLER_6_121
+*326 FILLER_6_15
+*327 FILLER_6_17
+*328 FILLER_6_22
+*329 FILLER_6_24
+*330 FILLER_6_29
+*331 FILLER_6_31
+*332 FILLER_6_40
+*333 FILLER_6_46
+*334 FILLER_6_48
+*335 FILLER_6_53
+*336 FILLER_6_55
+*337 FILLER_6_60
+*338 FILLER_6_62
+*339 FILLER_6_71
+*340 FILLER_6_77
+*341 FILLER_6_79
+*342 FILLER_6_84
+*343 FILLER_6_86
+*344 FILLER_6_9
+*345 FILLER_6_91
+*346 FILLER_6_93
+*347 FILLER_7_0
+*348 FILLER_7_104
+*349 FILLER_7_106
+*350 FILLER_7_11
+*351 FILLER_7_111
+*352 FILLER_7_118
+*353 FILLER_7_13
+*354 FILLER_7_18
+*355 FILLER_7_28
+*356 FILLER_7_30
+*357 FILLER_7_35
+*358 FILLER_7_37
+*359 FILLER_7_4
+*360 FILLER_7_42
+*361 FILLER_7_44
+*362 FILLER_7_49
+*363 FILLER_7_59
+*364 FILLER_7_6
+*365 FILLER_7_61
+*366 FILLER_7_66
+*367 FILLER_7_68
+*368 FILLER_7_73
+*369 FILLER_7_75
+*370 FILLER_7_80
+*371 FILLER_7_90
+*372 FILLER_7_92
+*373 FILLER_7_97
+*374 FILLER_7_99
+*375 FILLER_8_0
+*376 FILLER_9_0
+*377 FILLER_9_104
+*378 FILLER_9_11
+*379 FILLER_9_111
+*380 FILLER_9_116
+*381 FILLER_9_120
+*382 FILLER_9_13
+*383 FILLER_9_18
+*384 FILLER_9_23
+*385 FILLER_9_30
+*386 FILLER_9_35
+*387 FILLER_9_37
+*388 FILLER_9_42
+*389 FILLER_9_49
+*390 FILLER_9_54
+*391 FILLER_9_61
+*392 FILLER_9_66
+*393 FILLER_9_68
+*394 FILLER_9_73
+*395 FILLER_9_80
+*396 FILLER_9_85
+*397 FILLER_9_92
+*398 FILLER_9_97
+*399 FILLER_9_99
+*400 clr_inst
+*401 dummy_bit_inst
+*402 dummy_inv_inst
+*403 g_count\[0\]\.bit_inst
+*404 g_count\[0\]\.inv_inst
+*405 g_count\[10\]\.bit_inst
+*406 g_count\[10\]\.inv_inst
+*407 g_count\[11\]\.bit_inst
+*408 g_count\[11\]\.inv_inst
+*409 g_count\[12\]\.bit_inst
+*410 g_count\[12\]\.inv_inst
+*411 g_count\[13\]\.bit_inst
+*412 g_count\[13\]\.inv_inst
+*413 g_count\[1\]\.bit_inst
+*414 g_count\[1\]\.inv_inst
+*415 g_count\[2\]\.bit_inst
+*416 g_count\[2\]\.inv_inst
+*417 g_count\[3\]\.bit_inst
+*418 g_count\[3\]\.inv_inst
+*419 g_count\[4\]\.bit_inst
+*420 g_count\[4\]\.inv_inst
+*421 g_count\[5\]\.bit_inst
+*422 g_count\[5\]\.inv_inst
+*423 g_count\[6\]\.bit_inst
+*424 g_count\[6\]\.inv_inst
+*425 g_count\[7\]\.bit_inst
+*426 g_count\[7\]\.inv_inst
+*427 g_count\[8\]\.bit_inst
+*428 g_count\[8\]\.inv_inst
+*429 g_count\[9\]\.bit_inst
+*430 g_count\[9\]\.inv_inst
+*431 half_a_inst\.g_group\[0\]\.choice_0_inst\.genblk1\.g_choice\.path_1_inst
+*432 half_a_inst\.g_group\[0\]\.choice_0_inst\.join_inst
+*433 half_a_inst\.g_group\[0\]\.choice_0_inst\.path_0_inst
+*434 half_a_inst\.g_group\[0\]\.choice_0_inst\.sel_inst
+*435 half_a_inst\.g_group\[0\]\.choice_1_inst\.genblk1\.g_choice\.path_1_inst
+*436 half_a_inst\.g_group\[0\]\.choice_1_inst\.join_inst
+*437 half_a_inst\.g_group\[0\]\.choice_1_inst\.path_0_inst
+*438 half_a_inst\.g_group\[0\]\.choice_1_inst\.sel_inst
+*439 half_a_inst\.g_group\[0\]\.coarse_inst\.g_coarse\.path_1_inst
+*440 half_a_inst\.g_group\[0\]\.coarse_inst\.join_inst
+*441 half_a_inst\.g_group\[0\]\.coarse_inst\.path_0_inst
+*442 half_a_inst\.g_group\[0\]\.coarse_inst\.sel_inst
+*443 half_a_inst\.g_group\[0\]\.g_medium\.medium_inst\.genblk1\.g_medium\.path_1_inst
+*444 half_a_inst\.g_group\[0\]\.g_medium\.medium_inst\.join_inst
+*445 half_a_inst\.g_group\[0\]\.g_medium\.medium_inst\.path_0_inst
+*446 half_a_inst\.g_group\[0\]\.g_medium\.medium_inst\.sel_inst
+*447 half_a_inst\.g_group\[0\]\.inv_0_inst
+*448 half_a_inst\.g_group\[0\]\.inv_1_inst
+*449 half_a_inst\.g_group\[1\]\.choice_0_inst\.genblk1\.g_choice\.path_1_inst
+*450 half_a_inst\.g_group\[1\]\.choice_0_inst\.join_inst
+*451 half_a_inst\.g_group\[1\]\.choice_0_inst\.path_0_inst
+*452 half_a_inst\.g_group\[1\]\.choice_0_inst\.sel_inst
+*453 half_a_inst\.g_group\[1\]\.choice_1_inst\.genblk1\.g_choice\.path_1_inst
+*454 half_a_inst\.g_group\[1\]\.choice_1_inst\.join_inst
+*455 half_a_inst\.g_group\[1\]\.choice_1_inst\.path_0_inst
+*456 half_a_inst\.g_group\[1\]\.choice_1_inst\.sel_inst
+*457 half_a_inst\.g_group\[1\]\.coarse_inst\.g_coarse\.path_1_inst
+*458 half_a_inst\.g_group\[1\]\.coarse_inst\.join_inst
+*459 half_a_inst\.g_group\[1\]\.coarse_inst\.path_0_inst
+*460 half_a_inst\.g_group\[1\]\.coarse_inst\.sel_inst
+*461 half_a_inst\.g_group\[1\]\.g_medium\.medium_inst\.genblk1\.g_medium\.path_1_inst
+*462 half_a_inst\.g_group\[1\]\.g_medium\.medium_inst\.join_inst
+*463 half_a_inst\.g_group\[1\]\.g_medium\.medium_inst\.path_0_inst
+*464 half_a_inst\.g_group\[1\]\.g_medium\.medium_inst\.sel_inst
+*465 half_a_inst\.g_group\[1\]\.inv_0_inst
+*466 half_a_inst\.g_group\[1\]\.inv_1_inst
+*467 half_a_inst\.g_group\[2\]\.choice_0_inst\.genblk1\.g_choice\.path_1_inst
+*468 half_a_inst\.g_group\[2\]\.choice_0_inst\.join_inst
+*469 half_a_inst\.g_group\[2\]\.choice_0_inst\.path_0_inst
+*470 half_a_inst\.g_group\[2\]\.choice_0_inst\.sel_inst
+*471 half_a_inst\.g_group\[2\]\.choice_1_inst\.genblk1\.g_choice\.path_1_inst
+*472 half_a_inst\.g_group\[2\]\.choice_1_inst\.join_inst
+*473 half_a_inst\.g_group\[2\]\.choice_1_inst\.path_0_inst
+*474 half_a_inst\.g_group\[2\]\.choice_1_inst\.sel_inst
+*475 half_a_inst\.g_group\[2\]\.coarse_inst\.g_coarse\.path_1_inst
+*476 half_a_inst\.g_group\[2\]\.coarse_inst\.join_inst
+*477 half_a_inst\.g_group\[2\]\.coarse_inst\.path_0_inst
+*478 half_a_inst\.g_group\[2\]\.coarse_inst\.sel_inst
+*479 half_a_inst\.g_group\[2\]\.g_medium\.medium_inst\.genblk1\.g_medium\.path_1_inst
+*480 half_a_inst\.g_group\[2\]\.g_medium\.medium_inst\.join_inst
+*481 half_a_inst\.g_group\[2\]\.g_medium\.medium_inst\.path_0_inst
+*482 half_a_inst\.g_group\[2\]\.g_medium\.medium_inst\.sel_inst
+*483 half_a_inst\.g_group\[2\]\.inv_0_inst
+*484 half_a_inst\.g_group\[2\]\.inv_1_inst
+*485 half_a_inst\.g_group\[3\]\.choice_0_inst\.genblk1\.g_choice\.path_1_inst
+*486 half_a_inst\.g_group\[3\]\.choice_0_inst\.join_inst
+*487 half_a_inst\.g_group\[3\]\.choice_0_inst\.path_0_inst
+*488 half_a_inst\.g_group\[3\]\.choice_0_inst\.sel_inst
+*489 half_a_inst\.g_group\[3\]\.choice_1_inst\.genblk1\.g_choice\.path_1_inst
+*490 half_a_inst\.g_group\[3\]\.choice_1_inst\.join_inst
+*491 half_a_inst\.g_group\[3\]\.choice_1_inst\.path_0_inst
+*492 half_a_inst\.g_group\[3\]\.choice_1_inst\.sel_inst
+*493 half_a_inst\.g_group\[3\]\.coarse_inst\.g_coarse\.path_1_inst
+*494 half_a_inst\.g_group\[3\]\.coarse_inst\.join_inst
+*495 half_a_inst\.g_group\[3\]\.coarse_inst\.path_0_inst
+*496 half_a_inst\.g_group\[3\]\.coarse_inst\.sel_inst
+*497 half_a_inst\.g_group\[3\]\.inv_0_inst
+*498 half_a_inst\.g_group\[3\]\.inv_1_inst
+*499 half_a_inst\.start_inst
+*500 half_b_inst\.g_group\[0\]\.choice_0_inst\.genblk1\.g_choice\.path_1_inst
+*501 half_b_inst\.g_group\[0\]\.choice_0_inst\.join_inst
+*502 half_b_inst\.g_group\[0\]\.choice_0_inst\.path_0_inst
+*503 half_b_inst\.g_group\[0\]\.choice_0_inst\.sel_inst
+*504 half_b_inst\.g_group\[0\]\.choice_1_inst\.genblk1\.g_choice\.path_1_inst
+*505 half_b_inst\.g_group\[0\]\.choice_1_inst\.join_inst
+*506 half_b_inst\.g_group\[0\]\.choice_1_inst\.path_0_inst
+*507 half_b_inst\.g_group\[0\]\.choice_1_inst\.sel_inst
+*508 half_b_inst\.g_group\[0\]\.coarse_inst\.g_coarse\.path_1_inst
+*509 half_b_inst\.g_group\[0\]\.coarse_inst\.join_inst
+*510 half_b_inst\.g_group\[0\]\.coarse_inst\.path_0_inst
+*511 half_b_inst\.g_group\[0\]\.coarse_inst\.sel_inst
+*512 half_b_inst\.g_group\[0\]\.g_medium\.medium_inst\.genblk1\.g_medium\.path_1_inst
+*513 half_b_inst\.g_group\[0\]\.g_medium\.medium_inst\.join_inst
+*514 half_b_inst\.g_group\[0\]\.g_medium\.medium_inst\.path_0_inst
+*515 half_b_inst\.g_group\[0\]\.g_medium\.medium_inst\.sel_inst
+*516 half_b_inst\.g_group\[0\]\.inv_0_inst
+*517 half_b_inst\.g_group\[0\]\.inv_1_inst
+*518 half_b_inst\.g_group\[1\]\.choice_0_inst\.genblk1\.g_choice\.path_1_inst
+*519 half_b_inst\.g_group\[1\]\.choice_0_inst\.join_inst
+*520 half_b_inst\.g_group\[1\]\.choice_0_inst\.path_0_inst
+*521 half_b_inst\.g_group\[1\]\.choice_0_inst\.sel_inst
+*522 half_b_inst\.g_group\[1\]\.choice_1_inst\.genblk1\.g_choice\.path_1_inst
+*523 half_b_inst\.g_group\[1\]\.choice_1_inst\.join_inst
+*524 half_b_inst\.g_group\[1\]\.choice_1_inst\.path_0_inst
+*525 half_b_inst\.g_group\[1\]\.choice_1_inst\.sel_inst
+*526 half_b_inst\.g_group\[1\]\.coarse_inst\.g_coarse\.path_1_inst
+*527 half_b_inst\.g_group\[1\]\.coarse_inst\.join_inst
+*528 half_b_inst\.g_group\[1\]\.coarse_inst\.path_0_inst
+*529 half_b_inst\.g_group\[1\]\.coarse_inst\.sel_inst
+*530 half_b_inst\.g_group\[1\]\.g_medium\.medium_inst\.genblk1\.g_medium\.path_1_inst
+*531 half_b_inst\.g_group\[1\]\.g_medium\.medium_inst\.join_inst
+*532 half_b_inst\.g_group\[1\]\.g_medium\.medium_inst\.path_0_inst
+*533 half_b_inst\.g_group\[1\]\.g_medium\.medium_inst\.sel_inst
+*534 half_b_inst\.g_group\[1\]\.inv_0_inst
+*535 half_b_inst\.g_group\[1\]\.inv_1_inst
+*536 half_b_inst\.g_group\[2\]\.choice_0_inst\.genblk1\.g_choice\.path_1_inst
+*537 half_b_inst\.g_group\[2\]\.choice_0_inst\.join_inst
+*538 half_b_inst\.g_group\[2\]\.choice_0_inst\.path_0_inst
+*539 half_b_inst\.g_group\[2\]\.choice_0_inst\.sel_inst
+*540 half_b_inst\.g_group\[2\]\.choice_1_inst\.genblk1\.g_choice\.path_1_inst
+*541 half_b_inst\.g_group\[2\]\.choice_1_inst\.join_inst
+*542 half_b_inst\.g_group\[2\]\.choice_1_inst\.path_0_inst
+*543 half_b_inst\.g_group\[2\]\.choice_1_inst\.sel_inst
+*544 half_b_inst\.g_group\[2\]\.coarse_inst\.g_coarse\.path_1_inst
+*545 half_b_inst\.g_group\[2\]\.coarse_inst\.join_inst
+*546 half_b_inst\.g_group\[2\]\.coarse_inst\.path_0_inst
+*547 half_b_inst\.g_group\[2\]\.coarse_inst\.sel_inst
+*548 half_b_inst\.g_group\[2\]\.g_medium\.medium_inst\.genblk1\.g_medium\.path_1_inst
+*549 half_b_inst\.g_group\[2\]\.g_medium\.medium_inst\.join_inst
+*550 half_b_inst\.g_group\[2\]\.g_medium\.medium_inst\.path_0_inst
+*551 half_b_inst\.g_group\[2\]\.g_medium\.medium_inst\.sel_inst
+*552 half_b_inst\.g_group\[2\]\.inv_0_inst
+*553 half_b_inst\.g_group\[2\]\.inv_1_inst
+*554 half_b_inst\.g_group\[3\]\.choice_0_inst\.genblk1\.g_choice\.path_1_inst
+*555 half_b_inst\.g_group\[3\]\.choice_0_inst\.join_inst
+*556 half_b_inst\.g_group\[3\]\.choice_0_inst\.path_0_inst
+*557 half_b_inst\.g_group\[3\]\.choice_0_inst\.sel_inst
+*558 half_b_inst\.g_group\[3\]\.choice_1_inst\.genblk1\.g_choice\.path_1_inst
+*559 half_b_inst\.g_group\[3\]\.choice_1_inst\.join_inst
+*560 half_b_inst\.g_group\[3\]\.choice_1_inst\.path_0_inst
+*561 half_b_inst\.g_group\[3\]\.choice_1_inst\.sel_inst
+*562 half_b_inst\.g_group\[3\]\.coarse_inst\.g_coarse\.path_1_inst
+*563 half_b_inst\.g_group\[3\]\.coarse_inst\.join_inst
+*564 half_b_inst\.g_group\[3\]\.coarse_inst\.path_0_inst
+*565 half_b_inst\.g_group\[3\]\.coarse_inst\.sel_inst
+*566 half_b_inst\.g_group\[3\]\.inv_0_inst
+*567 half_b_inst\.g_group\[3\]\.inv_1_inst
+*568 half_b_inst\.start_inst
+*569 mon_inst
+*570 winner_dummy_inst
+*571 winner_inst
+
+*PORTS
+clr I
+laps[0] O
+laps[10] O
+laps[11] O
+laps[12] O
+laps[13] O
+laps[1] O
+laps[2] O
+laps[3] O
+laps[4] O
+laps[5] O
+laps[6] O
+laps[7] O
+laps[8] O
+laps[9] O
+mon O
+sel[0] I
+sel[10] I
+sel[11] I
+sel[12] I
+sel[13] I
+sel[14] I
+sel[15] I
+sel[16] I
+sel[17] I
+sel[18] I
+sel[19] I
+sel[1] I
+sel[20] I
+sel[21] I
+sel[22] I
+sel[23] I
+sel[24] I
+sel[25] I
+sel[26] I
+sel[27] I
+sel[28] I
+sel[29] I
+sel[2] I
+sel[3] I
+sel[4] I
+sel[5] I
+sel[6] I
+sel[7] I
+sel[8] I
+sel[9] I
+start I
+winner O
+
+*D_NET *51 0.0049298
+*CONN
+*I *403:CLK I *D sg13cmos5l_dfrbpq_1
+*I *571:A I *D sg13cmos5l_inv_1
+*I *568:A I *D sg13cmos5l_nand2_1
+*I *498:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *403:CLK 0
+2 *571:A 0.000371751
+3 *568:A 0.000352566
+4 *498:Y 2.77263e-05
+5 *51:21 0.00124712
+6 *51:6 0.00125566
+7 *51:6 *498:A 0
+8 *51:21 *490:A 0
+9 *51:21 *490:B 0
+10 *51:21 *497:A 0
+11 *51:21 *498:A 0
+12 winner *571:A 0.000980995
+13 winner *51:21 0.00069398
+14 *568:B *568:A 0
+15 *4:23 *571:A 0
+16 *4:23 *51:21 0
+17 *24:11 *51:21 0
+*RES
+1 *498:Y *51:6 20.3502 
+2 *51:6 *568:A 23.3475 
+3 *51:6 *51:21 30.0425 
+4 *51:21 *571:A 44.5526 
+5 *51:21 *403:CLK 40 
+*END
+
+*D_NET *52 0.00453257
+*CONN
+*I *499:A I *D sg13cmos5l_nand2_1
+*I *570:A I *D sg13cmos5l_inv_1
+*I *401:CLK I *D sg13cmos5l_dfrbpq_1
+*I *567:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *499:A 0.000355279
+2 *570:A 0.000276935
+3 *401:CLK 0
+4 *567:Y 2.77263e-05
+5 *52:14 0.00103491
+6 *52:6 0.00114098
+7 *570:A *181:8 0
+8 *570:A *206:8 0.000980997
+9 *52:6 *567:A 0
+10 *52:14 *559:A 0
+11 *52:14 *559:B 0
+12 *52:14 *566:A 0
+13 *52:14 *567:A 0
+14 *52:14 *181:8 0
+15 *52:14 *206:8 0.000715749
+16 *499:B *499:A 0
+17 *40:11 *52:14 0
+*RES
+1 *567:Y *52:6 20.3502 
+2 *52:6 *52:14 30.0425 
+3 *52:14 *401:CLK 40 
+4 *52:14 *570:A 44.5526 
+5 *52:6 *499:A 23.3475 
+*END
+
+*D_NET *3 0.00126822
+*CONN
+*P clr I
+*I *400:A I *D sg13cmos5l_inv_4
+*CAP
+1 clr 0.00057783
+2 *400:A 0.00057783
+3 *400:A *417:D 0
+4 *400:A *46:11 0.000112558
+5 *400:A *47:13 0
+6 *400:A *53:65 0
+*RES
+1 clr *400:A 46.386 
+*END
+
+*D_NET *53 0.0186684
+*CONN
+*I *403:RESET_B I *D sg13cmos5l_dfrbpq_1
+*I *423:RESET_B I *D sg13cmos5l_dfrbpq_1
+*I *425:RESET_B I *D sg13cmos5l_dfrbpq_1
+*I *427:RESET_B I *D sg13cmos5l_dfrbpq_1
+*I *411:RESET_B I *D sg13cmos5l_dfrbpq_1
+*I *421:RESET_B I *D sg13cmos5l_dfrbpq_1
+*I *413:RESET_B I *D sg13cmos5l_dfrbpq_1
+*I *415:RESET_B I *D sg13cmos5l_dfrbpq_1
+*I *419:RESET_B I *D sg13cmos5l_dfrbpq_1
+*I *429:RESET_B I *D sg13cmos5l_dfrbpq_1
+*I *409:RESET_B I *D sg13cmos5l_dfrbpq_1
+*I *417:RESET_B I *D sg13cmos5l_dfrbpq_1
+*I *405:RESET_B I *D sg13cmos5l_dfrbpq_1
+*I *407:RESET_B I *D sg13cmos5l_dfrbpq_1
+*I *401:RESET_B I *D sg13cmos5l_dfrbpq_1
+*I *400:Y O *D sg13cmos5l_inv_4
+*CAP
+1 *403:RESET_B 0.000318309
+2 *423:RESET_B 0
+3 *425:RESET_B 0.000180968
+4 *427:RESET_B 0
+5 *411:RESET_B 0.00022446
+6 *421:RESET_B 2.6619e-05
+7 *413:RESET_B 0
+8 *415:RESET_B 0
+9 *419:RESET_B 0
+10 *429:RESET_B 0
+11 *409:RESET_B 0.000245581
+12 *417:RESET_B 0
+13 *405:RESET_B 0
+14 *407:RESET_B 0.000239927
+15 *401:RESET_B 0
+16 *400:Y 0
+17 *53:170 0.000213104
+18 *53:166 0.000770351
+19 *53:152 0.000457711
+20 *53:146 0.000677327
+21 *53:135 0.000349387
+22 *53:122 0.000844855
+23 *53:98 0.000443167
+24 *53:96 0.000465734
+25 *53:88 0.000268148
+26 *53:86 0.000690323
+27 *53:67 0.000431165
+28 *53:65 0.00079067
+29 *53:59 0.000793085
+30 *53:50 0.000526892
+31 *53:38 0.000776777
+32 *53:28 0.000522622
+33 *53:18 0.000893387
+34 *53:4 0.000670235
+35 *403:RESET_B *423:CLK 0.000234224
+36 *411:RESET_B *205:12 0
+37 *421:RESET_B *421:D 0
+38 *53:18 *431:A 0
+39 *53:18 *432:B 0.000209763
+40 *53:18 *433:B 0.000274583
+41 *53:18 *435:A 0
+42 *53:18 *59:8 0
+43 *53:28 *432:A 0
+44 *53:28 *444:A 0
+45 *53:28 *555:A 0
+46 *53:38 *554:A 0
+47 *53:38 *556:B 0.000242313
+48 *53:50 *554:A 0.000274627
+49 *53:50 *563:A 0
+50 *53:50 *564:A 0
+51 *53:50 *564:B 8.03692e-05
+52 *53:65 *417:D 0
+53 *53:65 *417:CLK 0.000501045
+54 *53:86 *417:D 0
+55 *53:86 *417:CLK 0.000288174
+56 *53:86 *419:CLK 0
+57 *53:86 *199:8 0.000213286
+58 *53:96 *419:D 8.0216e-05
+59 *53:96 *419:CLK 0.000181279
+60 *53:122 *415:CLK 0
+61 *53:122 *419:D 0
+62 *53:122 *421:D 0
+63 *53:122 *421:CLK 0
+64 *53:122 *198:8 0
+65 *53:122 *199:8 0.00130023
+66 *53:146 *421:D 0.000129592
+67 *53:146 *421:CLK 0.000129592
+68 *53:152 *205:12 0
+69 *53:152 *205:27 0
+70 *53:166 *421:D 0.00119345
+71 *53:166 *421:CLK 0.000372556
+72 *53:166 *423:D 0
+73 *53:166 *423:CLK 0.00032018
+74 *53:166 *427:CLK 0
+75 laps[4] *411:RESET_B 0
+76 laps[4] *53:152 0
+77 laps[5] *425:RESET_B 0
+78 *400:A *53:65 0
+79 *416:A *53:135 0
+80 *434:A *53:18 0.00022518
+81 *557:A *53:38 1.54556e-05
+82 *19:21 *407:RESET_B 0
+83 *19:21 *53:65 0
+84 *19:21 *53:67 0
+85 *23:9 *403:RESET_B 0
+86 *28:13 *53:50 0
+87 *30:13 *409:RESET_B 0
+88 *30:13 *53:96 0.000274535
+89 *30:13 *53:98 0
+90 *39:9 *53:50 0
+91 *41:21 *411:RESET_B 0
+92 *41:21 *53:135 0
+93 *41:21 *53:152 0.000306925
+94 *42:13 *403:RESET_B 0
+95 *42:13 *425:RESET_B 0
+96 *43:11 *407:RESET_B 0
+97 *43:11 *53:65 0
+98 *43:11 *53:67 0
+99 *43:21 *53:18 0
+100 *44:9 *409:RESET_B 0
+101 *44:9 *53:98 0
+102 *46:11 *53:18 0
+103 *46:11 *53:59 0
+104 *47:13 *53:18 0
+105 *47:13 *53:59 0
+106 *47:13 *53:96 0
+107 *49:22 *53:38 0
+*RES
+1 *400:Y *53:4 20 
+2 *53:4 *53:18 46.695 
+3 *53:18 *53:28 42.781 
+4 *53:28 *53:38 42.7192 
+5 *53:38 *53:50 45.7886 
+6 *53:50 *401:RESET_B 20 
+7 *53:4 *53:59 20.5356 
+8 *53:59 *53:65 26.8186 
+9 *53:65 *53:67 1.8334 
+10 *53:67 *407:RESET_B 22.266 
+11 *53:67 *405:RESET_B 20 
+12 *53:65 *417:RESET_B 20 
+13 *53:59 *53:86 2.3278 
+14 *53:86 *53:88 20 
+15 *53:88 *53:96 43.1106 
+16 *53:96 *53:98 1.8334 
+17 *53:98 *409:RESET_B 22.266 
+18 *53:98 *429:RESET_B 20 
+19 *53:96 *419:RESET_B 20 
+20 *53:88 *415:RESET_B 20 
+21 *53:86 *53:122 7.519 
+22 *53:122 *413:RESET_B 40 
+23 *53:122 *53:135 22.8943 
+24 *53:135 *421:RESET_B 20.3193 
+25 *53:135 *53:146 20.5974 
+26 *53:146 *53:152 22.6471 
+27 *53:152 *411:RESET_B 22.266 
+28 *53:152 *427:RESET_B 20 
+29 *53:146 *53:166 7.0246 
+30 *53:166 *53:170 20.3193 
+31 *53:170 *425:RESET_B 21.8334 
+32 *53:170 *423:RESET_B 20 
+33 *53:166 *403:RESET_B 43.1415 
+*END
+
+*D_NET *54 0.0023838
+*CONN
+*I *402:A I *D sg13cmos5l_inv_1
+*I *401:Q O *D sg13cmos5l_dfrbpq_1
+*CAP
+1 *402:A 5.62949e-05
+2 *401:Q 0.000404433
+3 *54:8 0.000460728
+4 *54:8 *206:8 0.00146235
+*RES
+1 *401:Q *54:8 46.7774 
+2 *54:8 *402:A 40.5356 
+*END
+
+*D_NET *55 0.000201096
+*CONN
+*I *401:D I *D sg13cmos5l_dfrbpq_1
+*I *402:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *401:D 0.000100548
+2 *402:Y 0.000100548
+3 *28:13 *401:D 0
+4 *38:15 *401:D 0
+*RES
+1 *402:Y *401:D 41.1639 
+*END
+
+*D_NET *56 0.00193272
+*CONN
+*I *437:A I *D sg13cmos5l_nand2_1
+*I *435:A I *D sg13cmos5l_nand2_1
+*I *432:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *437:A 2.77263e-05
+2 *435:A 0.000331785
+3 *432:Y 0.000192939
+4 *56:8 0.000552451
+5 *435:A *432:A 0
+6 *435:A *432:B 0.00024222
+7 *435:A *437:B 0
+8 *437:A *187:6 0
+9 *56:8 *432:A 0.000242313
+10 *56:8 *564:A 0
+11 *56:8 *187:6 0
+12 *438:A *435:A 0.000330522
+13 *47:13 *435:A 1.27621e-05
+14 *53:18 *435:A 0
+*RES
+1 *432:Y *56:8 22.2145 
+2 *56:8 *435:A 24.4548 
+3 *56:8 *437:A 20.3502 
+*END
+
+*D_NET *57 0.00177959
+*CONN
+*I *433:A I *D sg13cmos5l_nand2_1
+*I *431:A I *D sg13cmos5l_nand2_1
+*I *444:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *433:A 2.77263e-05
+2 *431:A 0.000348184
+3 *444:Y 0.000198938
+4 *57:8 0.000574849
+5 *431:A *444:A 0
+6 *431:A *444:B 0.000242313
+7 *433:A *556:A 0
+8 *433:A *179:8 0
+9 *57:8 *444:A 0.000242313
+10 *57:8 *555:A 0
+11 *57:8 *556:A 0
+12 *434:A *431:A 0.000145269
+13 *443:B *431:A 0
+14 *43:21 *431:A 0
+15 *46:11 *431:A 0
+16 *53:18 *431:A 0
+*RES
+1 *444:Y *57:8 22.2145 
+2 *57:8 *431:A 24.3466 
+3 *57:8 *433:A 20.3502 
+*END
+
+*D_NET *58 0.000975297
+*CONN
+*I *432:A I *D sg13cmos5l_nand2_1
+*I *433:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *432:A 0.000229146
+2 *433:Y 0.000229146
+3 *432:A *433:B 0.000274693
+4 *432:A *436:A 0
+5 *432:A *444:A 0
+6 *432:A *179:8 0
+7 *435:A *432:A 0
+8 *562:B *432:A 0
+9 *53:28 *432:A 0
+10 *56:8 *432:A 0.000242313
+*RES
+1 *433:Y *432:A 42.8634 
+*END
+
+*D_NET *59 0.00090704
+*CONN
+*I *432:B I *D sg13cmos5l_nand2_1
+*I *431:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *432:B 0.000131779
+2 *431:Y 9.57496e-05
+3 *59:8 0.000227529
+4 *432:B *433:B 0
+5 *59:8 *417:CLK 0
+6 *435:A *432:B 0.00024222
+7 *53:18 *432:B 0.000209763
+8 *53:18 *59:8 0
+*RES
+1 *431:Y *59:8 41.0918 
+2 *59:8 *432:B 41.6171 
+*END
+
+*D_NET *60 0.00101526
+*CONN
+*I *433:B I *D sg13cmos5l_nand2_1
+*I *434:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *433:B 0.000232992
+2 *434:Y 0.000232992
+3 *432:A *433:B 0.000274693
+4 *432:B *433:B 0
+5 *434:A *433:B 0
+6 *53:18 *433:B 0.000274583
+*RES
+1 *434:Y *433:B 42.6162 
+*END
+
+*D_NET *61 0.000368594
+*CONN
+*I *447:A I *D sg13cmos5l_inv_1
+*I *436:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *447:A 0.000144885
+2 *436:Y 0.000144885
+3 *447:A *436:A 4.79124e-05
+4 *447:A *436:B 1.54556e-05
+5 *447:A *448:A 1.54556e-05
+6 *447:A *459:A 0
+7 *30:13 *447:A 0
+8 *30:30 *447:A 0
+*RES
+1 *436:Y *447:A 41.8025 
+*END
+
+*D_NET *62 0.000800932
+*CONN
+*I *436:A I *D sg13cmos5l_nand2_1
+*I *437:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *436:A 0.000239125
+2 *437:Y 0.000239125
+3 *436:A *436:B 0
+4 *436:A *437:B 0.000274769
+5 *436:A *448:A 0
+6 *432:A *436:A 0
+7 *447:A *436:A 4.79124e-05
+*RES
+1 *437:Y *436:A 42.8634 
+*END
+
+*D_NET *63 0.000639772
+*CONN
+*I *436:B I *D sg13cmos5l_nand2_1
+*I *435:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *436:B 0.000272098
+2 *435:Y 0.000272098
+3 *436:B *437:B 0
+4 *435:B *436:B 0
+5 *436:A *436:B 0
+6 *438:A *436:B 8.01207e-05
+7 *447:A *436:B 1.54556e-05
+8 *30:13 *436:B 0
+*RES
+1 *435:Y *436:B 42.8119 
+*END
+
+*D_NET *64 0.000767255
+*CONN
+*I *437:B I *D sg13cmos5l_nand2_1
+*I *438:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *437:B 0.000246243
+2 *438:Y 0.000246243
+3 *435:A *437:B 0
+4 *436:A *437:B 0.000274769
+5 *436:B *437:B 0
+6 *438:A *437:B 0
+*RES
+1 *438:Y *437:B 42.6162 
+*END
+
+*D_NET *65 0.0015351
+*CONN
+*I *441:A I *D sg13cmos5l_nand2_1
+*I *439:A I *D sg13cmos5l_nand3_1
+*I *499:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *441:A 0.00015343
+2 *439:A 0.000300544
+3 *499:Y 0.000137806
+4 *65:10 0.00059178
+5 *441:A *441:B 0.000155602
+6 *499:B *439:A 0
+7 *19:21 *441:A 0.000195935
+8 *19:21 *65:10 0
+9 *19:30 *439:A 0
+10 *43:11 *441:A 0
+11 *43:21 *439:A 0
+*RES
+1 *499:Y *65:10 41.3802 
+2 *65:10 *439:A 43.0179 
+3 *65:10 *441:A 41.89 
+*END
+
+*D_NET *66 0.001491
+*CONN
+*I *445:A I *D sg13cmos5l_nand2_1
+*I *443:A I *D sg13cmos5l_nand2_2
+*I *440:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *445:A 0
+2 *443:A 0.000318191
+3 *440:Y 0
+4 *66:25 0.000234562
+5 *66:4 0.000552753
+6 *443:A *440:A 8.03692e-05
+7 *443:A *440:B 4.79124e-05
+8 *443:A *441:B 0
+9 *443:A *444:B 0
+10 *443:A *445:B 0
+11 *66:25 *440:B 0.000242203
+12 *19:30 *443:A 0
+13 *19:30 *66:25 0
+14 *43:11 *443:A 1.50076e-05
+15 *43:21 *443:A 0
+16 *43:21 *66:25 0
+17 *49:22 *66:25 0
+*RES
+1 *440:Y *66:4 20 
+2 *66:4 *443:A 23.5638 
+3 *66:4 *66:25 42.4617 
+4 *66:25 *445:A 20 
+*END
+
+*D_NET *67 0.000524386
+*CONN
+*I *440:A I *D sg13cmos5l_nand2_1
+*I *441:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *440:A 0.000141809
+2 *441:Y 0.000141809
+3 *440:A *441:B 0.000144942
+4 *443:A *440:A 8.03692e-05
+5 *19:21 *440:A 0
+6 *19:30 *440:A 1.54556e-05
+*RES
+1 *441:Y *440:A 41.6171 
+*END
+
+*D_NET *68 0.000839164
+*CONN
+*I *440:B I *D sg13cmos5l_nand2_1
+*I *439:Y O *D sg13cmos5l_nand3_1
+*CAP
+1 *440:B 0.000274524
+2 *439:Y 0.000274524
+3 *440:B *444:A 0
+4 *440:B *445:B 0
+5 *440:B *559:A 0
+6 *440:B *560:A 0
+7 *439:C *440:B 0
+8 *443:A *440:B 4.79124e-05
+9 *499:B *440:B 0
+10 *66:25 *440:B 0.000242203
+*RES
+1 *439:Y *440:B 43.1106 
+*END
+
+*D_NET *69 0.000748375
+*CONN
+*I *441:B I *D sg13cmos5l_nand2_1
+*I *442:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *441:B 0.000223915
+2 *442:Y 0.000223915
+3 *440:A *441:B 0.000144942
+4 *441:A *441:B 0.000155602
+5 *443:A *441:B 0
+6 *19:21 *441:B 0
+7 *19:30 *441:B 0
+8 *43:11 *441:B 0
+9 *43:21 *441:B 0
+*RES
+1 *442:Y *441:B 42.6677 
+*END
+
+*D_NET *70 0.000979935
+*CONN
+*I *444:A I *D sg13cmos5l_nand2_1
+*I *445:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *444:A 0.000231465
+2 *445:Y 0.000231465
+3 *444:A *444:B 0
+4 *444:A *445:B 0.000274693
+5 *444:A *555:A 0
+6 *444:A *178:8 0
+7 *431:A *444:A 0
+8 *432:A *444:A 0
+9 *440:B *444:A 0
+10 *53:28 *444:A 0
+11 *57:8 *444:A 0.000242313
+*RES
+1 *445:Y *444:A 42.8634 
+*END
+
+*D_NET *71 0.000629094
+*CONN
+*I *444:B I *D sg13cmos5l_nand2_1
+*I *443:Y O *D sg13cmos5l_nand2_2
+*CAP
+1 *444:B 0.000193391
+2 *443:Y 0.000193391
+3 *444:B *445:B 0
+4 *431:A *444:B 0.000242313
+5 *443:A *444:B 0
+6 *443:B *444:B 0
+7 *444:A *444:B 0
+8 *43:21 *444:B 0
+*RES
+1 *443:Y *444:B 42.2145 
+*END
+
+*D_NET *72 0.000743822
+*CONN
+*I *445:B I *D sg13cmos5l_nand2_1
+*I *446:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *445:B 0.000234565
+2 *446:Y 0.000234565
+3 *440:B *445:B 0
+4 *443:A *445:B 0
+5 *443:B *445:B 0
+6 *444:A *445:B 0.000274693
+7 *444:B *445:B 0
+8 *43:11 *445:B 0
+*RES
+1 *446:Y *445:B 42.6162 
+*END
+
+*D_NET *73 0.00034049
+*CONN
+*I *448:A I *D sg13cmos5l_inv_1
+*I *447:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *448:A 0.000162517
+2 *447:Y 0.000162517
+3 *448:A *459:A 0
+4 *448:A *83:6 0
+5 *436:A *448:A 0
+6 *447:A *448:A 1.54556e-05
+*RES
+1 *447:Y *448:A 41.751 
+*END
+
+*D_NET *74 0.00171169
+*CONN
+*I *455:A I *D sg13cmos5l_nand2_1
+*I *453:A I *D sg13cmos5l_nand2_1
+*I *450:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *455:A 0.000211543
+2 *453:A 0.000363112
+3 *450:Y 0
+4 *74:4 0.000574654
+5 *453:A *450:A 4.79124e-05
+6 *453:A *450:B 0.000110435
+7 *453:A *451:B 0
+8 *455:A *450:A 0.000226857
+9 *456:A *453:A 0
+10 *20:13 *453:A 0
+11 *48:26 *453:A 0.000177178
+*RES
+1 *450:Y *74:4 20 
+2 *74:4 *453:A 24.0273 
+3 *74:4 *455:A 22.4617 
+*END
+
+*D_NET *75 0.00177654
+*CONN
+*I *451:A I *D sg13cmos5l_nand2_1
+*I *449:A I *D sg13cmos5l_nand2_1
+*I *462:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *451:A 2.77263e-05
+2 *449:A 0.000336504
+3 *462:Y 0.000192939
+4 *75:8 0.00055717
+5 *449:A *451:B 0
+6 *449:A *462:A 0
+7 *449:A *462:B 0.000242313
+8 *449:A *77:12 0
+9 *451:A *545:B 0
+10 *451:A *550:A 0
+11 *75:8 *462:A 0.000242313
+12 *75:8 *549:A 0
+13 *75:8 *550:A 0
+14 *464:A *449:A 0
+15 *44:9 *449:A 0
+16 *48:11 *449:A 0
+17 *48:26 *449:A 0.000177577
+*RES
+1 *462:Y *75:8 22.2145 
+2 *75:8 *449:A 24.3466 
+3 *75:8 *451:A 20.3502 
+*END
+
+*D_NET *76 0.00100067
+*CONN
+*I *450:A I *D sg13cmos5l_nand2_1
+*I *451:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *450:A 0.000225568
+2 *451:Y 0.000225568
+3 *450:A *451:B 0.000274769
+4 *450:A *462:A 0
+5 *450:A *545:B 0
+6 *453:A *450:A 4.79124e-05
+7 *455:A *450:A 0.000226857
+*RES
+1 *451:Y *450:A 42.8634 
+*END
+
+*D_NET *77 0.000795318
+*CONN
+*I *450:B I *D sg13cmos5l_nand2_1
+*I *449:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *450:B 7.23488e-05
+2 *449:Y 0.000206641
+3 *77:12 0.000278989
+4 *449:A *77:12 0
+5 *453:A *450:B 0.000110435
+6 *456:A *450:B 0
+7 *48:26 *77:12 0.000126904
+*RES
+1 *449:Y *77:12 42.163 
+2 *77:12 *450:B 40.7519 
+*END
+
+*D_NET *78 0.000801678
+*CONN
+*I *451:B I *D sg13cmos5l_nand2_1
+*I *452:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *451:B 0.000239498
+2 *452:Y 0.000239498
+3 *449:A *451:B 0
+4 *450:A *451:B 0.000274769
+5 *453:A *451:B 0
+6 *48:11 *451:B 0
+7 *48:26 *451:B 4.79124e-05
+*RES
+1 *452:Y *451:B 42.7192 
+*END
+
+*D_NET *79 0.000167141
+*CONN
+*I *465:A I *D sg13cmos5l_inv_1
+*I *454:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *465:A 0
+2 *454:Y 8.35703e-05
+3 *79:8 8.35703e-05
+4 *79:8 *81:8 0
+*RES
+1 *454:Y *79:8 40.8446 
+2 *79:8 *465:A 40 
+*END
+
+*D_NET *80 0.000640229
+*CONN
+*I *454:A I *D sg13cmos5l_nand2_1
+*I *455:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *454:A 0.000227533
+2 *455:Y 0.000227533
+3 *454:A *454:B 0
+4 *454:A *455:B 0.000185164
+5 *456:A *454:A 0
+6 *41:36 *454:A 0
+*RES
+1 *455:Y *454:A 43.2136 
+*END
+
+*D_NET *81 0.00065468
+*CONN
+*I *454:B I *D sg13cmos5l_nand2_1
+*I *453:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *454:B 0.000155634
+2 *453:Y 9.9281e-05
+3 *81:8 0.000254915
+4 *81:8 *415:CLK 0
+5 *81:8 *82:8 0
+6 *81:8 *198:8 0
+7 *454:A *454:B 0
+8 *456:A *454:B 0
+9 *41:21 *454:B 0.000144849
+10 *79:8 *81:8 0
+*RES
+1 *453:Y *81:8 41.0918 
+2 *81:8 *454:B 41.6171 
+*END
+
+*D_NET *82 0.000699534
+*CONN
+*I *455:B I *D sg13cmos5l_nand2_1
+*I *456:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *455:B 0.000175596
+2 *456:Y 8.15891e-05
+3 *82:8 0.000257185
+4 *455:B *466:A 0
+5 *455:B *477:A 0
+6 *455:B *524:B 0
+7 *454:A *455:B 0.000185164
+8 *49:22 *82:8 0
+9 *81:8 *82:8 0
+*RES
+1 *456:Y *82:8 40.8446 
+2 *82:8 *455:B 41.9982 
+*END
+
+*D_NET *83 0.0015988
+*CONN
+*I *459:A I *D sg13cmos5l_nand2_1
+*I *457:A I *D sg13cmos5l_nand3_1
+*I *448:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *459:A 0.000437407
+2 *457:A 0
+3 *448:Y 4.73699e-05
+4 *83:6 0.000484777
+5 *459:A *458:A 0.000242313
+6 *459:A *461:A 0
+7 *459:A *463:A 0
+8 *459:A *87:10 0.000242138
+9 *459:A *160:8 0
+10 *83:6 *542:A 0
+11 *83:6 *160:8 0
+12 *447:A *459:A 0
+13 *448:A *459:A 0
+14 *448:A *83:6 0
+15 *457:B *459:A 0
+16 *30:13 *459:A 0
+17 *30:30 *459:A 0.0001448
+*RES
+1 *448:Y *83:6 20.5974 
+2 *83:6 *457:A 20 
+3 *83:6 *459:A 24.7998 
+*END
+
+*D_NET *84 0.00171457
+*CONN
+*I *463:A I *D sg13cmos5l_nand2_1
+*I *461:A I *D sg13cmos5l_nand2_2
+*I *458:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *463:A 0.000197782
+2 *461:A 0.000297011
+3 *458:Y 0
+4 *84:4 0.000494793
+5 *461:A *458:A 0.000242313
+6 *461:A *458:B 4.79124e-05
+7 *463:A *458:B 0.000177257
+8 *463:A *463:B 0
+9 *463:A *537:A 0
+10 *463:A *538:A 0
+11 *459:A *461:A 0
+12 *459:A *463:A 0
+13 *464:A *461:A 4.79124e-05
+14 *30:30 *463:A 0.000209593
+*RES
+1 *458:Y *84:4 20 
+2 *84:4 *461:A 23.4608 
+3 *84:4 *463:A 22.4617 
+*END
+
+*D_NET *85 0.000737764
+*CONN
+*I *458:A I *D sg13cmos5l_nand2_1
+*I *459:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *458:A 0.000126569
+2 *459:Y 0.000126569
+3 *459:A *458:A 0.000242313
+4 *461:A *458:A 0.000242313
+*RES
+1 *459:Y *458:A 41.6171 
+*END
+
+*D_NET *86 0.000742809
+*CONN
+*I *458:B I *D sg13cmos5l_nand2_1
+*I *457:Y O *D sg13cmos5l_nand3_1
+*CAP
+1 *458:B 0.000130255
+2 *457:Y 0.000128565
+3 *86:8 0.00025882
+4 *458:B *463:B 0
+5 *461:A *458:B 4.79124e-05
+6 *463:A *458:B 0.000177257
+7 *464:A *458:B 0
+8 *49:22 *86:8 0
+*RES
+1 *457:Y *86:8 41.339 
+2 *86:8 *458:B 41.4008 
+*END
+
+*D_NET *87 0.000878332
+*CONN
+*I *459:B I *D sg13cmos5l_nand2_1
+*I *460:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *459:B 0
+2 *460:Y 0.000196941
+3 *87:10 0.000196941
+4 *87:10 *199:8 0
+5 *459:A *87:10 0.000242138
+6 *30:13 *87:10 0.000242313
+7 *30:30 *87:10 0
+*RES
+1 *460:Y *87:10 42.4617 
+2 *87:10 *459:B 40 
+*END
+
+*D_NET *88 0.00097336
+*CONN
+*I *462:A I *D sg13cmos5l_nand2_1
+*I *463:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *462:A 0.000228139
+2 *463:Y 0.000228139
+3 *462:A *462:B 0
+4 *462:A *463:B 0.000274769
+5 *462:A *538:A 0
+6 *462:A *549:A 0
+7 *449:A *462:A 0
+8 *450:A *462:A 0
+9 *75:8 *462:A 0.000242313
+*RES
+1 *463:Y *462:A 42.8634 
+*END
+
+*D_NET *89 0.000627899
+*CONN
+*I *462:B I *D sg13cmos5l_nand2_1
+*I *461:Y O *D sg13cmos5l_nand2_2
+*CAP
+1 *462:B 0.000192793
+2 *461:Y 0.000192793
+3 *462:B *463:B 0
+4 *449:A *462:B 0.000242313
+5 *462:A *462:B 0
+6 *464:A *462:B 0
+*RES
+1 *461:Y *462:B 42.2145 
+*END
+
+*D_NET *90 0.000768792
+*CONN
+*I *463:B I *D sg13cmos5l_nand2_1
+*I *464:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *463:B 0.000247011
+2 *464:Y 0.000247011
+3 *458:B *463:B 0
+4 *462:A *463:B 0.000274769
+5 *462:B *463:B 0
+6 *463:A *463:B 0
+7 *464:A *463:B 0
+*RES
+1 *464:Y *463:B 42.6162 
+*END
+
+*D_NET *91 0.000668852
+*CONN
+*I *466:A I *D sg13cmos5l_inv_1
+*I *465:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *466:A 5.21166e-05
+2 *465:Y 0.000244623
+3 *91:14 0.000296739
+4 *466:A *477:A 0
+5 *455:B *466:A 0
+6 *41:36 *91:14 7.5374e-05
+7 *49:22 *91:14 0
+*RES
+1 *465:Y *91:14 43.0076 
+2 *91:14 *466:A 40.5356 
+*END
+
+*D_NET *92 0.00164774
+*CONN
+*I *473:A I *D sg13cmos5l_nand2_1
+*I *471:A I *D sg13cmos5l_nand2_1
+*I *468:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *473:A 2.77263e-05
+2 *471:A 0.000353073
+3 *468:Y 0.000192939
+4 *92:8 0.000573739
+5 *471:A *468:A 0
+6 *471:A *468:B 0.000177577
+7 *471:A *473:B 0
+8 *471:A *99:12 0
+9 *473:A *151:6 0
+10 *92:8 *468:A 0.000242313
+11 *92:8 *528:A 0
+12 *92:8 *151:6 0
+13 *470:A *471:A 0
+14 *21:9 *471:A 0
+15 *22:15 *471:A 0
+16 *22:30 *471:A 8.03692e-05
+*RES
+1 *468:Y *92:8 22.2145 
+2 *92:8 *471:A 24.3466 
+3 *92:8 *473:A 20.3502 
+*END
+
+*D_NET *93 0.00158366
+*CONN
+*I *469:A I *D sg13cmos5l_nand2_1
+*I *467:A I *D sg13cmos5l_nand2_1
+*I *480:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *469:A 0.00019963
+2 *467:A 0.000319285
+3 *480:Y 0
+4 *93:4 0.000518915
+5 *467:A *469:B 0
+6 *467:A *480:A 4.79124e-05
+7 *467:A *480:B 0.00024222
+8 *467:A *481:B 0
+9 *469:A *469:B 0
+10 *469:A *480:A 0.000226857
+11 *469:A *531:A 0
+12 *469:A *532:A 0
+13 *470:A *467:A 1.60772e-05
+14 *482:A *467:A 0
+15 *21:9 *467:A 1.27621e-05
+16 *45:13 *467:A 0
+*RES
+1 *480:Y *93:4 20 
+2 *93:4 *467:A 23.435 
+3 *93:4 *469:A 22.4617 
+*END
+
+*D_NET *94 0.00097287
+*CONN
+*I *468:A I *D sg13cmos5l_nand2_1
+*I *469:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *468:A 0.000227894
+2 *469:Y 0.000227894
+3 *468:A *468:B 0
+4 *468:A *469:B 0.000274769
+5 *468:A *472:A 0
+6 *468:A *480:A 0
+7 *468:A *532:A 0
+8 *471:A *468:A 0
+9 *526:B *468:A 0
+10 *92:8 *468:A 0.000242313
+*RES
+1 *469:Y *468:A 42.8634 
+*END
+
+*D_NET *95 0.000790676
+*CONN
+*I *468:B I *D sg13cmos5l_nand2_1
+*I *467:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *468:B 0.000266489
+2 *467:Y 0.000266489
+3 *468:B *469:B 0
+4 *467:B *468:B 0
+5 *468:A *468:B 0
+6 *470:A *468:B 8.01207e-05
+7 *471:A *468:B 0.000177577
+*RES
+1 *467:Y *468:B 42.8119 
+*END
+
+*D_NET *96 0.000756539
+*CONN
+*I *469:B I *D sg13cmos5l_nand2_1
+*I *470:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *469:B 0.000240885
+2 *470:Y 0.000240885
+3 *467:A *469:B 0
+4 *468:A *469:B 0.000274769
+5 *468:B *469:B 0
+6 *469:A *469:B 0
+7 *470:A *469:B 0
+*RES
+1 *470:Y *469:B 42.6162 
+*END
+
+*D_NET *97 0.000250453
+*CONN
+*I *483:A I *D sg13cmos5l_inv_1
+*I *472:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *483:A 0.000125226
+2 *472:Y 0.000125226
+3 *483:A *472:A 0
+4 *483:A *473:B 0
+5 *483:A *484:A 0
+6 *42:13 *483:A 0
+*RES
+1 *472:Y *483:A 41.3802 
+*END
+
+*D_NET *98 0.000749419
+*CONN
+*I *472:A I *D sg13cmos5l_nand2_1
+*I *473:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *472:A 0.000237325
+2 *473:Y 0.000237325
+3 *472:A *473:B 0.000274769
+4 *472:A *484:A 0
+5 *468:A *472:A 0
+6 *483:A *472:A 0
+7 *42:28 *472:A 0
+*RES
+1 *473:Y *472:A 42.8634 
+*END
+
+*D_NET *99 0.000707821
+*CONN
+*I *472:B I *D sg13cmos5l_nand2_1
+*I *471:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *472:B 0
+2 *471:Y 0.000243954
+3 *99:12 0.000243954
+4 *471:A *99:12 0
+5 *22:30 *99:12 0.000219912
+*RES
+1 *471:Y *99:12 42.8119 
+2 *99:12 *472:B 40 
+*END
+
+*D_NET *100 0.000749858
+*CONN
+*I *473:B I *D sg13cmos5l_nand2_1
+*I *474:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *473:B 0.000213618
+2 *474:Y 0.000213618
+3 *471:A *473:B 0
+4 *472:A *473:B 0.000274769
+5 *483:A *473:B 0
+6 *22:15 *473:B 0
+7 *22:30 *473:B 4.78524e-05
+*RES
+1 *474:Y *473:B 42.5029 
+*END
+
+*D_NET *101 0.00144778
+*CONN
+*I *477:A I *D sg13cmos5l_nand2_1
+*I *475:A I *D sg13cmos5l_nand3_1
+*I *466:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *477:A 0.000478614
+2 *475:A 0
+3 *466:Y 5.18371e-05
+4 *101:6 0.000530451
+5 *477:A *476:A 0.00024205
+6 *477:A *476:B 0
+7 *477:A *477:B 0
+8 *477:A *524:A 0
+9 *101:6 *524:A 0
+10 *455:B *477:A 0
+11 *466:A *477:A 0
+12 *475:B *477:A 0
+13 *41:21 *101:6 0
+14 *41:36 *477:A 0.000144833
+*RES
+1 *466:Y *101:6 20.5974 
+2 *101:6 *475:A 20 
+3 *101:6 *477:A 24.7998 
+*END
+
+*D_NET *102 0.00138282
+*CONN
+*I *481:A I *D sg13cmos5l_nand2_1
+*I *479:A I *D sg13cmos5l_nand2_2
+*I *476:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *481:A 0.000219115
+2 *479:A 0.000223654
+3 *476:Y 4.71143e-05
+4 *102:6 0.000489882
+5 *479:A *476:A 0
+6 *479:A *477:B 0
+7 *481:A *476:A 0
+8 *481:A *476:B 0.000274769
+9 *481:A *481:B 0
+10 *481:A *520:A 0
+11 *481:A *143:8 0
+12 *482:A *479:A 4.79124e-05
+13 *482:A *481:A 8.03692e-05
+14 *45:13 *479:A 0
+*RES
+1 *476:Y *102:6 20.5974 
+2 *102:6 *479:A 22.2145 
+3 *102:6 *481:A 22.6162 
+*END
+
+*D_NET *103 0.000634276
+*CONN
+*I *476:A I *D sg13cmos5l_nand2_1
+*I *477:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *476:A 0.000139892
+2 *477:Y 0.000139892
+3 *476:A *476:B 0
+4 *476:A *477:B 0.000112442
+5 *477:A *476:A 0.00024205
+6 *479:A *476:A 0
+7 *481:A *476:A 0
+*RES
+1 *477:Y *476:A 41.6171 
+*END
+
+*D_NET *104 0.000857266
+*CONN
+*I *476:B I *D sg13cmos5l_nand2_1
+*I *475:Y O *D sg13cmos5l_nand3_1
+*CAP
+1 *476:B 0.000291248
+2 *475:Y 0.000291248
+3 *476:B *480:A 0
+4 *476:B *519:A 0
+5 *476:B *520:A 0
+6 *475:B *476:B 0
+7 *476:A *476:B 0
+8 *477:A *476:B 0
+9 *481:A *476:B 0.000274769
+10 *41:36 *476:B 0
+*RES
+1 *475:Y *476:B 43.1106 
+*END
+
+*D_NET *105 0.0006225
+*CONN
+*I *477:B I *D sg13cmos5l_nand2_1
+*I *478:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *477:B 0.000150724
+2 *478:Y 0.000104305
+3 *105:10 0.000255029
+4 *476:A *477:B 0.000112442
+5 *477:A *477:B 0
+6 *479:A *477:B 0
+7 *482:A *477:B 0
+8 *45:13 *477:B 0
+*RES
+1 *478:Y *105:10 41.1639 
+2 *105:10 *477:B 41.4008 
+*END
+
+*D_NET *106 0.00100047
+*CONN
+*I *480:A I *D sg13cmos5l_nand2_1
+*I *481:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *480:A 0.000225466
+2 *481:Y 0.000225466
+3 *480:A *481:B 0.000274769
+4 *480:A *531:A 0
+5 *480:A *143:8 0
+6 *467:A *480:A 4.79124e-05
+7 *468:A *480:A 0
+8 *469:A *480:A 0.000226857
+9 *476:B *480:A 0
+*RES
+1 *481:Y *480:A 42.8634 
+*END
+
+*D_NET *107 0.000671087
+*CONN
+*I *480:B I *D sg13cmos5l_nand2_1
+*I *479:Y O *D sg13cmos5l_nand2_2
+*CAP
+1 *480:B 0.000163092
+2 *479:Y 5.1341e-05
+3 *107:8 0.000214433
+4 *107:8 *198:8 0
+5 *467:A *480:B 0.00024222
+6 *470:A *480:B 0
+*RES
+1 *479:Y *107:8 40.5974 
+2 *107:8 *480:B 41.6171 
+*END
+
+*D_NET *108 0.000729299
+*CONN
+*I *481:B I *D sg13cmos5l_nand2_1
+*I *482:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *481:B 0.000227265
+2 *482:Y 0.000227265
+3 *467:A *481:B 0
+4 *480:A *481:B 0.000274769
+5 *481:A *481:B 0
+6 *482:A *481:B 0
+*RES
+1 *482:Y *481:B 42.3999 
+*END
+
+*D_NET *109 0.000325313
+*CONN
+*I *484:A I *D sg13cmos5l_inv_1
+*I *483:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *484:A 0.000162657
+2 *483:Y 0.000162657
+3 *484:A *495:A 0
+4 *484:A *119:6 0
+5 *472:A *484:A 0
+6 *483:A *484:A 0
+7 *42:28 *484:A 0
+*RES
+1 *483:Y *484:A 41.751 
+*END
+
+*D_NET *110 0.00183304
+*CONN
+*I *491:A I *D sg13cmos5l_nand2_1
+*I *489:A I *D sg13cmos5l_nand2_1
+*I *486:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *491:A 2.77263e-05
+2 *489:A 0.000332242
+3 *486:Y 0.000192939
+4 *110:8 0.000552907
+5 *489:A *486:A 0
+6 *489:A *486:B 0.000339639
+7 *489:A *490:B 0
+8 *489:A *491:B 0
+9 *491:A *509:B 0
+10 *110:8 *486:A 0.000242313
+11 *110:8 *513:A 0
+12 *489:B *489:A 0
+13 *492:A *489:A 0.000145269
+*RES
+1 *486:Y *110:8 22.2145 
+2 *110:8 *489:A 24.3466 
+3 *110:8 *491:A 20.3502 
+*END
+
+*D_NET *111 0.0020005
+*CONN
+*I *487:A I *D sg13cmos5l_nand2_1
+*I *485:A I *D sg13cmos5l_nand2_1
+*I *494:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *487:A 2.77263e-05
+2 *485:A 0.000380396
+3 *494:Y 0.000189242
+4 *111:8 0.000597365
+5 *485:A *487:B 0
+6 *485:A *494:A 0
+7 *485:A *494:B 0.000209713
+8 *485:A *495:A 0
+9 *485:A *495:B 0
+10 *487:A *502:A 0
+11 *487:A *125:8 0
+12 *111:8 *494:B 0.000177257
+13 *111:8 *495:A 0
+14 *111:8 *501:A 0
+15 *111:8 *502:A 0
+16 *488:A *485:A 0.000242313
+17 *23:9 *485:A 0
+18 *42:28 *111:8 0.00017649
+*RES
+1 *494:Y *111:8 22.2145 
+2 *111:8 *485:A 24.3466 
+3 *111:8 *487:A 20.3502 
+*END
+
+*D_NET *112 0.00097336
+*CONN
+*I *486:A I *D sg13cmos5l_nand2_1
+*I *487:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *486:A 0.000228139
+2 *487:Y 0.000228139
+3 *486:A *486:B 0
+4 *486:A *487:B 0.000274769
+5 *486:A *490:A 0
+6 *486:A *513:A 0
+7 *486:A *125:8 0
+8 *489:A *486:A 0
+9 *110:8 *486:A 0.000242313
+*RES
+1 *487:Y *486:A 42.8634 
+*END
+
+*D_NET *113 0.000990852
+*CONN
+*I *486:B I *D sg13cmos5l_nand2_1
+*I *485:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *486:B 0.000227892
+2 *485:Y 9.7714e-05
+3 *113:8 0.000325606
+4 *486:B *487:B 0
+5 *486:A *486:B 0
+6 *488:A *486:B 0
+7 *489:A *486:B 0.000339639
+8 *4:23 *113:8 0
+9 *23:9 *486:B 0
+*RES
+1 *485:Y *113:8 41.0918 
+2 *113:8 *486:B 42.4823 
+*END
+
+*D_NET *114 0.000754739
+*CONN
+*I *487:B I *D sg13cmos5l_nand2_1
+*I *488:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *487:B 0.000239985
+2 *488:Y 0.000239985
+3 *485:A *487:B 0
+4 *486:A *487:B 0.000274769
+5 *486:B *487:B 0
+6 *488:A *487:B 0
+*RES
+1 *488:Y *487:B 42.6162 
+*END
+
+*D_NET *115 0.000357161
+*CONN
+*I *497:A I *D sg13cmos5l_inv_1
+*I *490:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *497:A 0.000139169
+2 *490:Y 0.000139169
+3 *497:A *490:A 4.79124e-05
+4 *497:A *490:B 1.54556e-05
+5 *497:A *498:A 1.54556e-05
+6 *51:21 *497:A 0
+*RES
+1 *490:Y *497:A 41.8025 
+*END
+
+*D_NET *116 0.000801768
+*CONN
+*I *490:A I *D sg13cmos5l_nand2_1
+*I *491:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *490:A 0.000239543
+2 *491:Y 0.000239543
+3 *490:A *490:B 0
+4 *490:A *491:B 0.000274769
+5 *490:A *498:A 0
+6 *490:A *509:B 0
+7 *486:A *490:A 0
+8 *497:A *490:A 4.79124e-05
+9 *51:21 *490:A 0
+*RES
+1 *491:Y *490:A 42.8634 
+*END
+
+*D_NET *117 0.000747419
+*CONN
+*I *490:B I *D sg13cmos5l_nand2_1
+*I *489:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *490:B 0.000358254
+2 *489:Y 0.000358254
+3 *490:B *491:B 0
+4 *489:A *490:B 0
+5 *489:B *490:B 0
+6 *490:A *490:B 0
+7 *492:A *490:B 0
+8 *497:A *490:B 1.54556e-05
+9 *24:11 *490:B 1.54556e-05
+10 *51:21 *490:B 0
+*RES
+1 *489:Y *490:B 44.1097 
+*END
+
+*D_NET *118 0.000773915
+*CONN
+*I *491:B I *D sg13cmos5l_nand2_1
+*I *492:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *491:B 0.000249573
+2 *492:Y 0.000249573
+3 *489:A *491:B 0
+4 *490:A *491:B 0.000274769
+5 *490:B *491:B 0
+6 *492:A *491:B 0
+*RES
+1 *492:Y *491:B 42.6162 
+*END
+
+*D_NET *119 0.00157715
+*CONN
+*I *495:A I *D sg13cmos5l_nand2_1
+*I *493:A I *D sg13cmos5l_nand3_1
+*I *484:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *495:A 0.000443042
+2 *493:A 0
+3 *484:Y 4.73699e-05
+4 *119:6 0.000490412
+5 *495:A *494:A 0.000242313
+6 *495:A *494:B 0
+7 *495:A *495:B 0.000242313
+8 *495:A *124:8 0
+9 *119:6 *506:A 0
+10 *119:6 *124:8 0
+11 *484:A *495:A 0
+12 *484:A *119:6 0
+13 *485:A *495:A 0
+14 *493:B *495:A 0
+15 *42:13 *495:A 0
+16 *42:28 *495:A 0.000111697
+17 *111:8 *495:A 0
+*RES
+1 *484:Y *119:6 20.5974 
+2 *119:6 *493:A 20 
+3 *119:6 *495:A 24.7998 
+*END
+
+*D_NET *120 0.000535609
+*CONN
+*I *494:A I *D sg13cmos5l_nand2_1
+*I *495:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *494:A 0.000146648
+2 *495:Y 0.000146648
+3 *494:A *494:B 0
+4 *485:A *494:A 0
+5 *495:A *494:A 0.000242313
+*RES
+1 *495:Y *494:A 41.6171 
+*END
+
+*D_NET *121 0.00088281
+*CONN
+*I *494:B I *D sg13cmos5l_nand2_1
+*I *493:Y O *D sg13cmos5l_nand3_1
+*CAP
+1 *494:B 0.000114384
+2 *493:Y 0.000133536
+3 *121:8 0.00024792
+4 *485:A *494:B 0.000209713
+5 *494:A *494:B 0
+6 *495:A *494:B 0
+7 *49:22 *121:8 0
+8 *111:8 *494:B 0.000177257
+*RES
+1 *493:Y *121:8 41.339 
+2 *121:8 *494:B 41.4008 
+*END
+
+*D_NET *122 0.00107037
+*CONN
+*I *495:B I *D sg13cmos5l_nand2_1
+*I *496:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *495:B 0.000260413
+2 *496:Y 0.000260413
+3 *485:A *495:B 0
+4 *495:A *495:B 0.000242313
+5 *23:9 *495:B 0
+6 *42:13 *495:B 0.000307226
+*RES
+1 *496:Y *495:B 43.4299 
+*END
+
+*D_NET *123 0.00035228
+*CONN
+*I *498:A I *D sg13cmos5l_inv_1
+*I *497:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *498:A 0.000168412
+2 *497:Y 0.000168412
+3 *490:A *498:A 0
+4 *497:A *498:A 1.54556e-05
+5 *51:6 *498:A 0
+6 *51:21 *498:A 0
+*RES
+1 *497:Y *498:A 41.751 
+*END
+
+*D_NET *124 0.00193635
+*CONN
+*I *504:A I *D sg13cmos5l_nand2_1
+*I *506:A I *D sg13cmos5l_nand2_1
+*I *501:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *504:A 0.000394933
+2 *506:A 2.77263e-05
+3 *501:Y 0.000126743
+4 *124:8 0.000549402
+5 *504:A *501:A 0
+6 *504:A *501:B 0.000242313
+7 *504:A *506:B 0
+8 *124:8 *501:A 0.000242313
+9 *495:A *124:8 0
+10 *503:A *504:A 0
+11 *507:A *504:A 0.000340153
+12 *33:11 *504:A 0
+13 *34:13 *504:A 1.27621e-05
+14 *119:6 *506:A 0
+15 *119:6 *124:8 0
+*RES
+1 *501:Y *124:8 22.2145 
+2 *124:8 *506:A 20.3502 
+3 *124:8 *504:A 24.4548 
+*END
+
+*D_NET *125 0.00173468
+*CONN
+*I *500:A I *D sg13cmos5l_nand2_1
+*I *502:A I *D sg13cmos5l_nand2_1
+*I *513:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *500:A 0.000397923
+2 *502:A 3.18037e-05
+3 *513:Y 0.000122666
+4 *125:8 0.000552393
+5 *500:A *502:B 0
+6 *500:A *513:A 0
+7 *500:A *513:B 0.000242313
+8 *125:8 *513:A 0.000242313
+9 *486:A *125:8 0
+10 *487:A *502:A 0
+11 *487:A *125:8 0
+12 *503:A *500:A 0.000145268
+13 *512:B *500:A 0
+14 *29:30 *500:A 0
+15 *33:11 *500:A 0
+16 *111:8 *502:A 0
+*RES
+1 *513:Y *125:8 22.2145 
+2 *125:8 *502:A 20.3502 
+3 *125:8 *500:A 24.3466 
+*END
+
+*D_NET *126 0.00097287
+*CONN
+*I *501:A I *D sg13cmos5l_nand2_1
+*I *502:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *501:A 0.000227894
+2 *502:Y 0.000227894
+3 *501:A *501:B 0
+4 *501:A *502:B 0.000274769
+5 *501:A *505:A 0
+6 *501:A *513:A 0
+7 *493:B *501:A 0
+8 *504:A *501:A 0
+9 *111:8 *501:A 0
+10 *124:8 *501:A 0.000242313
+*RES
+1 *502:Y *501:A 42.8634 
+*END
+
+*D_NET *127 0.000741027
+*CONN
+*I *501:B I *D sg13cmos5l_nand2_1
+*I *500:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *501:B 0.00015178
+2 *500:Y 9.75771e-05
+3 *127:8 0.000249357
+4 *501:B *502:B 0
+5 *501:A *501:B 0
+6 *503:A *501:B 0
+7 *504:A *501:B 0.000242313
+*RES
+1 *500:Y *127:8 41.0918 
+2 *127:8 *501:B 41.6171 
+*END
+
+*D_NET *128 0.000770509
+*CONN
+*I *502:B I *D sg13cmos5l_nand2_1
+*I *503:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *502:B 0.00024787
+2 *503:Y 0.00024787
+3 *500:A *502:B 0
+4 *501:A *502:B 0.000274769
+5 *501:B *502:B 0
+6 *503:A *502:B 0
+*RES
+1 *503:Y *502:B 42.6162 
+*END
+
+*D_NET *129 0.000370431
+*CONN
+*I *516:A I *D sg13cmos5l_inv_1
+*I *505:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *516:A 0.000145804
+2 *505:Y 0.000145804
+3 *516:A *505:A 4.79124e-05
+4 *516:A *505:B 1.54556e-05
+5 *516:A *517:A 1.54556e-05
+6 *516:A *528:A 0
+7 *26:13 *516:A 0
+8 *26:25 *516:A 0
+*RES
+1 *505:Y *516:A 41.8025 
+*END
+
+*D_NET *130 0.000800932
+*CONN
+*I *505:A I *D sg13cmos5l_nand2_1
+*I *506:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *505:A 0.000239125
+2 *506:Y 0.000239125
+3 *505:A *505:B 0
+4 *505:A *506:B 0.000274769
+5 *505:A *517:A 0
+6 *501:A *505:A 0
+7 *516:A *505:A 4.79124e-05
+*RES
+1 *506:Y *505:A 42.8634 
+*END
+
+*D_NET *131 0.000630059
+*CONN
+*I *505:B I *D sg13cmos5l_nand2_1
+*I *504:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *505:B 0.000267241
+2 *504:Y 0.000267241
+3 *505:B *506:B 0
+4 *505:A *505:B 0
+5 *507:A *505:B 8.01211e-05
+6 *516:A *505:B 1.54556e-05
+7 *26:13 *505:B 0
+*RES
+1 *504:Y *505:B 42.8119 
+*END
+
+*D_NET *132 0.000760625
+*CONN
+*I *506:B I *D sg13cmos5l_nand2_1
+*I *507:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *506:B 0.000242928
+2 *507:Y 0.000242928
+3 *504:A *506:B 0
+4 *505:A *506:B 0.000274769
+5 *505:B *506:B 0
+6 *507:A *506:B 0
+*RES
+1 *507:Y *506:B 42.6162 
+*END
+
+*D_NET *133 0.00153889
+*CONN
+*I *508:A I *D sg13cmos5l_nand3_1
+*I *510:A I *D sg13cmos5l_nand2_1
+*I *568:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *508:A 0.000303081
+2 *510:A 0.0001526
+3 *568:Y 0.000137839
+4 *133:10 0.000593519
+5 *510:A *510:B 0.000155915
+6 *568:B *508:A 0
+7 *25:21 *510:A 0.000195937
+8 *25:21 *133:10 0
+9 *25:25 *508:A 0
+10 *29:11 *510:A 0
+11 *29:30 *508:A 0
+*RES
+1 *568:Y *133:10 41.3802 
+2 *133:10 *510:A 41.89 
+3 *133:10 *508:A 43.0179 
+*END
+
+*D_NET *134 0.00146756
+*CONN
+*I *512:A I *D sg13cmos5l_nand2_2
+*I *514:A I *D sg13cmos5l_nand2_1
+*I *509:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *512:A 0.000315509
+2 *514:A 0
+3 *509:Y 0
+4 *134:12 0.000233254
+5 *134:4 0.000548763
+6 *512:A *509:A 8.03692e-05
+7 *512:A *509:B 3.24568e-05
+8 *512:A *510:B 0
+9 *512:A *513:B 0
+10 *512:A *514:B 0
+11 *134:12 *509:B 0.000242203
+12 *25:25 *512:A 0
+13 *25:25 *134:12 0
+14 *29:11 *512:A 1.50076e-05
+15 *29:30 *512:A 0
+16 *29:30 *134:12 0
+17 *49:22 *134:12 0
+*RES
+1 *509:Y *134:4 20 
+2 *134:4 *134:12 42.4617 
+3 *134:12 *514:A 20 
+4 *134:4 *512:A 23.5638 
+*END
+
+*D_NET *135 0.000524386
+*CONN
+*I *509:A I *D sg13cmos5l_nand2_1
+*I *510:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *509:A 0.000141809
+2 *510:Y 0.000141809
+3 *509:A *510:B 0.000144942
+4 *512:A *509:A 8.03692e-05
+5 *25:21 *509:A 0
+6 *25:25 *509:A 1.54556e-05
+*RES
+1 *510:Y *509:A 41.6171 
+*END
+
+*D_NET *136 0.000814891
+*CONN
+*I *509:B I *D sg13cmos5l_nand2_1
+*I *508:Y O *D sg13cmos5l_nand3_1
+*CAP
+1 *509:B 0.000270116
+2 *508:Y 0.000270116
+3 *509:B *513:A 0
+4 *509:B *514:B 0
+5 *490:A *509:B 0
+6 *491:A *509:B 0
+7 *508:C *509:B 0
+8 *512:A *509:B 3.24568e-05
+9 *568:B *509:B 0
+10 *134:12 *509:B 0.000242203
+*RES
+1 *508:Y *509:B 43.1106 
+*END
+
+*D_NET *137 0.000743454
+*CONN
+*I *510:B I *D sg13cmos5l_nand2_1
+*I *511:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *510:B 0.000221298
+2 *511:Y 0.000221298
+3 *509:A *510:B 0.000144942
+4 *510:A *510:B 0.000155915
+5 *512:A *510:B 0
+6 *25:21 *510:B 0
+7 *25:25 *510:B 0
+8 *29:11 *510:B 0
+9 *29:30 *510:B 0
+*RES
+1 *511:Y *510:B 42.6677 
+*END
+
+*D_NET *138 0.000974328
+*CONN
+*I *513:A I *D sg13cmos5l_nand2_1
+*I *514:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *513:A 0.000228623
+2 *514:Y 0.000228623
+3 *513:A *513:B 0
+4 *513:A *514:B 0.000274769
+5 *486:A *513:A 0
+6 *500:A *513:A 0
+7 *501:A *513:A 0
+8 *509:B *513:A 0
+9 *110:8 *513:A 0
+10 *125:8 *513:A 0.000242313
+*RES
+1 *514:Y *513:A 42.8634 
+*END
+
+*D_NET *139 0.000627685
+*CONN
+*I *513:B I *D sg13cmos5l_nand2_1
+*I *512:Y O *D sg13cmos5l_nand2_2
+*CAP
+1 *513:B 0.000192686
+2 *512:Y 0.000192686
+3 *513:B *514:B 0
+4 *500:A *513:B 0.000242313
+5 *512:A *513:B 0
+6 *512:B *513:B 0
+7 *513:A *513:B 0
+8 *29:30 *513:B 0
+*RES
+1 *512:Y *513:B 42.2145 
+*END
+
+*D_NET *140 0.000738385
+*CONN
+*I *514:B I *D sg13cmos5l_nand2_1
+*I *515:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *514:B 0.000231808
+2 *515:Y 0.000231808
+3 *509:B *514:B 0
+4 *512:A *514:B 0
+5 *513:A *514:B 0.000274769
+6 *513:B *514:B 0
+7 *29:11 *514:B 0
+*RES
+1 *515:Y *514:B 42.6162 
+*END
+
+*D_NET *141 0.000350397
+*CONN
+*I *517:A I *D sg13cmos5l_inv_1
+*I *516:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *517:A 0.000167471
+2 *516:Y 0.000167471
+3 *517:A *528:A 0
+4 *517:A *151:6 0
+5 *505:A *517:A 0
+6 *516:A *517:A 1.54556e-05
+*RES
+1 *516:Y *517:A 41.751 
+*END
+
+*D_NET *142 0.00173884
+*CONN
+*I *522:A I *D sg13cmos5l_nand2_1
+*I *524:A I *D sg13cmos5l_nand2_1
+*I *519:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *522:A 0.000363059
+2 *524:A 0.000217285
+3 *519:Y 0
+4 *142:4 0.000580344
+5 *522:A *519:A 4.79124e-05
+6 *522:A *519:B 0.000110437
+7 *522:A *520:B 0
+8 *522:A *523:A 0
+9 *522:A *145:12 0
+10 *524:A *519:A 0.000242313
+11 *524:A *523:A 0
+12 *524:A *524:B 0
+13 *477:A *524:A 0
+14 *525:A *522:A 0
+15 *35:21 *522:A 0.000177491
+16 *36:13 *522:A 0
+17 *101:6 *524:A 0
+*RES
+1 *519:Y *142:4 20 
+2 *142:4 *524:A 22.4617 
+3 *142:4 *522:A 24.0273 
+*END
+
+*D_NET *143 0.00177144
+*CONN
+*I *518:A I *D sg13cmos5l_nand2_1
+*I *520:A I *D sg13cmos5l_nand2_1
+*I *531:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *518:A 0.000404553
+2 *520:A 2.77263e-05
+3 *531:Y 0.000122666
+4 *143:8 0.000554945
+5 *518:A *520:B 0
+6 *518:A *531:A 0
+7 *518:A *531:B 0.000242313
+8 *518:A *145:12 0
+9 *143:8 *531:A 0.000242313
+10 *476:B *520:A 0
+11 *480:A *143:8 0
+12 *481:A *520:A 0
+13 *481:A *143:8 0
+14 *533:A *518:A 0
+15 *31:9 *518:A 0
+16 *35:11 *518:A 0
+17 *35:21 *518:A 0.000176921
+*RES
+1 *531:Y *143:8 22.2145 
+2 *143:8 *520:A 20.3502 
+3 *143:8 *518:A 24.3466 
+*END
+
+*D_NET *144 0.00102322
+*CONN
+*I *519:A I *D sg13cmos5l_nand2_1
+*I *520:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *519:A 0.000229112
+2 *520:Y 0.000229112
+3 *519:A *520:B 0.000274769
+4 *519:A *531:A 0
+5 *476:B *519:A 0
+6 *522:A *519:A 4.79124e-05
+7 *524:A *519:A 0.000242313
+*RES
+1 *520:Y *519:A 42.8634 
+*END
+
+*D_NET *145 0.000796572
+*CONN
+*I *519:B I *D sg13cmos5l_nand2_1
+*I *518:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *519:B 7.05795e-05
+2 *518:Y 0.000209096
+3 *145:12 0.000279676
+4 *518:A *145:12 0
+5 *522:A *519:B 0.000110437
+6 *522:A *145:12 0
+7 *35:21 *145:12 0.000126783
+*RES
+1 *518:Y *145:12 42.163 
+2 *145:12 *519:B 40.7519 
+*END
+
+*D_NET *146 0.000802034
+*CONN
+*I *520:B I *D sg13cmos5l_nand2_1
+*I *521:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *520:B 0.000239698
+2 *521:Y 0.000239698
+3 *518:A *520:B 0
+4 *519:A *520:B 0.000274769
+5 *522:A *520:B 0
+6 *35:11 *520:B 0
+7 *35:21 *520:B 4.78685e-05
+*RES
+1 *521:Y *520:B 42.7192 
+*END
+
+*D_NET *147 0.000170727
+*CONN
+*I *534:A I *D sg13cmos5l_inv_1
+*I *523:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *534:A 0
+2 *523:Y 8.53634e-05
+3 *147:8 8.53634e-05
+*RES
+1 *523:Y *147:8 40.8446 
+2 *147:8 *534:A 40 
+*END
+
+*D_NET *148 0.000631634
+*CONN
+*I *523:A I *D sg13cmos5l_nand2_1
+*I *524:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *523:A 0.000223235
+2 *524:Y 0.000223235
+3 *523:A *524:B 0.000185163
+4 *522:A *523:A 0
+5 *524:A *523:A 0
+6 *525:A *523:A 0
+7 *27:31 *523:A 0
+*RES
+1 *524:Y *523:A 43.2136 
+*END
+
+*D_NET *149 0.000662542
+*CONN
+*I *523:B I *D sg13cmos5l_nand2_1
+*I *522:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *523:B 0.000161076
+2 *522:Y 9.98971e-05
+3 *149:8 0.000260973
+4 *149:8 *150:8 0
+5 *525:A *523:B 0
+6 *27:21 *523:B 0.000140596
+*RES
+1 *522:Y *149:8 41.0918 
+2 *149:8 *523:B 41.6171 
+*END
+
+*D_NET *150 0.000709582
+*CONN
+*I *524:B I *D sg13cmos5l_nand2_1
+*I *525:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *524:B 0.000178072
+2 *525:Y 8.41372e-05
+3 *150:8 0.000262209
+4 *524:B *535:A 0
+5 *524:B *546:A 0
+6 *455:B *524:B 0
+7 *523:A *524:B 0.000185163
+8 *524:A *524:B 0
+9 *149:8 *150:8 0
+*RES
+1 *525:Y *150:8 40.8446 
+2 *150:8 *524:B 41.9982 
+*END
+
+*D_NET *151 0.00159874
+*CONN
+*I *526:A I *D sg13cmos5l_nand3_1
+*I *528:A I *D sg13cmos5l_nand2_1
+*I *517:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *526:A 0
+2 *528:A 0.000437375
+3 *517:Y 4.73699e-05
+4 *151:6 0.000484745
+5 *528:A *527:A 0.000242313
+6 *528:A *530:A 0
+7 *528:A *532:A 0
+8 *528:A *155:10 0.000242137
+9 *473:A *151:6 0
+10 *516:A *528:A 0
+11 *517:A *528:A 0
+12 *517:A *151:6 0
+13 *526:B *528:A 0
+14 *533:A *528:A 0
+15 *26:13 *528:A 0
+16 *26:25 *528:A 0.0001448
+17 *92:8 *528:A 0
+18 *92:8 *151:6 0
+*RES
+1 *517:Y *151:6 20.5974 
+2 *151:6 *528:A 24.7998 
+3 *151:6 *526:A 20 
+*END
+
+*D_NET *152 0.00169195
+*CONN
+*I *530:A I *D sg13cmos5l_nand2_2
+*I *532:A I *D sg13cmos5l_nand2_1
+*I *527:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *530:A 0.000290529
+2 *532:A 0.000200681
+3 *527:Y 0
+4 *152:4 0.00049121
+5 *530:A *527:A 0.000242313
+6 *530:A *527:B 3.24568e-05
+7 *532:A *527:B 0.000177257
+8 *532:A *532:B 0
+9 *468:A *532:A 0
+10 *469:A *532:A 0
+11 *528:A *530:A 0
+12 *528:A *532:A 0
+13 *533:A *530:A 4.79124e-05
+14 *26:25 *532:A 0.000209593
+*RES
+1 *527:Y *152:4 20 
+2 *152:4 *532:A 22.4617 
+3 *152:4 *530:A 23.4608 
+*END
+
+*D_NET *153 0.000737764
+*CONN
+*I *527:A I *D sg13cmos5l_nand2_1
+*I *528:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *527:A 0.000126569
+2 *528:Y 0.000126569
+3 *528:A *527:A 0.000242313
+4 *530:A *527:A 0.000242313
+*RES
+1 *528:Y *527:A 41.6171 
+*END
+
+*D_NET *154 0.00068809
+*CONN
+*I *527:B I *D sg13cmos5l_nand2_1
+*I *526:Y O *D sg13cmos5l_nand3_1
+*CAP
+1 *527:B 0.000123932
+2 *526:Y 0.000115257
+3 *154:8 0.000239188
+4 *527:B *532:B 0
+5 *530:A *527:B 3.24568e-05
+6 *532:A *527:B 0.000177257
+7 *533:A *527:B 0
+8 *26:25 *154:8 0
+9 *49:22 *154:8 0
+*RES
+1 *526:Y *154:8 41.339 
+2 *154:8 *527:B 41.4008 
+*END
+
+*D_NET *155 0.000889972
+*CONN
+*I *528:B I *D sg13cmos5l_nand2_1
+*I *529:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *528:B 0
+2 *529:Y 0.000202849
+3 *155:10 0.000202849
+4 *528:A *155:10 0.000242137
+5 *26:13 *155:10 0.000242137
+*RES
+1 *529:Y *155:10 42.4617 
+2 *155:10 *528:B 40 
+*END
+
+*D_NET *156 0.00097336
+*CONN
+*I *531:A I *D sg13cmos5l_nand2_1
+*I *532:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *531:A 0.000228139
+2 *532:Y 0.000228139
+3 *531:A *531:B 0
+4 *531:A *532:B 0.000274769
+5 *469:A *531:A 0
+6 *480:A *531:A 0
+7 *518:A *531:A 0
+8 *519:A *531:A 0
+9 *143:8 *531:A 0.000242313
+*RES
+1 *532:Y *531:A 42.8634 
+*END
+
+*D_NET *157 0.0006279
+*CONN
+*I *531:B I *D sg13cmos5l_nand2_1
+*I *530:Y O *D sg13cmos5l_nand2_2
+*CAP
+1 *531:B 0.000192793
+2 *530:Y 0.000192793
+3 *531:B *532:B 0
+4 *518:A *531:B 0.000242313
+5 *531:A *531:B 0
+6 *533:A *531:B 0
+*RES
+1 *530:Y *531:B 42.2145 
+*END
+
+*D_NET *158 0.000755033
+*CONN
+*I *532:B I *D sg13cmos5l_nand2_1
+*I *533:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *532:B 0.000240132
+2 *533:Y 0.000240132
+3 *527:B *532:B 0
+4 *531:A *532:B 0.000274769
+5 *531:B *532:B 0
+6 *532:A *532:B 0
+7 *533:A *532:B 0
+*RES
+1 *533:Y *532:B 42.6162 
+*END
+
+*D_NET *159 0.000719354
+*CONN
+*I *535:A I *D sg13cmos5l_inv_1
+*I *534:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *535:A 5.48592e-05
+2 *534:Y 0.000267114
+3 *159:14 0.000321973
+4 *535:A *546:A 0
+5 *524:B *535:A 0
+6 *27:31 *159:14 7.54081e-05
+*RES
+1 *534:Y *159:14 43.0076 
+2 *159:14 *535:A 40.5356 
+*END
+
+*D_NET *160 0.00164527
+*CONN
+*I *540:A I *D sg13cmos5l_nand2_1
+*I *542:A I *D sg13cmos5l_nand2_1
+*I *537:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *540:A 0.000418123
+2 *542:A 2.77263e-05
+3 *537:Y 0.000126743
+4 *160:8 0.000572593
+5 *540:A *537:A 0
+6 *540:A *537:B 0.000177576
+7 *540:A *542:B 0
+8 *540:A *167:12 0
+9 *160:8 *537:A 0.000242313
+10 *459:A *160:8 0
+11 *539:A *540:A 0
+12 *38:15 *540:A 0
+13 *38:25 *540:A 8.01938e-05
+14 *83:6 *542:A 0
+15 *83:6 *160:8 0
+*RES
+1 *537:Y *160:8 22.2145 
+2 *160:8 *542:A 20.3502 
+3 *160:8 *540:A 24.3466 
+*END
+
+*D_NET *161 0.0016089
+*CONN
+*I *536:A I *D sg13cmos5l_nand2_1
+*I *538:A I *D sg13cmos5l_nand2_1
+*I *549:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *536:A 0.000315407
+2 *538:A 0.000203587
+3 *549:Y 0
+4 *161:4 0.000518994
+5 *536:A *538:B 0
+6 *536:A *549:A 4.79124e-05
+7 *536:A *549:B 0.00024222
+8 *536:A *550:B 0
+9 *538:A *538:B 0
+10 *538:A *549:A 0.000242313
+11 *462:A *538:A 0
+12 *463:A *538:A 0
+13 *539:A *536:A 2.57089e-05
+14 *551:A *536:A 0
+15 *32:13 *536:A 0
+16 *37:9 *536:A 1.27621e-05
+*RES
+1 *549:Y *161:4 20 
+2 *161:4 *538:A 22.4617 
+3 *161:4 *536:A 23.435 
+*END
+
+*D_NET *162 0.00097287
+*CONN
+*I *537:A I *D sg13cmos5l_nand2_1
+*I *538:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *537:A 0.000227894
+2 *538:Y 0.000227894
+3 *537:A *537:B 0
+4 *537:A *538:B 0.000274769
+5 *537:A *541:A 0
+6 *537:A *549:A 0
+7 *457:B *537:A 0
+8 *463:A *537:A 0
+9 *540:A *537:A 0
+10 *160:8 *537:A 0.000242313
+*RES
+1 *538:Y *537:A 42.8634 
+*END
+
+*D_NET *163 0.000793188
+*CONN
+*I *537:B I *D sg13cmos5l_nand2_1
+*I *536:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *537:B 0.000267745
+2 *536:Y 0.000267745
+3 *537:B *538:B 0
+4 *537:A *537:B 0
+5 *539:A *537:B 8.01211e-05
+6 *540:A *537:B 0.000177576
+*RES
+1 *536:Y *537:B 42.8119 
+*END
+
+*D_NET *164 0.000741524
+*CONN
+*I *538:B I *D sg13cmos5l_nand2_1
+*I *539:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *538:B 0.000233377
+2 *539:Y 0.000233377
+3 *536:A *538:B 0
+4 *537:A *538:B 0.000274769
+5 *537:B *538:B 0
+6 *538:A *538:B 0
+7 *539:A *538:B 0
+*RES
+1 *539:Y *538:B 42.6162 
+*END
+
+*D_NET *165 0.000251103
+*CONN
+*I *552:A I *D sg13cmos5l_inv_1
+*I *541:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *552:A 0.000125551
+2 *541:Y 0.000125551
+3 *552:A *541:A 0
+4 *552:A *542:B 0
+5 *552:A *553:A 0
+6 *28:13 *552:A 0
+7 *28:23 *552:A 0
+8 *38:25 *552:A 0
+*RES
+1 *541:Y *552:A 41.3802 
+*END
+
+*D_NET *166 0.000749419
+*CONN
+*I *541:A I *D sg13cmos5l_nand2_1
+*I *542:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *541:A 0.000237325
+2 *542:Y 0.000237325
+3 *541:A *542:B 0.000274769
+4 *541:A *553:A 0
+5 *537:A *541:A 0
+6 *552:A *541:A 0
+7 *28:23 *541:A 0
+*RES
+1 *542:Y *541:A 42.8634 
+*END
+
+*D_NET *167 0.000710823
+*CONN
+*I *541:B I *D sg13cmos5l_nand2_1
+*I *540:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *541:B 0
+2 *540:Y 0.000245455
+3 *167:12 0.000245455
+4 *540:A *167:12 0
+5 *38:25 *167:12 0.000219912
+*RES
+1 *540:Y *167:12 42.8119 
+2 *167:12 *541:B 40 
+*END
+
+*D_NET *168 0.000746568
+*CONN
+*I *542:B I *D sg13cmos5l_nand2_1
+*I *543:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *542:B 0.000211973
+2 *543:Y 0.000211973
+3 *540:A *542:B 0
+4 *541:A *542:B 0.000274769
+5 *552:A *542:B 0
+6 *38:15 *542:B 0
+7 *38:25 *542:B 4.78521e-05
+*RES
+1 *543:Y *542:B 42.5029 
+*END
+
+*D_NET *169 0.0014339
+*CONN
+*I *544:A I *D sg13cmos5l_nand3_1
+*I *546:A I *D sg13cmos5l_nand2_1
+*I *535:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *544:A 0
+2 *546:A 0.000475745
+3 *535:Y 4.7764e-05
+4 *169:6 0.000523509
+5 *546:A *545:A 0.00024205
+6 *546:A *545:B 0
+7 *546:A *546:B 0
+8 *524:B *546:A 0
+9 *535:A *546:A 0
+10 *544:B *546:A 0
+11 *27:21 *546:A 0
+12 *27:31 *546:A 0.000144833
+*RES
+1 *535:Y *169:6 20.5974 
+2 *169:6 *546:A 24.7998 
+3 *169:6 *544:A 20 
+*END
+
+*D_NET *170 0.00136317
+*CONN
+*I *548:A I *D sg13cmos5l_nand2_2
+*I *550:A I *D sg13cmos5l_nand2_1
+*I *545:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *548:A 0.000212393
+2 *550:A 0.000232175
+3 *545:Y 4.32204e-05
+4 *170:6 0.000487789
+5 *548:A *545:A 0
+6 *548:A *546:B 0
+7 *550:A *545:A 0
+8 *550:A *545:B 0.000274769
+9 *550:A *550:B 0
+10 *451:A *550:A 0
+11 *551:A *548:A 3.24568e-05
+12 *551:A *550:A 8.03692e-05
+13 *32:13 *548:A 0
+14 *75:8 *550:A 0
+*RES
+1 *545:Y *170:6 20.5974 
+2 *170:6 *550:A 22.6162 
+3 *170:6 *548:A 22.2145 
+*END
+
+*D_NET *171 0.000638459
+*CONN
+*I *545:A I *D sg13cmos5l_nand2_1
+*I *546:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *545:A 0.000141984
+2 *546:Y 0.000141984
+3 *545:A *545:B 0
+4 *545:A *546:B 0.000112442
+5 *546:A *545:A 0.00024205
+6 *548:A *545:A 0
+7 *550:A *545:A 0
+*RES
+1 *546:Y *545:A 41.6171 
+*END
+
+*D_NET *172 0.000855219
+*CONN
+*I *545:B I *D sg13cmos5l_nand2_1
+*I *544:Y O *D sg13cmos5l_nand3_1
+*CAP
+1 *545:B 0.000290225
+2 *544:Y 0.000290225
+3 *545:B *549:A 0
+4 *450:A *545:B 0
+5 *451:A *545:B 0
+6 *544:B *545:B 0
+7 *545:A *545:B 0
+8 *546:A *545:B 0
+9 *550:A *545:B 0.000274769
+10 *27:31 *545:B 0
+*RES
+1 *544:Y *545:B 43.1106 
+*END
+
+*D_NET *173 0.00062439
+*CONN
+*I *546:B I *D sg13cmos5l_nand2_1
+*I *547:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *546:B 0.000154503
+2 *547:Y 0.000101471
+3 *173:10 0.000255974
+4 *545:A *546:B 0.000112442
+5 *546:A *546:B 0
+6 *548:A *546:B 0
+7 *551:A *546:B 0
+8 *27:31 *173:10 0
+9 *32:13 *546:B 0
+*RES
+1 *547:Y *173:10 41.1639 
+2 *173:10 *546:B 41.4008 
+*END
+
+*D_NET *174 0.00102384
+*CONN
+*I *549:A I *D sg13cmos5l_nand2_1
+*I *550:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *549:A 0.000229423
+2 *550:Y 0.000229423
+3 *549:A *550:B 0.000274769
+4 *462:A *549:A 0
+5 *536:A *549:A 4.79124e-05
+6 *537:A *549:A 0
+7 *538:A *549:A 0.000242313
+8 *545:B *549:A 0
+9 *75:8 *549:A 0
+*RES
+1 *550:Y *549:A 42.8634 
+*END
+
+*D_NET *175 0.000679573
+*CONN
+*I *549:B I *D sg13cmos5l_nand2_1
+*I *548:Y O *D sg13cmos5l_nand2_2
+*CAP
+1 *549:B 0.00016222
+2 *548:Y 5.64571e-05
+3 *175:8 0.000218677
+4 *536:A *549:B 0.00024222
+5 *539:A *549:B 0
+*RES
+1 *548:Y *175:8 40.5974 
+2 *175:8 *549:B 41.6171 
+*END
+
+*D_NET *176 0.000729299
+*CONN
+*I *550:B I *D sg13cmos5l_nand2_1
+*I *551:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *550:B 0.000227265
+2 *551:Y 0.000227265
+3 *536:A *550:B 0
+4 *549:A *550:B 0.000274769
+5 *550:A *550:B 0
+6 *551:A *550:B 0
+*RES
+1 *551:Y *550:B 42.3999 
+*END
+
+*D_NET *177 0.000343788
+*CONN
+*I *553:A I *D sg13cmos5l_inv_1
+*I *552:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *553:A 0.000171894
+2 *552:Y 0.000171894
+3 *553:A *564:A 0
+4 *553:A *187:6 0
+5 *541:A *553:A 0
+6 *552:A *553:A 0
+7 *28:23 *553:A 0
+*RES
+1 *552:Y *553:A 41.751 
+*END
+
+*D_NET *178 0.00184812
+*CONN
+*I *558:A I *D sg13cmos5l_nand2_1
+*I *560:A I *D sg13cmos5l_nand2_1
+*I *555:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *558:A 0.00040596
+2 *560:A 2.77263e-05
+3 *555:Y 0.000126743
+4 *178:8 0.00056043
+5 *558:A *555:A 0
+6 *558:A *555:B 0.000339683
+7 *558:A *559:B 0
+8 *558:A *560:B 0
+9 *178:8 *555:A 0.000242313
+10 *440:B *560:A 0
+11 *444:A *178:8 0
+12 *558:B *558:A 0
+13 *561:A *558:A 0.000145268
+*RES
+1 *555:Y *178:8 22.2145 
+2 *178:8 *560:A 20.3502 
+3 *178:8 *558:A 24.3466 
+*END
+
+*D_NET *179 0.00229202
+*CONN
+*I *554:A I *D sg13cmos5l_nand2_1
+*I *556:A I *D sg13cmos5l_nand2_1
+*I *563:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *554:A 0.000404142
+2 *556:A 3.75016e-05
+3 *563:Y 0.000163902
+4 *179:8 0.000605545
+5 *554:A *556:B 0
+6 *554:A *563:A 0
+7 *554:A *563:B 0.000209856
+8 *179:8 *563:B 0.000177257
+9 *179:8 *564:A 0
+10 *432:A *179:8 0
+11 *433:A *556:A 0
+12 *433:A *179:8 0
+13 *557:A *554:A 0.00024205
+14 *28:23 *179:8 0.000177143
+15 *39:9 *554:A 0
+16 *53:38 *554:A 0
+17 *53:50 *554:A 0.000274627
+18 *57:8 *556:A 0
+*RES
+1 *563:Y *179:8 22.2145 
+2 *179:8 *556:A 20.3502 
+3 *179:8 *554:A 24.3466 
+*END
+
+*D_NET *180 0.000975017
+*CONN
+*I *555:A I *D sg13cmos5l_nand2_1
+*I *556:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *555:A 0.000228968
+2 *556:Y 0.000228968
+3 *555:A *555:B 0
+4 *555:A *556:B 0.000274769
+5 *555:A *559:A 0
+6 *444:A *555:A 0
+7 *558:A *555:A 0
+8 *53:28 *555:A 0
+9 *57:8 *555:A 0
+10 *178:8 *555:A 0.000242313
+*RES
+1 *556:Y *555:A 42.8634 
+*END
+
+*D_NET *181 0.000975546
+*CONN
+*I *555:B I *D sg13cmos5l_nand2_1
+*I *554:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *555:B 0.000219877
+2 *554:Y 9.80545e-05
+3 *181:8 0.000317931
+4 *555:B *556:B 0
+5 *555:B *559:B 0
+6 *555:A *555:B 0
+7 *557:A *555:B 0
+8 *558:A *555:B 0.000339683
+9 *570:A *181:8 0
+10 *52:14 *181:8 0
+*RES
+1 *554:Y *181:8 41.0918 
+2 *181:8 *555:B 42.4823 
+*END
+
+*D_NET *182 0.000965584
+*CONN
+*I *556:B I *D sg13cmos5l_nand2_1
+*I *557:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *556:B 0.000224251
+2 *557:Y 0.000224251
+3 *554:A *556:B 0
+4 *555:A *556:B 0.000274769
+5 *555:B *556:B 0
+6 *557:A *556:B 0
+7 *53:38 *556:B 0.000242313
+*RES
+1 *557:Y *556:B 42.6162 
+*END
+
+*D_NET *183 0.000357161
+*CONN
+*I *566:A I *D sg13cmos5l_inv_1
+*I *559:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *566:A 0.000139169
+2 *559:Y 0.000139169
+3 *566:A *559:A 4.79124e-05
+4 *566:A *559:B 1.54556e-05
+5 *566:A *567:A 1.54556e-05
+6 *52:14 *566:A 0
+*RES
+1 *559:Y *566:A 41.8025 
+*END
+
+*D_NET *184 0.000801768
+*CONN
+*I *559:A I *D sg13cmos5l_nand2_1
+*I *560:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *559:A 0.000239543
+2 *560:Y 0.000239543
+3 *559:A *559:B 0
+4 *559:A *560:B 0.000274769
+5 *559:A *567:A 0
+6 *440:B *559:A 0
+7 *555:A *559:A 0
+8 *566:A *559:A 4.79124e-05
+9 *52:14 *559:A 0
+*RES
+1 *560:Y *559:A 42.8634 
+*END
+
+*D_NET *185 0.000709586
+*CONN
+*I *559:B I *D sg13cmos5l_nand2_1
+*I *558:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *559:B 0.000339337
+2 *558:Y 0.000339337
+3 *559:B *560:B 0
+4 *555:B *559:B 0
+5 *558:A *559:B 0
+6 *558:B *559:B 0
+7 *559:A *559:B 0
+8 *561:A *559:B 0
+9 *566:A *559:B 1.54556e-05
+10 *39:9 *559:B 0
+11 *40:11 *559:B 1.54556e-05
+12 *52:14 *559:B 0
+*RES
+1 *558:Y *559:B 44.1097 
+*END
+
+*D_NET *186 0.000770509
+*CONN
+*I *560:B I *D sg13cmos5l_nand2_1
+*I *561:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *560:B 0.00024787
+2 *561:Y 0.00024787
+3 *558:A *560:B 0
+4 *559:A *560:B 0.000274769
+5 *559:B *560:B 0
+6 *561:A *560:B 0
+*RES
+1 *561:Y *560:B 42.6162 
+*END
+
+*D_NET *187 0.0015846
+*CONN
+*I *562:A I *D sg13cmos5l_nand3_1
+*I *564:A I *D sg13cmos5l_nand2_1
+*I *553:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *562:A 0
+2 *564:A 0.000446769
+3 *553:Y 4.73699e-05
+4 *187:6 0.000494139
+5 *564:A *563:A 0.000242313
+6 *564:A *563:B 0
+7 *564:A *564:B 0.000242313
+8 *437:A *187:6 0
+9 *553:A *564:A 0
+10 *553:A *187:6 0
+11 *562:B *564:A 0
+12 *28:13 *564:A 0
+13 *28:23 *564:A 0.000111696
+14 *53:50 *564:A 0
+15 *56:8 *564:A 0
+16 *56:8 *187:6 0
+17 *179:8 *564:A 0
+*RES
+1 *553:Y *187:6 20.5974 
+2 *187:6 *564:A 24.7998 
+3 *187:6 *562:A 20 
+*END
+
+*D_NET *188 0.00056424
+*CONN
+*I *563:A I *D sg13cmos5l_nand2_1
+*I *564:Y O *D sg13cmos5l_nand2_1
+*CAP
+1 *563:A 0.000160964
+2 *564:Y 0.000160964
+3 *563:A *563:B 0
+4 *554:A *563:A 0
+5 *564:A *563:A 0.000242313
+6 *53:50 *563:A 0
+*RES
+1 *564:Y *563:A 41.6171 
+*END
+
+*D_NET *189 0.000855285
+*CONN
+*I *563:B I *D sg13cmos5l_nand2_1
+*I *562:Y O *D sg13cmos5l_nand3_1
+*CAP
+1 *563:B 0.000113744
+2 *562:Y 0.000120342
+3 *189:8 0.000234086
+4 *554:A *563:B 0.000209856
+5 *563:A *563:B 0
+6 *564:A *563:B 0
+7 *28:23 *189:8 0
+8 *49:22 *189:8 0
+9 *179:8 *563:B 0.000177257
+*RES
+1 *562:Y *189:8 41.339 
+2 *189:8 *563:B 41.4008 
+*END
+
+*D_NET *190 0.00114536
+*CONN
+*I *564:B I *D sg13cmos5l_nand2_1
+*I *565:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *564:B 0.000257728
+2 *565:Y 0.000257728
+3 *564:A *564:B 0.000242313
+4 *28:13 *564:B 0.000307226
+5 *53:50 *564:B 8.03692e-05
+*RES
+1 *565:Y *564:B 43.4299 
+*END
+
+*D_NET *191 0.000341928
+*CONN
+*I *567:A I *D sg13cmos5l_inv_1
+*I *566:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *567:A 0.000163236
+2 *566:Y 0.000163236
+3 *559:A *567:A 0
+4 *566:A *567:A 1.54556e-05
+5 *52:6 *567:A 0
+6 *52:14 *567:A 0
+*RES
+1 *566:Y *567:A 41.751 
+*END
+
+*D_NET *192 0.00220477
+*CONN
+*I *429:D I *D sg13cmos5l_dfrbpq_1
+*I *405:CLK I *D sg13cmos5l_dfrbpq_1
+*I *430:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *429:D 0
+2 *405:CLK 0.000403322
+3 *430:Y 0.000699063
+4 *192:8 0.00110239
+5 *405:CLK *409:D 0
+6 *405:CLK *409:CLK 0
+7 *405:CLK *417:D 0
+8 *405:CLK *419:CLK 0
+9 *405:CLK *193:8 0
+10 *192:8 *409:D 0
+11 *192:8 *411:CLK 0
+12 *192:8 *419:CLK 0
+13 *192:8 *205:27 0
+*RES
+1 *430:Y *192:8 47.0246 
+2 *192:8 *405:CLK 44.3054 
+3 *192:8 *429:D 40 
+*END
+
+*D_NET *193 0.0017761
+*CONN
+*I *407:CLK I *D sg13cmos5l_dfrbpq_1
+*I *405:D I *D sg13cmos5l_dfrbpq_1
+*I *406:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *407:CLK 0.000160965
+2 *405:D 0.000358357
+3 *406:Y 0.000368727
+4 *193:8 0.000888049
+5 *405:D *407:D 0
+6 *405:D *417:D 0
+7 *193:8 *407:D 0
+8 *193:8 *409:CLK 0
+9 *405:CLK *193:8 0
+10 *19:21 *405:D 0
+11 *43:11 *407:CLK 0
+12 *46:11 *407:CLK 0
+*RES
+1 *406:Y *193:8 43.811 
+2 *193:8 *405:D 44.0685 
+3 *193:8 *407:CLK 41.6171 
+*END
+
+*D_NET *194 0.00250128
+*CONN
+*I *409:CLK I *D sg13cmos5l_dfrbpq_1
+*I *407:D I *D sg13cmos5l_dfrbpq_1
+*I *408:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *409:CLK 0.000277651
+2 *407:D 0.00061553
+3 *408:Y 0
+4 *194:6 0.00089318
+5 *409:CLK *409:D 0.000714918
+6 *405:D *407:D 0
+7 *405:CLK *409:CLK 0
+8 *408:A *407:D 0
+9 *193:8 *407:D 0
+10 *193:8 *409:CLK 0
+*RES
+1 *408:Y *194:6 40 
+2 *194:6 *407:D 47.0246 
+3 *194:6 *409:CLK 44.1303 
+*END
+
+*D_NET *195 0.00303022
+*CONN
+*I *411:CLK I *D sg13cmos5l_dfrbpq_1
+*I *409:D I *D sg13cmos5l_dfrbpq_1
+*I *410:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *411:CLK 0.000259143
+2 *409:D 0.000542461
+3 *410:Y 0
+4 *195:6 0.000801604
+5 *411:CLK *196:8 0.000712089
+6 *411:CLK *205:8 0
+7 laps[2] *409:D 0
+8 laps[9] *409:D 0
+9 *405:CLK *409:D 0
+10 *409:CLK *409:D 0.000714918
+11 *192:8 *409:D 0
+12 *192:8 *411:CLK 0
+*RES
+1 *410:Y *195:6 40 
+2 *195:6 *409:D 47.0246 
+3 *195:6 *411:CLK 43.811 
+*END
+
+*D_NET *196 0.00198752
+*CONN
+*I *411:D I *D sg13cmos5l_dfrbpq_1
+*I *412:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *411:D 0
+2 *412:Y 0.000520352
+3 *196:8 0.000520352
+4 *196:8 *205:8 0
+5 laps[13] *196:8 0.000234726
+6 laps[8] *196:8 0
+7 *411:CLK *196:8 0.000712089
+*RES
+1 *412:Y *196:8 47.0246 
+2 *196:8 *411:D 40 
+*END
+
+*D_NET *197 0.0015992
+*CONN
+*I *403:D I *D sg13cmos5l_dfrbpq_1
+*I *413:CLK I *D sg13cmos5l_dfrbpq_1
+*I *404:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *403:D 0.000107183
+2 *413:CLK 0.000502401
+3 *404:Y 0
+4 *197:6 0.000609584
+5 *403:D *423:CLK 0
+6 *413:CLK *421:D 0
+7 *413:CLK *423:CLK 0
+8 *413:CLK *198:8 0
+9 winner *403:D 0.000182109
+10 winner *413:CLK 0.000182525
+11 *22:15 *403:D 0
+12 *41:21 *413:CLK 0
+13 *45:13 *413:CLK 1.54008e-05
+*RES
+1 *404:Y *197:6 40 
+2 *197:6 *413:CLK 45.8298 
+3 *197:6 *403:D 41.3802 
+*END
+
+*D_NET *198 0.00296143
+*CONN
+*I *413:D I *D sg13cmos5l_dfrbpq_1
+*I *415:CLK I *D sg13cmos5l_dfrbpq_1
+*I *414:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *413:D 3.4601e-05
+2 *415:CLK 0.000369091
+3 *414:Y 0.000667898
+4 *198:8 0.00107159
+5 *415:CLK *199:8 0.000818251
+6 *198:8 *421:D 0
+7 *413:CLK *198:8 0
+8 *30:13 *415:CLK 0
+9 *53:122 *415:CLK 0
+10 *53:122 *198:8 0
+11 *81:8 *415:CLK 0
+12 *81:8 *198:8 0
+13 *107:8 *198:8 0
+*RES
+1 *414:Y *198:8 47.0246 
+2 *198:8 *415:CLK 44.841 
+3 *198:8 *413:D 40.3193 
+*END
+
+*D_NET *199 0.00479681
+*CONN
+*I *415:D I *D sg13cmos5l_dfrbpq_1
+*I *417:CLK I *D sg13cmos5l_dfrbpq_1
+*I *416:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *415:D 0
+2 *417:CLK 0.000491186
+3 *416:Y 0.000346726
+4 *199:8 0.000837912
+5 *415:CLK *199:8 0.000818251
+6 *43:11 *417:CLK 0
+7 *46:11 *417:CLK 0
+8 *53:65 *417:CLK 0.000501045
+9 *53:86 *417:CLK 0.000288174
+10 *53:86 *199:8 0.000213286
+11 *53:122 *199:8 0.00130023
+12 *59:8 *417:CLK 0
+13 *87:10 *199:8 0
+*RES
+1 *416:Y *199:8 47.0246 
+2 *199:8 *417:CLK 46.0461 
+3 *199:8 *415:D 40 
+*END
+
+*D_NET *200 0.00209782
+*CONN
+*I *419:CLK I *D sg13cmos5l_dfrbpq_1
+*I *417:D I *D sg13cmos5l_dfrbpq_1
+*I *418:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *419:CLK 0.000361187
+2 *417:D 0.000597083
+3 *418:Y 0
+4 *200:6 0.00095827
+5 *419:CLK *419:D 0
+6 *400:A *417:D 0
+7 *405:D *417:D 0
+8 *405:CLK *417:D 0
+9 *405:CLK *419:CLK 0
+10 *44:9 *419:CLK 0
+11 *48:11 *419:CLK 0
+12 *53:65 *417:D 0
+13 *53:86 *417:D 0
+14 *53:86 *419:CLK 0
+15 *53:96 *419:CLK 0.000181279
+16 *192:8 *419:CLK 0
+*RES
+1 *418:Y *200:6 40 
+2 *200:6 *417:D 47.0246 
+3 *200:6 *419:CLK 44.1303 
+*END
+
+*D_NET *201 0.00278177
+*CONN
+*I *421:CLK I *D sg13cmos5l_dfrbpq_1
+*I *419:D I *D sg13cmos5l_dfrbpq_1
+*I *420:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *421:CLK 0.000335299
+2 *419:D 0.000709827
+3 *420:Y 0
+4 *201:6 0.00104513
+5 *419:D *205:27 0
+6 *421:CLK *421:D 0.000109152
+7 *421:CLK *427:CLK 0
+8 *421:CLK *205:8 0
+9 *421:CLK *205:27 0
+10 *418:A *419:D 0
+11 *419:CLK *419:D 0
+12 *47:13 *419:D 0
+13 *53:96 *419:D 8.0216e-05
+14 *53:122 *419:D 0
+15 *53:122 *421:CLK 0
+16 *53:146 *421:CLK 0.000129592
+17 *53:166 *421:CLK 0.000372556
+*RES
+1 *420:Y *201:6 40 
+2 *201:6 *419:D 47.5602 
+3 *201:6 *421:CLK 44.5526 
+*END
+
+*D_NET *202 0.00370029
+*CONN
+*I *423:CLK I *D sg13cmos5l_dfrbpq_1
+*I *421:D I *D sg13cmos5l_dfrbpq_1
+*I *422:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *423:CLK 0.000333474
+2 *421:D 0.00052337
+3 *422:Y 0
+4 *202:6 0.000856844
+5 *423:CLK *423:D 0
+6 winner *423:CLK 0
+7 *403:RESET_B *423:CLK 0.000234224
+8 *403:D *423:CLK 0
+9 *413:CLK *421:D 0
+10 *413:CLK *423:CLK 0
+11 *421:RESET_B *421:D 0
+12 *421:CLK *421:D 0.000109152
+13 *12:8 *421:D 0
+14 *23:9 *423:CLK 0
+15 *53:122 *421:D 0
+16 *53:146 *421:D 0.000129592
+17 *53:166 *421:D 0.00119345
+18 *53:166 *423:CLK 0.00032018
+19 *198:8 *421:D 0
+*RES
+1 *422:Y *202:6 40 
+2 *202:6 *421:D 47.5602 
+3 *202:6 *423:CLK 44.3466 
+*END
+
+*D_NET *203 0.00191646
+*CONN
+*I *425:CLK I *D sg13cmos5l_dfrbpq_1
+*I *423:D I *D sg13cmos5l_dfrbpq_1
+*I *424:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *425:CLK 0.000178901
+2 *423:D 0.000363887
+3 *424:Y 0.000294385
+4 *203:8 0.000837172
+5 *423:D *427:CLK 0
+6 *423:D *204:8 0
+7 *203:8 *204:8 0
+8 winner *203:8 0
+9 *423:CLK *423:D 0
+10 *23:9 *425:CLK 0.00024211
+11 *42:13 *425:CLK 0
+12 *53:166 *423:D 0
+*RES
+1 *424:Y *203:8 43.5638 
+2 *203:8 *423:D 43.5638 
+3 *203:8 *425:CLK 41.9673 
+*END
+
+*D_NET *204 0.00254249
+*CONN
+*I *425:D I *D sg13cmos5l_dfrbpq_1
+*I *427:CLK I *D sg13cmos5l_dfrbpq_1
+*I *426:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *425:D 0
+2 *427:CLK 0.000282821
+3 *426:Y 0.000577933
+4 *204:8 0.000860754
+5 *427:CLK *205:8 0.000820983
+6 *421:CLK *427:CLK 0
+7 *423:D *427:CLK 0
+8 *423:D *204:8 0
+9 *15:20 *204:8 0
+10 *53:166 *427:CLK 0
+11 *203:8 *204:8 0
+*RES
+1 *426:Y *204:8 47.0246 
+2 *204:8 *427:CLK 44.3054 
+3 *204:8 *425:D 40 
+*END
+
+*D_NET *205 0.00320592
+*CONN
+*I *429:CLK I *D sg13cmos5l_dfrbpq_1
+*I *427:D I *D sg13cmos5l_dfrbpq_1
+*I *428:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *429:CLK 0
+2 *427:D 0
+3 *428:Y 0.00052259
+4 *205:27 0.000567665
+5 *205:12 0.000613539
+6 *205:8 0.000568464
+7 laps[4] *205:12 8.03417e-05
+8 laps[4] *205:27 3.23417e-05
+9 laps[8] *205:8 0
+10 *411:RESET_B *205:12 0
+11 *411:CLK *205:8 0
+12 *419:D *205:27 0
+13 *421:CLK *205:8 0
+14 *421:CLK *205:27 0
+15 *427:CLK *205:8 0.000820983
+16 *44:9 *205:27 0
+17 *53:152 *205:12 0
+18 *53:152 *205:27 0
+19 *192:8 *205:27 0
+20 *196:8 *205:8 0
+*RES
+1 *428:Y *205:8 47.0246 
+2 *205:8 *205:12 20.5356 
+3 *205:12 *427:D 20 
+4 *205:12 *205:27 45.1603 
+5 *205:27 *429:CLK 20 
+*END
+
+*D_NET *4 0.00184569
+*CONN
+*P laps[0] O
+*I *404:A I *D sg13cmos5l_inv_1
+*I *403:Q O *D sg13cmos5l_dfrbpq_1
+*CAP
+1 laps[0] 0.000145362
+2 *404:A 5.08684e-05
+3 *403:Q 0.000871977
+4 *4:23 0.000777484
+5 laps[0] winner 0
+6 laps[0] *24:11 0
+7 *404:A *22:15 0
+8 *4:23 *571:A 0
+9 *4:23 *24:11 0
+10 *4:23 *51:21 0
+11 *4:23 *113:8 0
+*RES
+1 *403:Q laps[0] 41.6583 
+2 *403:Q *4:23 46.7774 
+3 *4:23 *404:A 40.5356 
+*END
+
+*D_NET *5 0.00140993
+*CONN
+*P laps[10] O
+*I *406:A I *D sg13cmos5l_inv_1
+*I *405:Q O *D sg13cmos5l_dfrbpq_1
+*CAP
+1 laps[10] 0.000515562
+2 *406:A 0.000101024
+3 *405:Q 2.95168e-05
+4 *5:6 0.000646103
+5 laps[10] laps[3] 6.98678e-05
+6 laps[10] *408:A 4.78521e-05
+7 laps[10] *30:13 0
+8 *406:A laps[3] 0
+9 *406:A *418:A 0
+10 *406:A *30:13 0
+*RES
+1 *405:Q *5:6 20.3502 
+2 *5:6 laps[10] 4.9749 
+3 *5:6 *406:A 21.1021 
+*END
+
+*D_NET *6 0.00116942
+*CONN
+*P laps[11] O
+*I *408:A I *D sg13cmos5l_inv_1
+*I *407:Q O *D sg13cmos5l_dfrbpq_1
+*CAP
+1 laps[11] 0.000383309
+2 *408:A 8.88149e-05
+3 *407:Q 0
+4 *6:6 0.000472123
+5 laps[11] *46:11 0
+6 laps[11] *47:13 0.000177321
+7 *408:A *407:D 0
+8 *408:A *30:13 0
+9 laps[10] *408:A 4.78521e-05
+*RES
+1 *407:Q *6:6 40 
+2 *6:6 laps[11] 23.8213 
+3 *6:6 *408:A 40.9167 
+*END
+
+*D_NET *7 0.00135012
+*CONN
+*P laps[12] O
+*I *410:A I *D sg13cmos5l_inv_1
+*I *409:Q O *D sg13cmos5l_dfrbpq_1
+*CAP
+1 laps[12] 0.000364534
+2 *410:A 8.86827e-05
+3 *409:Q 3.03716e-05
+4 *7:6 0.000483588
+5 laps[12] laps[2] 0.000130781
+6 laps[12] laps[4] 0.000173526
+7 laps[12] laps[9] 0
+8 laps[12] *20:13 7.86364e-05
+9 laps[12] *48:11 0
+10 *410:A laps[4] 0
+11 *410:A laps[9] 0
+*RES
+1 *409:Q *7:6 20.3502 
+2 *7:6 laps[12] 43.7698 
+3 *7:6 *410:A 20.8858 
+*END
+
+*D_NET *8 0.00125121
+*CONN
+*P laps[13] O
+*I *412:A I *D sg13cmos5l_inv_1
+*I *411:Q O *D sg13cmos5l_dfrbpq_1
+*CAP
+1 laps[13] 0.000334913
+2 *412:A 0.000117139
+3 *411:Q 0
+4 *8:4 0.000452052
+5 laps[13] laps[1] 0.000112376
+6 laps[13] *21:9 0
+7 laps[13] *196:8 0.000234726
+8 *412:A laps[5] 0
+9 *412:A *428:A 0
+10 *412:A *22:15 0
+*RES
+1 *411:Q *8:4 20 
+2 *8:4 laps[13] 43.4196 
+3 *8:4 *412:A 21.133 
+*END
+
+*D_NET *9 0.0029156
+*CONN
+*P laps[1] O
+*I *414:A I *D sg13cmos5l_inv_1
+*I *413:Q O *D sg13cmos5l_dfrbpq_1
+*CAP
+1 laps[1] 0.000814058
+2 *414:A 0.000131548
+3 *413:Q 0
+4 *9:4 0.000945606
+5 laps[1] *21:9 0
+6 laps[1] *22:15 0.000912016
+7 *414:A *21:9 0
+8 *414:A *22:15 0
+9 laps[13] laps[1] 0.000112376
+*RES
+1 *413:Q *9:4 20 
+2 *9:4 laps[1] 8.6211 
+3 *9:4 *414:A 21.3493 
+*END
+
+*D_NET *10 0.00308626
+*CONN
+*P laps[2] O
+*I *416:A I *D sg13cmos5l_inv_1
+*I *415:Q O *D sg13cmos5l_dfrbpq_1
+*CAP
+1 laps[2] 0.000882532
+2 *416:A 0.000118312
+3 *415:Q 0
+4 *10:4 0.00100084
+5 laps[2] laps[4] 0
+6 laps[2] laps[9] 0
+7 laps[2] *409:D 0
+8 laps[2] *430:A 0
+9 laps[2] *12:8 0
+10 laps[2] *20:13 0.000953795
+11 *416:A *20:13 0
+12 *416:A *53:135 0
+13 laps[12] laps[2] 0.000130781
+*RES
+1 *415:Q *10:4 20 
+2 *10:4 laps[2] 49.9189 
+3 *10:4 *416:A 21.3493 
+*END
+
+*D_NET *11 0.00257419
+*CONN
+*P laps[3] O
+*I *418:A I *D sg13cmos5l_inv_1
+*I *417:Q O *D sg13cmos5l_dfrbpq_1
+*CAP
+1 laps[3] 0.000789507
+2 *418:A 6.3774e-05
+3 *417:Q 0
+4 *11:4 0.000853281
+5 laps[3] *30:13 0
+6 laps[3] *47:13 0.00079776
+7 *418:A *419:D 0
+8 *418:A *47:13 0
+9 laps[10] laps[3] 6.98678e-05
+10 *406:A laps[3] 0
+11 *406:A *418:A 0
+*RES
+1 *417:Q *11:4 20 
+2 *11:4 laps[3] 8.1267 
+3 *11:4 *418:A 20.9167 
+*END
+
+*D_NET *12 0.00212983
+*CONN
+*P laps[4] O
+*I *420:A I *D sg13cmos5l_inv_1
+*I *419:Q O *D sg13cmos5l_dfrbpq_1
+*CAP
+1 laps[4] 0.000846232
+2 *420:A 0
+3 *419:Q 7.5579e-05
+4 *12:8 0.000921811
+5 laps[4] laps[9] 0
+6 laps[4] *411:RESET_B 0
+7 laps[4] *430:A 0
+8 laps[4] *17:6 0
+9 laps[4] *20:13 0
+10 laps[4] *41:21 0
+11 laps[4] *53:152 0
+12 laps[4] *205:12 8.03417e-05
+13 laps[4] *205:27 3.23417e-05
+14 *12:8 *421:D 0
+15 laps[12] laps[4] 0.000173526
+16 laps[2] laps[4] 0
+17 laps[2] *12:8 0
+18 *410:A laps[4] 0
+*RES
+1 *419:Q *12:8 20.9167 
+2 *12:8 laps[4] 8.0546 
+3 *12:8 *420:A 20 
+*END
+
+*D_NET *13 0.00193245
+*CONN
+*P laps[5] O
+*I *422:A I *D sg13cmos5l_inv_1
+*I *421:Q O *D sg13cmos5l_dfrbpq_1
+*CAP
+1 laps[5] 0.000780693
+2 *422:A 0
+3 *421:Q 8.0633e-05
+4 *13:8 0.000861326
+5 laps[5] laps[8] 0.000209794
+6 laps[5] *425:RESET_B 0
+7 laps[5] *428:A 0
+8 laps[5] *22:15 0
+9 laps[5] *42:13 0
+10 *13:8 *428:A 0
+11 *13:8 *22:15 0
+12 *412:A laps[5] 0
+*RES
+1 *421:Q *13:8 20.9167 
+2 *13:8 laps[5] 7.8074 
+3 *13:8 *422:A 20 
+*END
+
+*D_NET *14 0.00173322
+*CONN
+*P laps[6] O
+*I *424:A I *D sg13cmos5l_inv_1
+*I *423:Q O *D sg13cmos5l_dfrbpq_1
+*CAP
+1 laps[6] 0.000785395
+2 *424:A 0
+3 *423:Q 7.34851e-05
+4 *14:8 0.00085888
+5 laps[6] laps[7] 0
+6 laps[6] *426:A 1.54556e-05
+7 laps[6] *15:8 0
+8 laps[6] *24:11 0
+9 *14:8 *426:A 0
+10 *14:8 *24:11 0
+*RES
+1 *423:Q *14:8 20.9167 
+2 *14:8 laps[6] 8.3018 
+3 *14:8 *424:A 20 
+*END
+
+*D_NET *15 0.00205708
+*CONN
+*P laps[7] O
+*I *426:A I *D sg13cmos5l_inv_1
+*I *569:A I *D sg13cmos5l_buf_1
+*I *425:Q O *D sg13cmos5l_dfrbpq_1
+*CAP
+1 laps[7] 0.000314881
+2 *426:A 0.000113015
+3 *569:A 0
+4 *425:Q 0
+5 *15:20 0.000415794
+6 *15:8 0.000907798
+7 *15:4 0.000290138
+8 laps[7] *24:11 0
+9 *426:A *24:11 0
+10 *15:8 *24:11 0
+11 *15:20 *204:8 0
+12 laps[6] laps[7] 0
+13 laps[6] *426:A 1.54556e-05
+14 laps[6] *15:8 0
+15 *14:8 *426:A 0
+*RES
+1 *425:Q *15:4 20 
+2 *15:4 *15:8 1.751 
+3 *15:8 laps[7] 2.9767 
+4 *15:8 *15:20 45.047 
+5 *15:20 *569:A 20 
+6 *15:4 *426:A 21.3493 
+*END
+
+*D_NET *16 0.00161482
+*CONN
+*P laps[8] O
+*I *428:A I *D sg13cmos5l_inv_1
+*I *427:Q O *D sg13cmos5l_dfrbpq_1
+*CAP
+1 laps[8] 0.000578351
+2 *428:A 0.000124162
+3 *427:Q 0
+4 *16:4 0.000702513
+5 laps[8] mon 0
+6 laps[8] *22:15 0
+7 laps[8] *42:13 0
+8 laps[8] *196:8 0
+9 laps[8] *205:8 0
+10 *428:A *22:15 0
+11 laps[5] laps[8] 0.000209794
+12 laps[5] *428:A 0
+13 *412:A *428:A 0
+14 *13:8 *428:A 0
+*RES
+1 *427:Q *16:4 20 
+2 *16:4 laps[8] 45.7165 
+3 *16:4 *428:A 21.3493 
+*END
+
+*D_NET *17 0.0015872
+*CONN
+*P laps[9] O
+*I *430:A I *D sg13cmos5l_inv_1
+*I *429:Q O *D sg13cmos5l_dfrbpq_1
+*CAP
+1 laps[9] 0.000677301
+2 *430:A 7.73277e-05
+3 *429:Q 3.8972e-05
+4 *17:6 0.000793601
+5 laps[9] *409:D 0
+6 laps[9] *41:21 0
+7 laps[12] laps[9] 0
+8 laps[2] laps[9] 0
+9 laps[2] *430:A 0
+10 laps[4] laps[9] 0
+11 laps[4] *430:A 0
+12 laps[4] *17:6 0
+13 *410:A laps[9] 0
+*RES
+1 *429:Q *17:6 20.5974 
+2 *17:6 laps[9] 46.7671 
+3 *17:6 *430:A 20.7519 
+*END
+
+*D_NET *18 0.000600343
+*CONN
+*P mon O
+*I *569:X O *D sg13cmos5l_buf_1
+*CAP
+1 mon 0.000300171
+2 *569:X 0.000300171
+3 mon *42:13 0
+4 laps[8] mon 0
+*RES
+1 *569:X mon 23.1724 
+*END
+
+*D_NET *19 0.00345644
+*CONN
+*P sel[0] I
+*I *439:C I *D sg13cmos5l_nand3_1
+*I *439:B I *D sg13cmos5l_nand3_1
+*I *442:A I *D sg13cmos5l_inv_1
+*CAP
+1 sel[0] 0.00132687
+2 *439:C 3.24317e-05
+3 *439:B 0
+4 *442:A 0
+5 *19:30 0.000295655
+6 *19:21 0.0015901
+7 *439:C *440:B 0
+8 *19:21 *405:D 0
+9 *19:21 *407:RESET_B 0
+10 *19:21 *440:A 0
+11 *19:21 *441:A 0.000195935
+12 *19:21 *441:B 0
+13 *19:21 *499:B 0
+14 *19:21 *43:11 0
+15 *19:21 *53:65 0
+16 *19:21 *53:67 0
+17 *19:21 *65:10 0
+18 *19:30 *439:A 0
+19 *19:30 *440:A 1.54556e-05
+20 *19:30 *441:B 0
+21 *19:30 *443:A 0
+22 *19:30 *499:B 0
+23 *19:30 *66:25 0
+*RES
+1 sel[0] *19:21 14.0698 
+2 *19:21 *442:A 20 
+3 *19:21 *19:30 2.4308 
+4 *19:30 *439:B 20 
+5 *19:30 *439:C 20.3502 
+*END
+
+*D_NET *20 0.00442625
+*CONN
+*P sel[10] I
+*I *456:A I *D sg13cmos5l_inv_1
+*I *453:B I *D sg13cmos5l_nand2_1
+*CAP
+1 sel[10] 0.00141124
+2 *456:A 0.00027794
+3 *453:B 0
+4 *20:13 0.00168918
+5 *456:A *450:B 0
+6 *456:A *453:A 0
+7 *456:A *454:A 0
+8 *456:A *454:B 0
+9 *456:A *41:21 0
+10 *20:13 *453:A 0
+11 *20:13 *48:11 1.54556e-05
+12 laps[12] *20:13 7.86364e-05
+13 laps[2] *20:13 0.000953795
+14 laps[4] *20:13 0
+15 *416:A *20:13 0
+*RES
+1 sel[10] *20:13 13.9256 
+2 *20:13 *453:B 20 
+3 *20:13 *456:A 23.3836 
+*END
+
+*D_NET *21 0.00287019
+*CONN
+*P sel[11] I
+*I *467:B I *D sg13cmos5l_nand2_1
+*I *470:A I *D sg13cmos5l_inv_1
+*CAP
+1 sel[11] 0.00109894
+2 *467:B 2.62952e-05
+3 *470:A 0.000255378
+4 *21:9 0.00138061
+5 *467:B *468:B 0
+6 *470:A *467:A 1.60772e-05
+7 *470:A *468:B 8.01207e-05
+8 *470:A *469:B 0
+9 *470:A *471:A 0
+10 *470:A *480:B 0
+11 *21:9 *467:A 1.27621e-05
+12 *21:9 *471:A 0
+13 *21:9 *22:15 0
+14 *21:9 *45:13 0
+15 laps[13] *21:9 0
+16 laps[1] *21:9 0
+17 *414:A *21:9 0
+*RES
+1 sel[11] *21:9 11.0004 
+2 *21:9 *470:A 22.7192 
+3 *21:9 *467:B 20.3502 
+*END
+
+*D_NET *22 0.0042852
+*CONN
+*P sel[12] I
+*I *474:A I *D sg13cmos5l_inv_1
+*I *471:B I *D sg13cmos5l_nand2_1
+*CAP
+1 sel[12] 0.00126031
+2 *474:A 0
+3 *471:B 0
+4 *22:30 0.000252214
+5 *22:15 0.00151252
+6 *22:15 *403:D 0
+7 *22:15 *471:A 0
+8 *22:15 *473:B 0
+9 *22:15 *42:13 0
+10 *22:30 *471:A 8.03692e-05
+11 *22:30 *473:B 4.78524e-05
+12 *22:30 *42:13 0
+13 *22:30 *99:12 0.000219912
+14 laps[1] *22:15 0.000912016
+15 laps[5] *22:15 0
+16 laps[8] *22:15 0
+17 *404:A *22:15 0
+18 *412:A *22:15 0
+19 *414:A *22:15 0
+20 *428:A *22:15 0
+21 *13:8 *22:15 0
+22 *21:9 *22:15 0
+*RES
+1 sel[12] *22:15 13.0398 
+2 *22:15 *471:B 20 
+3 *22:15 *22:30 42.9664 
+4 *22:30 *474:A 20 
+*END
+
+*D_NET *23 0.00309021
+*CONN
+*P sel[13] I
+*I *488:A I *D sg13cmos5l_inv_1
+*I *485:B I *D sg13cmos5l_nand2_1
+*CAP
+1 sel[13] 0.00104283
+2 *488:A 0.000260059
+3 *485:B 0
+4 *23:9 0.00130289
+5 *488:A *485:A 0.000242313
+6 *488:A *486:B 0
+7 *488:A *487:B 0
+8 *23:9 *403:RESET_B 0
+9 *23:9 *423:CLK 0
+10 *23:9 *425:CLK 0.00024211
+11 *23:9 *485:A 0
+12 *23:9 *486:B 0
+13 *23:9 *495:B 0
+14 *23:9 *24:11 0
+15 *23:9 *42:13 0
+*RES
+1 sel[13] *23:9 11.2476 
+2 *23:9 *485:B 20 
+3 *23:9 *488:A 22.9664 
+*END
+
+*D_NET *24 0.00287161
+*CONN
+*P sel[14] I
+*I *492:A I *D sg13cmos5l_inv_1
+*I *489:B I *D sg13cmos5l_nand2_1
+*CAP
+1 sel[14] 0.00105866
+2 *492:A 0.000268422
+3 *489:B 2.83571e-05
+4 *24:13 0.000296779
+5 *24:11 0.00105866
+6 *489:B *489:A 0
+7 *489:B *490:B 0
+8 *492:A *489:A 0.000145269
+9 *492:A *490:B 0
+10 *492:A *491:B 0
+11 *24:11 *490:B 1.54556e-05
+12 *24:11 *51:21 0
+13 laps[0] *24:11 0
+14 laps[6] *24:11 0
+15 laps[7] *24:11 0
+16 *426:A *24:11 0
+17 *4:23 *24:11 0
+18 *14:8 *24:11 0
+19 *15:8 *24:11 0
+20 *23:9 *24:11 0
+*RES
+1 sel[14] *24:11 31.4639 
+2 *24:11 *24:13 20 
+3 *24:13 *489:B 20.2807 
+4 *24:13 *492:A 22.7501 
+*END
+
+*D_NET *25 0.00318235
+*CONN
+*P sel[15] I
+*I *511:A I *D sg13cmos5l_inv_1
+*I *508:B I *D sg13cmos5l_nand3_1
+*I *508:C I *D sg13cmos5l_nand3_1
+*CAP
+1 sel[15] 0.00117944
+2 *511:A 0
+3 *508:B 0
+4 *508:C 3.6509e-05
+5 *25:25 0.00030604
+6 *25:21 0.00144897
+7 *508:C *509:B 0
+8 *25:21 *509:A 0
+9 *25:21 *510:A 0.000195937
+10 *25:21 *510:B 0
+11 *25:21 *568:B 0
+12 *25:21 *29:11 0
+13 *25:21 *133:10 0
+14 *25:25 *508:A 0
+15 *25:25 *509:A 1.54556e-05
+16 *25:25 *510:B 0
+17 *25:25 *512:A 0
+18 *25:25 *568:B 0
+19 *25:25 *134:12 0
+*RES
+1 sel[15] *25:21 14.0698 
+2 *25:21 *25:25 2.4308 
+3 *25:25 *508:C 20.3502 
+4 *25:25 *508:B 20 
+5 *25:21 *511:A 20 
+*END
+
+*D_NET *26 0.00359514
+*CONN
+*P sel[16] I
+*I *529:A I *D sg13cmos5l_inv_1
+*I *526:B I *D sg13cmos5l_nand3_1
+*I *526:C I *D sg13cmos5l_nand3_1
+*CAP
+1 sel[16] 0.00120695
+2 *529:A 0
+3 *526:B 3.03095e-05
+4 *526:C 0
+5 *26:25 0.000292358
+6 *26:13 0.001469
+7 *526:B *468:A 0
+8 *526:B *528:A 0
+9 *26:13 *505:B 0
+10 *26:13 *507:A 0
+11 *26:13 *516:A 0
+12 *26:13 *528:A 0
+13 *26:13 *31:9 0
+14 *26:13 *34:13 0
+15 *26:13 *155:10 0.000242137
+16 *26:25 *516:A 0
+17 *26:25 *528:A 0.0001448
+18 *26:25 *532:A 0.000209593
+19 *26:25 *154:8 0
+*RES
+1 sel[16] *26:13 14.111 
+2 *26:13 *26:25 42.884 
+3 *26:25 *526:C 20 
+4 *26:25 *526:B 20.3502 
+5 *26:13 *529:A 20 
+*END
+
+*D_NET *27 0.00383789
+*CONN
+*P sel[17] I
+*I *547:A I *D sg13cmos5l_inv_1
+*I *544:B I *D sg13cmos5l_nand3_1
+*I *544:C I *D sg13cmos5l_nand3_1
+*CAP
+1 sel[17] 0.00142288
+2 *547:A 0
+3 *544:B 3.92694e-05
+4 *544:C 0
+5 *27:31 0.000315648
+6 *27:21 0.00169926
+7 *544:B *545:B 0
+8 *544:B *546:A 0
+9 *27:21 *523:B 0.000140596
+10 *27:21 *546:A 0
+11 *27:21 *32:13 0
+12 *27:31 *523:A 0
+13 *27:31 *545:B 0
+14 *27:31 *546:A 0.000144833
+15 *27:31 *159:14 7.54081e-05
+16 *27:31 *173:10 0
+*RES
+1 sel[17] *27:21 16.5006 
+2 *27:21 *27:31 42.781 
+3 *27:31 *544:C 20 
+4 *27:31 *544:B 20.3502 
+5 *27:21 *547:A 20 
+*END
+
+*D_NET *28 0.00373642
+*CONN
+*P sel[18] I
+*I *565:A I *D sg13cmos5l_inv_1
+*I *562:B I *D sg13cmos5l_nand3_1
+*I *562:C I *D sg13cmos5l_nand3_1
+*CAP
+1 sel[18] 0.00126421
+2 *565:A 0
+3 *562:B 3.03095e-05
+4 *562:C 0
+5 *28:23 0.000305961
+6 *28:13 0.00153987
+7 *562:B *432:A 0
+8 *562:B *564:A 0
+9 *28:13 *401:D 0
+10 *28:13 *552:A 0
+11 *28:13 *564:A 0
+12 *28:13 *564:B 0.000307226
+13 *28:13 *38:15 0
+14 *28:13 *38:25 0
+15 *28:13 *39:9 0
+16 *28:13 *53:50 0
+17 *28:23 *541:A 0
+18 *28:23 *552:A 0
+19 *28:23 *553:A 0
+20 *28:23 *564:A 0.000111696
+21 *28:23 *179:8 0.000177143
+22 *28:23 *189:8 0
+*RES
+1 sel[18] *28:13 14.111 
+2 *28:13 *28:23 42.781 
+3 *28:23 *562:C 20 
+4 *28:23 *562:B 20.3502 
+5 *28:13 *565:A 20 
+*END
+
+*D_NET *29 0.00257444
+*CONN
+*P sel[19] I
+*I *515:A I *D sg13cmos5l_inv_1
+*I *512:B I *D sg13cmos5l_nand2_2
+*CAP
+1 sel[19] 0.000962309
+2 *515:A 0
+3 *512:B 4.1764e-05
+4 *29:30 0.000275646
+5 *29:11 0.00127972
+6 *512:B *500:A 0
+7 *512:B *513:B 0
+8 *512:B *33:11 0
+9 *29:11 *510:A 0
+10 *29:11 *510:B 0
+11 *29:11 *512:A 1.50076e-05
+12 *29:11 *514:B 0
+13 *29:11 *33:11 0
+14 *29:30 *500:A 0
+15 *29:30 *508:A 0
+16 *29:30 *510:B 0
+17 *29:30 *512:A 0
+18 *29:30 *513:B 0
+19 *29:30 *134:12 0
+20 *25:21 *29:11 0
+*RES
+1 sel[19] *29:11 11.3171 
+2 *29:11 *512:B 20.4867 
+3 *29:11 *29:30 42.9999 
+4 *29:30 *515:A 20 
+*END
+
+*D_NET *30 0.00412496
+*CONN
+*P sel[1] I
+*I *457:C I *D sg13cmos5l_nand3_1
+*I *457:B I *D sg13cmos5l_nand3_1
+*I *460:A I *D sg13cmos5l_inv_1
+*CAP
+1 sel[1] 0.00134055
+2 *457:C 0
+3 *457:B 3.03095e-05
+4 *460:A 0
+5 *30:30 0.000286307
+6 *30:13 0.00159655
+7 *457:B *459:A 0
+8 *457:B *537:A 0
+9 *30:13 *409:RESET_B 0
+10 *30:13 *415:CLK 0
+11 *30:13 *436:B 0
+12 *30:13 *438:A 0
+13 *30:13 *447:A 0
+14 *30:13 *459:A 0
+15 *30:13 *44:9 0
+16 *30:13 *47:13 0
+17 *30:13 *53:96 0.000274535
+18 *30:13 *53:98 0
+19 *30:13 *87:10 0.000242313
+20 *30:30 *447:A 0
+21 *30:30 *459:A 0.0001448
+22 *30:30 *463:A 0.000209593
+23 *30:30 *87:10 0
+24 laps[10] *30:13 0
+25 laps[3] *30:13 0
+26 *406:A *30:13 0
+27 *408:A *30:13 0
+*RES
+1 sel[1] *30:13 14.111 
+2 *30:13 *460:A 20 
+3 *30:13 *30:30 42.884 
+4 *30:30 *457:B 20.3502 
+5 *30:30 *457:C 20 
+*END
+
+*D_NET *31 0.00261015
+*CONN
+*P sel[20] I
+*I *533:A I *D sg13cmos5l_inv_1
+*I *530:B I *D sg13cmos5l_nand2_2
+*CAP
+1 sel[20] 0.000975839
+2 *533:A 0.00030528
+3 *530:B 0
+4 *31:9 0.00128112
+5 *533:A *518:A 0
+6 *533:A *527:B 0
+7 *533:A *528:A 0
+8 *533:A *530:A 4.79124e-05
+9 *533:A *531:B 0
+10 *533:A *532:B 0
+11 *31:9 *518:A 0
+12 *31:9 *35:11 0
+13 *26:13 *31:9 0
+*RES
+1 sel[20] *31:9 11.4948 
+2 *31:9 *530:B 20 
+3 *31:9 *533:A 23.3166 
+*END
+
+*D_NET *32 0.0028109
+*CONN
+*P sel[21] I
+*I *551:A I *D sg13cmos5l_inv_1
+*I *548:B I *D sg13cmos5l_nand2_2
+*CAP
+1 sel[21] 0.00102552
+2 *551:A 0.000299865
+3 *548:B 2.36489e-05
+4 *32:13 0.00134904
+5 *551:A *536:A 0
+6 *551:A *546:B 0
+7 *551:A *548:A 3.24568e-05
+8 *551:A *550:A 8.03692e-05
+9 *551:A *550:B 0
+10 *32:13 *536:A 0
+11 *32:13 *546:B 0
+12 *32:13 *548:A 0
+13 *32:13 *37:9 0
+14 *27:21 *32:13 0
+*RES
+1 sel[21] *32:13 11.948 
+2 *32:13 *548:B 20.3502 
+3 *32:13 *551:A 22.9664 
+*END
+
+*D_NET *33 0.002705
+*CONN
+*P sel[22] I
+*I *500:B I *D sg13cmos5l_nand2_1
+*I *503:A I *D sg13cmos5l_inv_1
+*CAP
+1 sel[22] 0.000957411
+2 *500:B 0
+3 *503:A 0.000322458
+4 *33:11 0.00127987
+5 *503:A *500:A 0.000145268
+6 *503:A *501:B 0
+7 *503:A *502:B 0
+8 *503:A *504:A 0
+9 *33:11 *500:A 0
+10 *33:11 *504:A 0
+11 *33:11 *34:13 0
+12 *512:B *33:11 0
+13 *29:11 *33:11 0
+*RES
+1 sel[22] *33:11 11.3506 
+2 *33:11 *503:A 23.5638 
+3 *33:11 *500:B 20 
+*END
+
+*D_NET *34 0.00300329
+*CONN
+*P sel[23] I
+*I *507:A I *D sg13cmos5l_inv_1
+*I *504:B I *D sg13cmos5l_nand2_1
+*CAP
+1 sel[23] 0.00103098
+2 *507:A 0.000226481
+3 *504:B 2.7662e-05
+4 *34:13 0.00128513
+5 *507:A *504:A 0.000340153
+6 *507:A *505:B 8.01211e-05
+7 *507:A *506:B 0
+8 *34:13 *504:A 1.27621e-05
+9 *26:13 *507:A 0
+10 *26:13 *34:13 0
+11 *33:11 *34:13 0
+*RES
+1 sel[23] *34:13 11.7008 
+2 *34:13 *504:B 20.3502 
+3 *34:13 *507:A 22.9407 
+*END
+
+*D_NET *35 0.00333401
+*CONN
+*P sel[24] I
+*I *518:B I *D sg13cmos5l_nand2_1
+*I *521:A I *D sg13cmos5l_inv_1
+*CAP
+1 sel[24] 0.00112816
+2 *518:B 0
+3 *521:A 0
+4 *35:21 0.000266581
+5 *35:11 0.00139474
+6 *35:11 *518:A 0
+7 *35:11 *520:B 0
+8 *35:11 *36:13 1.54556e-05
+9 *35:21 *518:A 0.000176921
+10 *35:21 *520:B 4.78685e-05
+11 *35:21 *522:A 0.000177491
+12 *35:21 *145:12 0.000126783
+13 *31:9 *35:11 0
+*RES
+1 sel[24] *35:11 11.3506 
+2 *35:11 *35:21 42.9664 
+3 *35:21 *521:A 20 
+4 *35:11 *518:B 20 
+*END
+
+*D_NET *36 0.0033019
+*CONN
+*P sel[25] I
+*I *522:B I *D sg13cmos5l_nand2_1
+*I *525:A I *D sg13cmos5l_inv_1
+*CAP
+1 sel[25] 0.00135836
+2 *522:B 0
+3 *525:A 0.000284865
+4 *36:13 0.00164322
+5 *525:A *522:A 0
+6 *525:A *523:A 0
+7 *525:A *523:B 0
+8 *36:13 *522:A 0
+9 *35:11 *36:13 1.54556e-05
+*RES
+1 sel[25] *36:13 13.9256 
+2 *36:13 *525:A 23.3836 
+3 *36:13 *522:B 20 
+*END
+
+*D_NET *37 0.00262415
+*CONN
+*P sel[26] I
+*I *539:A I *D sg13cmos5l_inv_1
+*I *536:B I *D sg13cmos5l_nand2_1
+*CAP
+1 sel[26] 0.000962253
+2 *539:A 0.000262865
+3 *536:B 2.7662e-05
+4 *37:9 0.00125278
+5 *539:A *536:A 2.57089e-05
+6 *539:A *537:B 8.01211e-05
+7 *539:A *538:B 0
+8 *539:A *540:A 0
+9 *539:A *549:B 0
+10 *37:9 *536:A 1.27621e-05
+11 *37:9 *38:15 0
+12 *32:13 *37:9 0
+*RES
+1 sel[26] *37:9 11.0004 
+2 *37:9 *536:B 20.3502 
+3 *37:9 *539:A 22.7192 
+*END
+
+*D_NET *38 0.00325511
+*CONN
+*P sel[27] I
+*I *540:B I *D sg13cmos5l_nand2_1
+*I *543:A I *D sg13cmos5l_inv_1
+*CAP
+1 sel[27] 0.00120479
+2 *540:B 0
+3 *543:A 0
+4 *38:25 0.000248784
+5 *38:15 0.00145358
+6 *38:15 *401:D 0
+7 *38:15 *540:A 0
+8 *38:15 *542:B 0
+9 *38:25 *540:A 8.01938e-05
+10 *38:25 *542:B 4.78521e-05
+11 *38:25 *552:A 0
+12 *38:25 *167:12 0.000219912
+13 *28:13 *38:15 0
+14 *28:13 *38:25 0
+15 *37:9 *38:15 0
+*RES
+1 sel[27] *38:15 13.0398 
+2 *38:15 *38:25 42.9664 
+3 *38:25 *543:A 20 
+4 *38:15 *540:B 20 
+*END
+
+*D_NET *39 0.00279829
+*CONN
+*P sel[28] I
+*I *554:B I *D sg13cmos5l_nand2_1
+*I *557:A I *D sg13cmos5l_inv_1
+*CAP
+1 sel[28] 0.00100401
+2 *554:B 0
+3 *557:A 0.000266385
+4 *39:9 0.00127039
+5 *557:A *554:A 0.00024205
+6 *557:A *555:B 0
+7 *557:A *556:B 0
+8 *557:A *53:38 1.54556e-05
+9 *39:9 *554:A 0
+10 *39:9 *559:B 0
+11 *39:9 *40:11 0
+12 *39:9 *53:50 0
+13 *28:13 *39:9 0
+*RES
+1 sel[28] *39:9 11.2476 
+2 *39:9 *557:A 22.9664 
+3 *39:9 *554:B 20 
+*END
+
+*D_NET *40 0.00276494
+*CONN
+*P sel[29] I
+*I *558:B I *D sg13cmos5l_nand2_1
+*I *561:A I *D sg13cmos5l_inv_1
+*CAP
+1 sel[29] 0.00101523
+2 *558:B 2.34476e-05
+3 *561:A 0.000263425
+4 *40:13 0.000286872
+5 *40:11 0.00101523
+6 *558:B *558:A 0
+7 *558:B *559:B 0
+8 *561:A *558:A 0.000145268
+9 *561:A *559:B 0
+10 *561:A *560:B 0
+11 *40:11 *559:B 1.54556e-05
+12 *40:11 *52:14 0
+13 *39:9 *40:11 0
+*RES
+1 sel[29] *40:11 31.4639 
+2 *40:11 *40:13 20 
+3 *40:13 *561:A 22.7501 
+4 *40:13 *558:B 20.2807 
+*END
+
+*D_NET *41 0.00429592
+*CONN
+*P sel[2] I
+*I *475:C I *D sg13cmos5l_nand3_1
+*I *475:B I *D sg13cmos5l_nand3_1
+*I *478:A I *D sg13cmos5l_inv_1
+*CAP
+1 sel[2] 0.0014968
+2 *475:C 0
+3 *475:B 3.90922e-05
+4 *478:A 0
+5 *41:36 0.000315175
+6 *41:21 0.00177288
+7 *475:B *476:B 0
+8 *475:B *477:A 0
+9 *41:21 *411:RESET_B 0
+10 *41:21 *413:CLK 0
+11 *41:21 *454:B 0.000144849
+12 *41:21 *45:13 0
+13 *41:21 *53:135 0
+14 *41:21 *53:152 0.000306925
+15 *41:21 *101:6 0
+16 *41:36 *454:A 0
+17 *41:36 *476:B 0
+18 *41:36 *477:A 0.000144833
+19 *41:36 *91:14 7.5374e-05
+20 laps[4] *41:21 0
+21 laps[9] *41:21 0
+22 *456:A *41:21 0
+*RES
+1 sel[2] *41:21 16.5006 
+2 *41:21 *478:A 20 
+3 *41:21 *41:36 42.781 
+4 *41:36 *475:B 20.3502 
+5 *41:36 *475:C 20 
+*END
+
+*D_NET *42 0.00397549
+*CONN
+*P sel[3] I
+*I *493:C I *D sg13cmos5l_nand3_1
+*I *493:B I *D sg13cmos5l_nand3_1
+*I *496:A I *D sg13cmos5l_inv_1
+*CAP
+1 sel[3] 0.0013887
+2 *493:C 0
+3 *493:B 3.03095e-05
+4 *496:A 0
+5 *42:28 0.000301337
+6 *42:13 0.00165973
+7 *493:B *495:A 0
+8 *493:B *501:A 0
+9 *42:13 *403:RESET_B 0
+10 *42:13 *425:RESET_B 0
+11 *42:13 *425:CLK 0
+12 *42:13 *483:A 0
+13 *42:13 *495:A 0
+14 *42:13 *495:B 0.000307226
+15 *42:28 *472:A 0
+16 *42:28 *484:A 0
+17 *42:28 *495:A 0.000111697
+18 *42:28 *111:8 0.00017649
+19 laps[5] *42:13 0
+20 laps[8] *42:13 0
+21 mon *42:13 0
+22 *22:15 *42:13 0
+23 *22:30 *42:13 0
+24 *23:9 *42:13 0
+*RES
+1 sel[3] *42:13 14.111 
+2 *42:13 *496:A 20 
+3 *42:13 *42:28 42.781 
+4 *42:28 *493:B 20.3502 
+5 *42:28 *493:C 20 
+*END
+
+*D_NET *43 0.00276684
+*CONN
+*P sel[4] I
+*I *443:B I *D sg13cmos5l_nand2_2
+*I *446:A I *D sg13cmos5l_inv_1
+*CAP
+1 sel[4] 0.00106453
+2 *443:B 3.50175e-05
+3 *446:A 0
+4 *43:21 0.000276365
+5 *43:11 0.00137592
+6 *443:B *431:A 0
+7 *443:B *444:B 0
+8 *443:B *445:B 0
+9 *443:B *46:11 0
+10 *43:11 *407:RESET_B 0
+11 *43:11 *407:CLK 0
+12 *43:11 *417:CLK 0
+13 *43:11 *441:A 0
+14 *43:11 *441:B 0
+15 *43:11 *443:A 1.50076e-05
+16 *43:11 *445:B 0
+17 *43:11 *46:11 0
+18 *43:11 *53:65 0
+19 *43:11 *53:67 0
+20 *43:21 *431:A 0
+21 *43:21 *439:A 0
+22 *43:21 *441:B 0
+23 *43:21 *443:A 0
+24 *43:21 *444:B 0
+25 *43:21 *53:18 0
+26 *43:21 *66:25 0
+27 *19:21 *43:11 0
+*RES
+1 sel[4] *43:11 11.3171 
+2 *43:11 *43:21 42.9999 
+3 *43:21 *446:A 20 
+4 *43:11 *443:B 20.4867 
+*END
+
+*D_NET *44 0.00281366
+*CONN
+*P sel[5] I
+*I *461:B I *D sg13cmos5l_nand2_2
+*I *464:A I *D sg13cmos5l_inv_1
+*CAP
+1 sel[5] 0.0010758
+2 *461:B 0
+3 *464:A 0.000307072
+4 *44:9 0.00138287
+5 *464:A *449:A 0
+6 *464:A *458:B 0
+7 *464:A *461:A 4.79124e-05
+8 *464:A *462:B 0
+9 *464:A *463:B 0
+10 *44:9 *409:RESET_B 0
+11 *44:9 *419:CLK 0
+12 *44:9 *449:A 0
+13 *44:9 *48:11 0
+14 *44:9 *53:98 0
+15 *44:9 *205:27 0
+16 *30:13 *44:9 0
+*RES
+1 sel[5] *44:9 11.4948 
+2 *44:9 *464:A 23.3166 
+3 *44:9 *461:B 20 
+*END
+
+*D_NET *45 0.00297274
+*CONN
+*P sel[6] I
+*I *479:B I *D sg13cmos5l_nand2_2
+*I *482:A I *D sg13cmos5l_inv_1
+*CAP
+1 sel[6] 0.00109656
+2 *479:B 2.36489e-05
+3 *482:A 0.000294317
+4 *45:13 0.00141453
+5 *482:A *467:A 0
+6 *482:A *477:B 0
+7 *482:A *479:A 4.79124e-05
+8 *482:A *481:A 8.03692e-05
+9 *482:A *481:B 0
+10 *45:13 *413:CLK 1.54008e-05
+11 *45:13 *467:A 0
+12 *45:13 *477:B 0
+13 *45:13 *479:A 0
+14 *21:9 *45:13 0
+15 *41:21 *45:13 0
+*RES
+1 sel[6] *45:13 11.948 
+2 *45:13 *482:A 22.9664 
+3 *45:13 *479:B 20.3502 
+*END
+
+*D_NET *46 0.00313183
+*CONN
+*P sel[7] I
+*I *434:A I *D sg13cmos5l_inv_1
+*I *431:B I *D sg13cmos5l_nand2_1
+*CAP
+1 sel[7] 0.00103236
+2 *434:A 0.000292051
+3 *431:B 0
+4 *46:11 0.00132441
+5 *434:A *431:A 0.000145269
+6 *434:A *433:B 0
+7 *434:A *53:18 0.00022518
+8 *46:11 *407:CLK 0
+9 *46:11 *417:CLK 0
+10 *46:11 *431:A 0
+11 *46:11 *47:13 0
+12 *46:11 *53:18 0
+13 *46:11 *53:59 0
+14 laps[11] *46:11 0
+15 *400:A *46:11 0.000112558
+16 *443:B *46:11 0
+17 *43:11 *46:11 0
+*RES
+1 sel[7] *46:11 11.3506 
+2 *46:11 *431:B 20 
+3 *46:11 *434:A 23.5638 
+*END
+
+*D_NET *47 0.0040922
+*CONN
+*P sel[8] I
+*I *435:B I *D sg13cmos5l_nand2_1
+*I *438:A I *D sg13cmos5l_inv_1
+*CAP
+1 sel[8] 0.00110294
+2 *435:B 2.62952e-05
+3 *438:A 0.000217627
+4 *47:13 0.00134686
+5 *435:B *436:B 0
+6 *438:A *435:A 0.000330522
+7 *438:A *436:B 8.01207e-05
+8 *438:A *437:B 0
+9 *47:13 *419:D 0
+10 *47:13 *435:A 1.27621e-05
+11 *47:13 *53:18 0
+12 *47:13 *53:59 0
+13 *47:13 *53:96 0
+14 laps[11] *47:13 0.000177321
+15 laps[3] *47:13 0.00079776
+16 *400:A *47:13 0
+17 *418:A *47:13 0
+18 *30:13 *438:A 0
+19 *30:13 *47:13 0
+20 *46:11 *47:13 0
+*RES
+1 sel[8] *47:13 11.7008 
+2 *47:13 *438:A 22.9407 
+3 *47:13 *435:B 20.3502 
+*END
+
+*D_NET *48 0.00342552
+*CONN
+*P sel[9] I
+*I *452:A I *D sg13cmos5l_inv_1
+*I *449:B I *D sg13cmos5l_nand2_1
+*CAP
+1 sel[9] 0.00118038
+2 *452:A 0
+3 *449:B 0
+4 *48:26 0.000259865
+5 *48:11 0.00144025
+6 *48:11 *419:CLK 0
+7 *48:11 *449:A 0
+8 *48:11 *451:B 0
+9 *48:26 *449:A 0.000177577
+10 *48:26 *451:B 4.79124e-05
+11 *48:26 *453:A 0.000177178
+12 *48:26 *77:12 0.000126904
+13 laps[12] *48:11 0
+14 *20:13 *48:11 1.54556e-05
+15 *44:9 *48:11 0
+*RES
+1 sel[9] *48:11 11.3506 
+2 *48:11 *449:B 20 
+3 *48:11 *48:26 42.9664 
+4 *48:26 *452:A 20 
+*END
+
+*D_NET *49 0.00631373
+*CONN
+*P start I
+*I *568:B I *D sg13cmos5l_nand2_1
+*I *499:B I *D sg13cmos5l_nand2_1
+*CAP
+1 start 0.000130733
+2 *568:B 0.000366102
+3 *499:B 0.000312044
+4 *49:22 0.00271409
+5 *49:9 0.00279077
+6 *499:B *439:A 0
+7 *499:B *440:B 0
+8 *499:B *499:A 0
+9 *568:B *508:A 0
+10 *568:B *509:B 0
+11 *568:B *568:A 0
+12 *49:22 *53:38 0
+13 *49:22 *66:25 0
+14 *49:22 *82:8 0
+15 *49:22 *86:8 0
+16 *49:22 *91:14 0
+17 *49:22 *121:8 0
+18 *49:22 *134:12 0
+19 *49:22 *154:8 0
+20 *49:22 *189:8 0
+21 *19:21 *499:B 0
+22 *19:30 *499:B 0
+23 *25:21 *568:B 0
+24 *25:25 *568:B 0
+*RES
+1 start *49:9 1.6068 
+2 *49:9 *499:B 42.6986 
+3 *49:9 *49:22 48.7782 
+4 *49:22 *568:B 23.1312 
+*END
+
+*D_NET *50 0.00303687
+*CONN
+*P winner O
+*I *571:Y O *D sg13cmos5l_inv_1
+*CAP
+1 winner 0.000498629
+2 *571:Y 0.000498629
+3 winner *403:D 0.000182109
+4 winner *413:CLK 0.000182525
+5 winner *423:CLK 0
+6 winner *571:A 0.000980995
+7 winner *51:21 0.00069398
+8 winner *203:8 0
+9 laps[0] winner 0
+*RES
+1 *571:Y winner 48.3533 
+*END
+
+*D_NET *206 0.00389803
+*CONN
+*I *570:Y O *D sg13cmos5l_inv_1
+*CAP
+1 *570:Y 0.000369468
+2 *206:8 0.000369468
+3 *570:A *206:8 0.000980997
+4 *52:14 *206:8 0.000715749
+5 *54:8 *206:8 0.00146235
+*RES
+1 *570:Y *206:8 48.3533 
+*END

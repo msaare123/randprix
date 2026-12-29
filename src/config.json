@@ -1,0 +1,96 @@
+{
+  "//": "Made by scripts/config.py from config_tt.json and config_randprix.json. Edit config_randprix.json instead.",
+  "PL_TARGET_DENSITY_PCT": 86,
+  "CLOCK_PERIOD": 20,
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
+  "RUN_LINTER": 1,
+  "LINTER_INCLUDE_PDK_MODELS": 1,
+  "CLOCK_PORT": "clk",
+  "RUN_KLAYOUT_XOR": 0,
+  "RUN_KLAYOUT_DRC": 0,
+  "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": 0,
+  "TOP_MARGIN_MULT": 1,
+  "BOTTOM_MARGIN_MULT": 1,
+  "LEFT_MARGIN_MULT": 6,
+  "RIGHT_MARGIN_MULT": 6,
+  "FP_SIZING": "absolute",
+  "GRT_ALLOW_CONGESTION": 1,
+  "IO_PIN_H_LENGTH": 2,
+  "IO_PIN_V_LENGTH": 2,
+  "PDN_VPITCH": 49.92,
+  "PDN_VWIDTH": 2.1,
+  "RUN_CTS": 1,
+  "PDN_MULTILAYER": 0,
+  "MAGIC_DEF_LABELS": 0,
+  "MAGIC_WRITE_LEF_PINONLY": 1,
+  "CTS_ROOT_BUFFER": "sg13cmos5l_buf_4",
+  "PNR_SDC_FILE": "dir::latches.sdc",
+  "SIGNOFF_SDC_FILE": "dir::latches.sdc",
+  "SYNTH_STRATEGY": "AREA 0",
+  "SYNTH_CLOCKGATE_POSEDGE_ICG": "sg13cmos5l_lgcp_1/GATE/CLK/GCLK",
+  "SYNTH_CLOCKGATE_MIN_WIDTH": 8,
+  "PDN_VOFFSET": 10.08,
+  "meta": {
+    "flow": "Classic",
+    "substituting_steps": {
+      "+OpenROAD.GeneratePDN": "Project.ExtendPowerStripes"
+    }
+  },
+  "MACROS": {
+    "racer": {
+      "instances": {
+        "trng_core_inst.g_racer[0].racer_ch_inst.racer_inst": {
+          "location": [
+            35.04,
+            124.74
+          ],
+          "orientation": "N"
+        },
+        "trng_core_inst.g_racer[1].racer_ch_inst.racer_inst": {
+          "location": [
+            134.88,
+            124.74
+          ],
+          "orientation": "N"
+        }
+      },
+      "gds": [
+        "dir::../macro/racer/layout/racer.gds"
+      ],
+      "lef": [
+        "dir::../macro/racer/layout/racer.lef"
+      ],
+      "vh": [
+        "dir::../macro/racer/layout/racer.vh"
+      ],
+      "spef": {
+        "nom_*": [
+          "dir::../macro/racer/layout/racer.spef"
+        ]
+      },
+      "lib": {
+        "*_typ_*": [
+          "dir::../macro/racer/layout/racer__nom_typ_1p20V_25C.lib"
+        ],
+        "*_fast_*": [
+          "dir::../macro/racer/layout/racer__nom_fast_1p32V_m40C.lib"
+        ],
+        "*_slow_*": [
+          "dir::../macro/racer/layout/racer__nom_slow_1p08V_125C.lib"
+        ]
+      }
+    }
+  },
+  "PDN_MACRO_CONNECTIONS": [
+    ".*racer_inst VPWR VGND VPWR VGND"
+  ],
+  "PDN_CFG": "dir::../macro/power/pdn_cfg.tcl",
+  "ERROR_ON_PDN_VIOLATIONS": 0,
+  "ROUTING_OBSTRUCTIONS": [
+    "Metal4 35.04 124.74 61.32 185.22",
+    "Metal4 68.52 124.74 95.52 185.22",
+    "Metal4 134.88 124.74 161.16 185.22",
+    "Metal4 168.36 124.74 195.36 185.22"
+  ]
+}

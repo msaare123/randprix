@@ -1,0 +1,17 @@
+# Copyright 2026 msaare123
+# SPDX-License-Identifier: Apache-2.0
+
+name: lint
+on: [push, workflow_dispatch]
+jobs:
+  lint:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - name: Install Verilator
+        run: sudo apt-get update && sudo apt-get install -y verilator
+
+      - name: Lint
+        run: make lint
