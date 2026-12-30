@@ -11,8 +11,8 @@ from cocotb.triggers import FallingEdge, RisingEdge, Timer
 
 from model import paddock
 from model.ascon import encrypt, run
-from paddock_host import (ACTIVE, CAN_WRITE, DATA, DEC, DERIVE, ENC, END, ID, IRQ, KEY_HOST, KEY_RANDOM,
-                          PARENT, SLOT, STATUS, STOP, TAG_OK, ZERO, Paddock, Stopped, full)
+from paddock_host import (ACTIVE, CAN_READ, CAN_WRITE, CMD, DATA, DEC, DERIVE, ENC, END, ID, IRQ, KEY_HOST, KEY_RANDOM,
+                          PARENT, SLOT, STATUS, STOP, STREAM, TAG_OK, ZERO, Paddock, Stopped, full)
 
 
 def pack(stream):
@@ -373,7 +373,7 @@ def irq_pin(dut):
 
 
 @cocotb.test(timeout_time=200, timeout_unit="ms")
-@cocotb.parametrize(what=["random_key", "derive", "message"])
+@cocotb.parametrize(what=["random_key", "derive", "message", "stream"])
 async def irq_replaces_polling(dut, what):
     """The driver waits only for the pin, and each time one read of STATUS shows
     what it waited for. The pin is never low for nothing or during a transfer."""
@@ -400,6 +400,8 @@ async def irq_replaces_polling(dut, what):
     task = cocotb.start_soon(watch())
     if what == "random_key":
         assert await chip.key()
+    elif what == "stream":
+        assert len(set(await chip.random(40))) > 20
     else:
         assert await chip.key(KEY, 0, parent=what == "derive")
     if what == "derive":
@@ -465,6 +467,138 @@ async def random_key_everywhere(dut, slot, parent):
     assert await chip.key(None, slot, parent)
     assert bus.slot(slot) == paddock.random_key(pack(bus.taken)) and bus.slot(1 - slot) == KEY
     assert await chip.status() == full(slot, parent) | full(1 - slot)
+
+
+PARENT_KEY = bytes(range(0x50, 0x60))
+BOTH = full(0) | full(1, True)
+
+
+async def two_keys(dut, seed=1):
+    """A data key in slot 0 and a parent key in slot 1."""
+    bus = await Bus(dut, seed).start()
+    chip = Paddock(bus)
+    assert await chip.key(KEY) and await chip.key(PARENT_KEY, 1, parent=True)
+    return bus, chip
+
+
+async def keys_still_work(bus, chip):
+    """Also that the next key goes into its slot, not to the host."""
+    assert await chip.idle() == BOTH and bus.slot(0) == KEY and bus.slot(1) == PARENT_KEY
+    assert bus.erased() and int(bus.dut.ctrl_inst.byte_reg.value) == 0
+    assert not any(await bus.read(DATA, 2))
+    await chip.command(DERIVE)
+    while (status := await chip.status()) & ACTIVE:
+        assert not status & CAN_READ
+        if status & CAN_WRITE:
+            await bus.write(DATA, b"12345678")
+    assert bus.slot(0) == paddock.derived_key(PARENT_KEY, False, b"12345678")
+    assert bus.slot(1) == PARENT_KEY
+
+
+@cocotb.test(timeout_time=200, timeout_unit="ms")
+@cocotb.parametrize(slow=[False, True])
+async def stream(dut, slow):
+    """Each 32 bytes are the XOF of 640 bits of their own. No slot ever moves, and a
+    host that comes late gets the same bytes."""
+    bus, chip = await two_keys(dut)
+    await chip.command(KEY_RANDOM | STREAM | SLOT | PARENT)     # The slot does not matter
+    out = []
+    while len(out) < 72:
+        await chip.until(CAN_READ)
+        if slow and len(out) % 32 in (0, 24):
+            await Timer(4, "ms")
+            assert await chip.status() == ACTIVE | CAN_READ | BOTH
+        out += await bus.read(DATA, 7 if slow and len(out) % 8 == 0 else 1 if slow else 8)
+        assert bus.slot(0) == KEY and bus.slot(1) == PARENT_KEY
+    fresh = [pack(bus.taken[i:i + 640]) for i in (0, 640, 1280)]
+    assert bytes(out) == b"".join(map(paddock.random_block, fresh))[:72]
+    await chip.command(STOP)
+    await keys_still_work(bus, chip)
+
+
+@cocotb.test(timeout_time=200, timeout_unit="ms")
+@cocotb.parametrize(when=["bits", "permutation", "output", "erase", "restart", "last byte"],
+                    how=["stop", "start", "write", "end", "read", "alarm"])
+async def stream_ends(dut, when, how):
+    """Any time and any way. What was not read is gone, and the slots stay."""
+    bus, chip = await two_keys(dut, 4)
+    ctrl, ascon = dut.ctrl_inst, dut.ascon_inst
+    await chip.command(KEY_RANDOM | STREAM)
+    if when == "bits":
+        await Timer(300, "us")
+    elif when == "permutation":
+        while int(ctrl.turn_reg.value) != 10:
+            await Timer(5, "us")
+        assert dut.busy.value
+    else:
+        for _ in range(3):
+            await chip.until(CAN_READ)
+            await bus.read(DATA, 8)
+        await chip.until(CAN_READ)
+        if when != "output":
+            await bus.read(DATA, 7)
+        if when in ("erase", "restart"):
+            # The commands below arrive while the core erases, or right after it
+            bus.GAP = 0.1
+            while int(ascon.state_reg.value) != 10:
+                await Timer(1, "us")
+            if when == "restart":
+                while int(ascon.state_reg.value) != 1:
+                    await RisingEdge(dut.clk)
+    if how == "read":
+        await bus.read(DATA, 9)
+    elif how == "alarm":
+        bus.GAP = Bus.GAP
+        dut.alarm.value = 1
+    elif how == "write":
+        await bus.write(DATA, [1])
+    else:
+        await chip.command({"stop": STOP, "start": ENC, "end": END}[how])
+    bus.GAP = Bus.GAP
+    assert await chip.idle() == BOTH
+    dut.alarm.value = 0
+    await Timer(2, "ms")                    # It does not start again by itself
+    await keys_still_work(bus, chip)
+
+
+@cocotb.test(timeout_time=100, timeout_unit="ms")
+@cocotb.parametrize(clocks=range(8))
+async def stream_stop_at_the_restart(dut, clocks):
+    """STOP in each clock around the one where the core is idle between two blocks,
+    while the last byte still waits for the host."""
+    bus, chip = await two_keys(dut)
+    ascon = dut.ascon_inst
+    await chip.command(KEY_RANDOM | STREAM)
+    for count in (8, 8, 8, 7):
+        await chip.until(CAN_READ)
+        await bus.read(DATA, count)
+    await bus.write(CMD, [])                        # Only the pointer
+    dut.active.value = 1
+    dut.s_wr_axis_tdata.value = CMD
+    dut.s_wr_axis_tvalid.value = 1
+    await RisingEdge(dut.clk)
+    dut.s_wr_axis_tdata.value = STOP
+    dut.s_wr_axis_tvalid.value = 0
+    while not (int(ascon.state_reg.value) == 10 and int(ascon.row_reg.value) == 5 and int(ascon.index.value) == 63):
+        await RisingEdge(dut.clk)
+    for _ in range(clocks + 1):
+        await RisingEdge(dut.clk)
+    dut.s_wr_axis_tvalid.value = 1
+    await RisingEdge(dut.clk)
+    dut.s_wr_axis_tvalid.value = 0
+    dut.active.value = 0
+    await keys_still_work(bus, chip)
+
+
+@cocotb.test(timeout_time=100, timeout_unit="ms")
+async def stream_refused(dut):
+    """Its bit starts nothing but KEY from the generator, so no key can come out."""
+    bus, chip = await two_keys(dut)
+    for slot in (0, SLOT):
+        for code in (ZERO, DERIVE, KEY_HOST, ENC, DEC, STOP, END):
+            await chip.command(code | STREAM | slot)
+            assert await chip.status() == BOTH, code
+    await keys_still_work(bus, chip)
 
 
 @cocotb.test(timeout_time=100, timeout_unit="ms")

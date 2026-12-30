@@ -33,7 +33,7 @@ class Bench:
     async def start(self):
         dut = self.dut
         dut.rst_n.value = 0
-        for name in ("s_cmd_op", "s_cmd_valid", "s_stop_valid", "s_data_bit", "s_data_end", "s_data_look",
+        for name in ("s_cmd_op", "s_cmd_valid", "s_xof_out", "s_stop_valid", "s_data_bit", "s_data_end", "s_data_look",
                      "s_data_key", "s_data_valid", "m_data_ready"):
             getattr(dut, name).value = 0
         cocotb.start_soon(Clock(dut.clk, 20, "ns").start())
@@ -224,6 +224,24 @@ async def xof(dut, length):
     b = await bench(dut, length, slow=True)
     message = b.rng.randbytes(length)
     assert await b.xof(message, 20) == run(xof128(message, 20))
+
+
+@cocotb.test(timeout_time=1, timeout_unit="sec")
+async def xof_out(dut):
+    """The output leaves instead, with pauses, and the slot never moves."""
+    b = await bench(dut, slow=True)
+    key, message = b.rng.randbytes(16), b.rng.randbytes(80)
+    await b.fill(key)
+    dut.s_xof_out.value = 1
+    await b.command(XOF)
+    await b.send(message)
+    await b.beat(0, end=1)
+    assert await b.received(20) == run(xof128(message, 20))
+    assert b.slot() == key and not dut.filling.value
+    await b.stop()
+    dut.s_xof_out.value = 0
+    assert b.slot() == key
+    assert await b.xof(b"next", 16) == run(xof128(b"next", 16))
 
 
 @cocotb.test(timeout_time=1, timeout_unit="sec")

@@ -8,7 +8,7 @@ A cocotb test tries some cases. A proof here covers every input at every clock, 
 
 | Checker | Proven |
 | --- | --- |
-| `pd_core_fv.v` | A full slot is back in its place when the core is idle, whenever a stop came. Bits of a slot only go out in a tag, and bits of a new key never. Data and parent keys are only used for their own purpose. Only `ZERO` removes a parent key. A random key that saw an alarm never becomes usable |
+| `pd_core_fv.v` | A full slot is back in its place when the core is idle, whenever a stop came. Bits of a slot only go out in a tag, and bits of a new key never. Output of XOF goes to the host only in `RANDOM`, which touches no slot and ends with an alarm. Data and parent keys are only used for their own purpose. Only `ZERO` removes a parent key. A random key that saw an alarm never becomes usable |
 | `gp_health_gate_fv.v` | A closed gate gives no bits, and 61 equal bits in a row never leave |
 | `gp_trng_core_fv.v` | The verdict of a calibration only comes to a closed gate. `gp_health_gate_fv.v` assumes this. For 1 and 2 racers |
 | `gp_race_ctrl_fv.v` | The lap counter is never cleared while the ring runs. The trim only changes while it stands still, and 8 clocks of rest come before each race |

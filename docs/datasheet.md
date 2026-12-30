@@ -8,6 +8,7 @@ Tiny Tapeout TTIHP27a, IHP SG13CMOS5L, 2x2 tiles, top module `tt_um_msaare123_ra
 
 - True random number generator with two edge-racing ring oscillators
 - Self-calibration, continuous health tests, automatic repair after a failure
+- Two random streams: as the racers make it, or conditioned with Ascon-XOF128
 - Ascon-AEAD128 encryption and decryption (NIST SP 800-232)
 - Two 128-bit key slots, write-only for the host
 - Keys from the generator, from the host, or derived with Ascon-XOF128
@@ -115,11 +116,14 @@ Includes 0.25 ns of clock uncertainty and 5% on delays.
 | Wait after each full 16-byte block (2) | | 0.50 | ms |
 | Wait at start of a message, after the nonce (2) | | 0.76 | ms |
 | Wait at end of a message, before the tag (2) | | 0.79 | ms |
+| Conditioned random bytes, RANDOM (3) | 110 kbit/s of random bits, I2C 400 kHz | about 1.8 | kB/s |
+| First bytes of RANDOM (3) | The same | about 14 | ms |
 | KEY random | Random bits not limiting | about 9 | ms |
 | DERIVE, without bus transfers (2) | | 5.4 | ms |
 
 1. Calculated, including bus transfers.
 2. Simulated from the STOP of the transfer: 24,800, 38,000, 39,400 and 267,900 clock cycles.
+3. Simulated.
 
 ## 5. I2C interface
 
@@ -245,7 +249,7 @@ Cleared only by reset. Set TRIM_DIR and MINLAPS before, if needed.
 2. Read a block from DATA.
 3. Read STATUS. UNDERFLOW = 1: discard the block.
 
-Use 100 kHz for long blocks. At 400 kHz, read a byte when READY or VALID is 1. The output is not hashed: use it to seed a cryptographic generator on the host.
+Use 100 kHz for long blocks. At 400 kHz, read a byte when READY or VALID is 1. The output is not hashed: use it to seed a cryptographic generator on the host, or read conditioned bytes from Paddock, see 7.11.
 
 ## 7. Paddock
 
@@ -266,7 +270,8 @@ Use 100 kHz for long blocks. At 400 kHz, read a byte when READY or VALID is 1. T
 | 3 | SLOT | Key slot |
 | 4 | PARENT | Type of a new key: 0 = data, 1 = parent |
 | 5 | IRQ | 1 = use IRQ_P for this operation |
-| 7:6 | - | Write 0 |
+| 6 | STREAM | 1 = RANDOM. Only with CODE 4, any other start command is ignored |
+| 7 | - | Write 0 |
 
 ### 7.3 STATUS (0x1)
 
@@ -288,13 +293,14 @@ Use 100 kHz for long blocks. At 400 kHz, read a byte when READY or VALID is 1. T
 | 2 | END | Operation ENC or DEC | None. Ends associated data, then text |
 | 3 | DERIVE | Other slot: parent key. SLOT: no parent key | Write 8 bytes `id` |
 | 4 | KEY random | SLOT: no parent key. Generator in RUN | None |
+| 4, STREAM = 1 | RANDOM | None. Generator in RUN. SLOT and PARENT have no function | See 7.11 |
 | 5 | KEY host | SLOT: no parent key | Write 16 bytes key |
 | 6 | ENC | SLOT: data key. Generator in RUN | See 7.6 |
 | 7 | DEC | SLOT: data key | See 7.7 |
 
 One operation at a time. If the slot condition is not met, the command is ignored and ACTIVE stays 0. After KEY and DERIVE, check FULL.
 
-KEY random and ENC take random bits, which come only in RUN. If the generator is healthy but in IDLE, RAW or LAP, or stopped by INHIBIT, there is no alarm: the operation waits with ACTIVE = 1. It goes on when the generator is back in RUN, and STOP ends it. Bits of RAW and LAP are never used.
+KEY random, RANDOM and ENC take random bits, which come only in RUN. If the generator is healthy but in IDLE, RAW or LAP, or stopped by INHIBIT, there is no alarm: the operation waits with ACTIVE = 1. It goes on when the generator is back in RUN, and STOP ends it. Bits of RAW and LAP are never used.
 
 ### 7.5 Keys
 
@@ -370,12 +376,28 @@ Tag               7330a6117a2aa51dfa5773610b79f85c
 
 Check it with KEY host and DEC, because ENC makes its own nonce.
 
+### 7.11 RANDOM sequence
+
+| Step | Wait for | Access |
+| --- | --- | --- |
+| 1 | - | Write CMD = 0x44, or 0x64 with IRQ_P |
+| 2 | CAN_READ, before each 8 bytes | Read DATA, up to 8 bytes |
+| 3 | - | Write CMD = STOP when no more are needed |
+
+Repeat step 2 for as many bytes as needed. If fewer than 8 bytes are read, the next read takes the rest of the 8 first.
+
+```text
+RANDOM       XOF128(80 bytes from the generator)                       32 bytes, then again
+```
+
+Each 32 bytes come from 640 new random bits. Key slots are neither used nor changed. Up to 32 bytes are made in advance and wait for the host. If ACTIVE = 0 during a wait, the operation was stopped, for example by an alarm of the generator. Start again when ALARM is 0.
+
 ## 8. Security notes
 
 - No command, register or pin gives out a stored key. The host knows every key it has loaded itself.
 - Software with access to the bus can use, erase and replace keys.
 - No protection against power analysis, probing, or faults from clock and supply.
-- The quality of the random data must be confirmed on silicon.
+- The quality of the random data must be confirmed on silicon. Conditioned bytes look perfect also when the racers are weak, so judge the racers by RAW and LAP.
 - The RTL passes the official test vectors for AEAD128, and for XOF128 with messages up to 32 bytes.
 
 ## 9. Physical data

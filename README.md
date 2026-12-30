@@ -16,12 +16,12 @@ True random numbers and Ascon encryption over I2C, for Tiny Tapeout TTIHP27a
 
 | | Generator, 0x28 | Paddock, 0x2C |
 | --- | --- | --- |
-| **Job** | Makes true random bytes | Encrypts and decrypts with Ascon-AEAD128 |
+| **Job** | Makes true random bytes | Conditions them with Ascon, for the host or as keys. Encrypts and decrypts |
 | **Built from** | Two racers, combined with XOR | One Ascon core and two key slots |
 | **Looks after itself** | Calibrates its racers, tests them all the time and repairs them after a failure | Makes a fresh nonce for every encryption |
 | **Keeps safe** | Gives no output unless a racer is healthy | Keys can never be read by the host |
 
-Paddock's keys come from the generator, from the host, or from another key.
+The host chooses its random bytes by the device it reads. The generator gives them as the racers make them, tested but not hashed. Paddock hashes 640 of these bits with Ascon-XOF128 into every 32 bytes, slower but ready to use. Its keys come from the generator in the same way, from the host, or from another key.
 
 ## How a race makes a random bit
 
@@ -38,7 +38,7 @@ The chip trims each ring until the two edges are nearly equal. Races are then lo
 | Process | IHP SG13CMOS5L, 130 nm, 2x2 tiles |
 | Clock | 50 MHz |
 | Interface | I2C, 100 and 400 kHz, and one interrupt pin per device |
-| Random bits | At least 100 kbit/s on a typical chip |
+| Random bits | At least 100 kbit/s on a typical chip, or about 14 kbit/s conditioned |
 | Encryption | About 88 kbit/s at 400 kHz |
 | Status | Simulated and laid out. No silicon has been measured yet |
 

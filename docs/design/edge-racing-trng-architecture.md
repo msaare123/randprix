@@ -37,7 +37,7 @@ Quality comes before speed. The design therefore uses 1 bit per race, XORs all h
 | Failure behaviour | No output unless at least one racer is healthy |
 | Observability | Raw bits and full lap counts readable |
 
-Out of scope: certified use for real keys, and cryptographic conditioning (hashing). The host does the hashing.
+Out of scope: certified use for real keys, and cryptographic conditioning (hashing) of DATA. The host does the hashing, or reads conditioned bytes from Paddock instead.
 
 ## How a race works
 

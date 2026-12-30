@@ -7,8 +7,8 @@ from cocotb.triggers import Timer
 from chip import ALARM_PIN, IRQ_G, IRQ_P, Chip, CryptoBus, irq_pins, irq_wait, quick_racer
 from model.ascon import encrypt, run
 from model.paddock import derived_key
-from paddock_host import (ID_VALUE as PADDOCK_ID, ACTIVE, CAN_WRITE, DATA, DEC, ENC, ID, KEY_HOST, KEY_RANDOM,
-                          SLOT, STOP, TAG_OK, ZERO, Paddock, Stopped, full)
+from paddock_host import (ID_VALUE as PADDOCK_ID, ACTIVE, CAN_READ, CAN_WRITE, DATA, DEC, ENC, ID, KEY_HOST, KEY_RANDOM,
+                          SLOT, STOP, STREAM, TAG_OK, ZERO, Paddock, Stopped, full)
 from trng_regs import ID_VALUE, Mode, Reg
 
 
@@ -92,6 +92,39 @@ async def crypto_random_key(dut):
     await chip.write(Reg.CTRL, Mode.IDLE)      # DEC needs no random bits
     assert sealed[:8] != b"pit stop" and sealed != run(encrypt(bytes(16), nonce, b"", b"pit stop"))
     assert await crypto.decrypt(nonce, b"", sealed, 1) == b"pit stop"
+
+
+@cocotb.test(timeout_time=100, timeout_unit="ms")
+async def crypto_stream(dut):
+    """Both streams at once: conditioned bytes from Paddock, and the others from DATA of
+    the generator. An alarm ends the first, and it does not come back by itself."""
+    chip = Chip(dut)
+    await chip.start(quick_racer())
+    crypto = Paddock(CryptoBus(chip), irq_wait(dut))
+    await chip.calibrate()
+    key = bytes(range(16))
+    assert await crypto.key(key)
+    await crypto.start(KEY_RANDOM | STREAM)
+    conditioned, plain = [], []
+    for _ in range(5):                          # More than one block
+        await crypto.until(CAN_READ)
+        conditioned += await crypto.bus.read(DATA, 8)
+        await Timer(300, "us")
+        plain += await chip.read(Reg.DATA, 1)
+    assert len(set(conditioned)) > 25 and len(set(plain)) > 2
+    for ring in chip.racers:
+        ring.noise_ps.value = ring.miss_laps.value = 0.0
+    try:
+        while True:
+            await crypto.until(CAN_READ)
+            await crypto.bus.read(DATA, 8)
+    except Stopped:
+        pass
+    assert dut.uo_out.value[ALARM_PIN] == 1
+    crypto.irq = None
+    assert await crypto.status() == full(0) and await crypto.bus.read(DATA, 2) == [0, 0]
+    nonce = bytes(range(16))
+    assert await crypto.decrypt(nonce, b"", run(encrypt(key, nonce, b"", b"lap"))) == b"lap"
 
 
 @cocotb.test(timeout_time=60, timeout_unit="ms")
