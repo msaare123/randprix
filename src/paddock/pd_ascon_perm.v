@@ -75,7 +75,7 @@ localparam [PHASE_BITS-1:0]
     PHASE_ONE  = 1,
     PHASE_LAST = GROUP + 1;
 
-// Passes of a round. 0 to 4 are the linear layer of that row
+// Passes of a round. The linear layer goes over the rows in the name
 localparam [2:0]
     PASS_0_2  = 3'd0,
     PASS_1_4  = 3'd1,
