@@ -35,8 +35,8 @@ CMD: [2:0] code, [3] slot, [4] type of a new key, 1 = parent, [5] use the IRQ pi
 | STOP | 0 | - | Waits until STATUS[0] is 0 |
 | ZERO | 1 | - | The same. The slot is 0 and empty |
 | END | 2 | - | Closes the associated data, and later the text |
-| DERIVE | 3 | The other slot holds a parent key, this one does not | Writes 8 bytes of `id` when STATUS[3] is 1. About 5 ms |
-| KEY, random | 4 | This slot holds no parent key | Waits until STATUS[0] is 0, then checks that the slot holds a key. About 9 ms if the bits come fast |
+| DERIVE | 3 | The other slot holds a parent key, this one does not | Writes 8 bytes of `id` when STATUS[3] is 1. About 3.4 ms |
+| KEY, random | 4 | This slot holds no parent key | Waits until STATUS[0] is 0, then checks that the slot holds a key. About 6 ms if the bits come fast |
 | RANDOM | 4, with bit 6 | - | Reads 8 bytes each time STATUS[2] is 1, as long as it likes, then `STOP`. The slots do not change |
 | KEY, host | 5 | This slot holds no parent key | Writes 16 bytes |
 | ENC | 6 | The slot holds a data key | Reads 16 bytes of nonce, writes the associated data, END, text, END, reads 16 bytes of tag |
@@ -69,7 +69,7 @@ The type is part of the `DERIVE` input. Without that, the host could derive the 
 | | Generator, DATA | Paddock, `RANDOM` |
 | --- | --- | --- |
 | Contents | XOR of the racers, health-tested, not hashed | Ascon-XOF128 of the same kind of bits |
-| Speed | At least 12.5 kB/s | About 1.8 kB/s |
+| Speed | At least 12.5 kB/s | About 2.4 kB/s |
 
 - **Every 32 bytes are an XOF of their own,** from 640 bits that are used for nothing else. The state is erased after each block. If each bit has the assumed 0.5 bit of entropy, 320 bits go in for 256 bits out, the 64 bits of margin that NIST SP 800-90C asks for full entropy.
 - **The next block starts by itself** as soon as the last one has left the core. Its last byte may still wait for the host. Up to 32 bytes are made in advance, so the host sends `STOP` when it has enough.
@@ -127,11 +127,12 @@ The key slot is one more shift register that moves with the beats of the core. A
 | --- | --- | --- |
 | Contents | Permutation, words | AEAD128 and XOF128 |
 | Cell area after synthesis | 15,500 µm² | 17,700 µm² |
-| Clocks for 12 rounds | 37,300 | 37,300 |
-| Clocks for 8 rounds | 24,900 | 24,900 |
+| Clocks for 12 rounds | 23,500 | 23,500 |
+| Clocks for 8 rounds | 15,600 | 15,600 |
 
 - **Latches instead of flip-flops.** A flip-flop takes 49 µm², a latch with reset 27 µm². A group of four bits has one spare latch, and its bits move one after another, so a shift takes five clocks. Neighbours never open together, so the latches need hardly any delay cells for hold time.
-- **Half the buffer.** The linear layer needs 32 bits of buffer instead of 64, because rows 1 and 4 start 25 bits later.
+- **Half the buffer.** The linear layer needs 32 bits of buffer for a row instead of 64, because rows 1 and 4 start 25 bits later.
+- **Two buffers,** for two rows at once. A permutation then takes 37% less time than with one.
 - **Group size.** Groups of 4, 6 and 8 bits give the same area within 2%. Four is the fastest.
 - **It stands still when idle.** No gated clock runs then.
 
@@ -139,9 +140,9 @@ For comparison, two public cores with a simple synthesis in the same library: th
 
 ## Speed
 
-Security and size come before speed. One 16-byte block of Ascon-AEAD128 needs 8 rounds, or 24,900 clocks (0.5 ms). Sending 16 bytes at 400 kHz takes 0.36 ms, so the core sets the pace, not the bus.
+Security and size come before speed. One 16-byte block of Ascon-AEAD128 needs 8 rounds, or 15,600 clocks (0.31 ms). Sending 16 bytes at 400 kHz takes 0.36 ms, and the host also reads 16 bytes of keystream, so the bus takes most of the time.
 
-The core is busy for 0.5 ms after each block. A byte arrives every 22.5 µs at 400 kHz and every 90 µs at 100 kHz, so at both speeds the host sends one block at a time and waits for STATUS[2] or STATUS[3].
+The core is busy for 0.31 ms after each block. A byte arrives every 22.5 µs at 400 kHz and every 90 µs at 100 kHz, so at both speeds the host sends one block at a time and waits for STATUS[2] or STATUS[3].
 
 ## No data buffers
 

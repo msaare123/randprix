@@ -177,7 +177,7 @@ class Bench:
         await FallingEdge(dut.clk)
         if "SHARE" not in os.environ:
             core = dut.ascon_inst.perm_inst
-            for ring in [*(core.g_row[i].row_inst for i in range(5)), core.line_inst]:
+            for ring in [*(core.g_row[i].row_inst for i in range(5)), *(core.g_line[i].line_inst for i in range(2))]:
                 assert int(ring.bits.value) == int(ring.spare.value) == 0
             assert int(dut.ascon_inst.index.value) == 0
         await RisingEdge(dut.clk)
@@ -245,7 +245,7 @@ async def xof_out(dut):
 
 
 @cocotb.test(timeout_time=1, timeout_unit="sec")
-@cocotb.parametrize(clocks=[7, 900, 5_000, 39_600, 48_000])
+@cocotb.parametrize(clocks=[7, 900, 5_000, 25_700, 34_000])
 async def stop_anywhere(dut, clocks):
     """During the key, the nonce, a permutation, the key again, and later.
     Everything is erased but the slot, and the next operation is right."""

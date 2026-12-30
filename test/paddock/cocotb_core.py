@@ -99,7 +99,7 @@ class Bus:
     def erased(self):
         core = self.dut.ascon_inst.perm_inst
         return not any(int(r.bits.value) or int(r.spare.value)
-                       for r in [*(core.g_row[i].row_inst for i in range(5)), core.line_inst])
+                       for r in [*(core.g_row[i].row_inst for i in range(5)), *(core.g_line[i].line_inst for i in range(2))])
 
 
 KEY = bytes(range(0x30, 0x40))
@@ -229,7 +229,7 @@ async def misuse_stops(dut, what):
 
 
 @cocotb.test(timeout_time=100, timeout_unit="ms")
-@cocotb.parametrize(after_us=[300, 7_600, 8_100])
+@cocotb.parametrize(after_us=[300, 5_100, 5_500])
 async def alarm_stops_a_key(dut, after_us):
     """While bits come in, in the last permutations, and an alarm that stays."""
     bus = await Bus(dut).start()
@@ -644,8 +644,8 @@ async def stream_speed(dut):
             blocks.append(get_sim_time("ms") - began)
         await bus.read(DATA, 8)
     first, _, third = blocks
-    assert abs(first / 14 - 1) < 0.05, first
-    assert abs(64 / (third - first) / 1.8 - 1) < 0.05, blocks
+    assert abs(first / 11 - 1) < 0.05, first
+    assert abs(64 / (third - first) / 2.4 - 1) < 0.05, blocks
 
 
 @cocotb.test(timeout_time=100, timeout_unit="ms")

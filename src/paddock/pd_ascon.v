@@ -101,9 +101,9 @@ localparam [3:0]
     STATE_ERASE    = 4'd10,
     STATE_FILL     = 4'd11;     // New bits for the slot
 
-// These are no rows. They only move the delay line of the linear layer. Erasing
-// goes from 7 over 0 to 5. Its first turn is short after a stop inside a row. A
-// fill goes over 5 and 6, while the state is 0
+// These are no rows. They only move the delay lines of the linear layer.
+// Erasing goes from 7 over 0 to 5. Its first turn is short after a stop inside
+// a row. A fill goes over 5 and 6, while the state is 0
 localparam [2:0]
     ROW_LINE  = 3'd5,
     ROW_FILL  = 3'd6,

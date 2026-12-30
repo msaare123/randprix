@@ -77,7 +77,7 @@ del BLOCKS["randprix/trng_cal:2of2"]
 # Some builds run only the tests that match this. What they leave out does not
 # depend on the parameters, or is in vectors.py
 ONLY = {"paddock/ascon_perm:8": "^(?!.*official)",
-        "paddock/ascon": "lengths=0|lengths=2|wrong_tag|ascon.xof/length=11|stop.*=(900|48000)$|official",
+        "paddock/ascon": "lengths=0|lengths=2|wrong_tag|ascon.xof/length=11|stop.*=(900|34000)$|official",
         "randprix/trng_gates:2of2": "output|alarm",
         "randprix/trng_core": "^(?!.*balance)",
         "randprix/trng_core:1": "^(?!.*balance)",       # In test_balance

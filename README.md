@@ -38,8 +38,8 @@ The chip trims each ring until the two edges are nearly equal. Races are then lo
 | Process | IHP SG13CMOS5L, 130 nm, 2x2 tiles |
 | Clock | 50 MHz |
 | Interface | I2C, 100 and 400 kHz, and one interrupt pin per device |
-| Random bits | At least 100 kbit/s on a typical chip, or about 14 kbit/s conditioned |
-| Encryption | About 88 kbit/s at 400 kHz |
+| Random bits | At least 100 kbit/s on a typical chip, or about 19 kbit/s conditioned |
+| Encryption | About 100 kbit/s at 400 kHz |
 | Status | Simulated and laid out. No silicon has been measured yet |
 
 ## Hook it up

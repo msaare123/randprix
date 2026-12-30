@@ -111,18 +111,18 @@ Includes 0.25 ns of clock uncertainty and 5% on delays.
 | Random bit rate | Typical chip | ≥ 100 | kbit/s |
 | | Slowest chip | about 70 | kbit/s |
 | Calibration, both racers | Design target | < 200 | ms |
-| Encryption rate, long messages (1) | I2C 400 kHz | about 11 | kB/s |
+| Encryption rate, long messages (1) | I2C 400 kHz | about 12.5 | kB/s |
 | | I2C 100 kHz | about 4 | kB/s |
-| Wait after each full 16-byte block (2) | | 0.50 | ms |
-| Wait at start of a message, after the nonce (2) | | 0.76 | ms |
-| Wait at end of a message, before the tag (2) | | 0.79 | ms |
-| Conditioned random bytes, RANDOM (3) | 110 kbit/s of random bits, I2C 400 kHz | about 1.8 | kB/s |
-| First bytes of RANDOM (3) | The same | about 14 | ms |
-| KEY random | Random bits not limiting | about 9 | ms |
-| DERIVE, without bus transfers (2) | | 5.4 | ms |
+| Wait after each full 16-byte block (2) | | 0.31 | ms |
+| Wait at start of a message, after the nonce (2) | | 0.48 | ms |
+| Wait at end of a message, before the tag (2) | | 0.51 | ms |
+| Conditioned random bytes, RANDOM (3) | 110 kbit/s of random bits, I2C 400 kHz | about 2.4 | kB/s |
+| First bytes of RANDOM (3) | The same | about 11 | ms |
+| KEY random | Random bits not limiting | about 6 | ms |
+| DERIVE, without bus transfers (2) | | 3.4 | ms |
 
 1. Calculated, including bus transfers.
-2. Simulated from the STOP of the transfer: 24,800, 38,000, 39,400 and 267,900 clock cycles.
+2. Simulated from the STOP of the transfer: 15,550, 24,100, 25,500 and 170,900 clock cycles.
 3. Simulated.
 
 ## 5. I2C interface
