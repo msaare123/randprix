@@ -44,7 +44,7 @@ Set up once: `brew install ngspice && spice/setup.sh` for SPICE, and `python3.11
 
 - `src/config.json`: layout settings, made by `python3 scripts/config.py`. Never edit it: our settings are in `src/config_randprix.json`, the template of Tiny Tapeout in `src/config_tt.json`. `src/latches.sdc`: timing rules for the latches of Paddock
 - `src/project.v`: top level. `src/common/`, `src/randprix/`, `src/paddock/`: one folder per core. Modules and files in `src/randprix/` start with `gp_`, for example `gp_stats`, and those in `src/paddock/` with `pd_`
-- `macro/racer/`: the racer macro, with its finished layout in `layout/`, copied by hand from `runs/racer/final`. `layout_place.py` and `layout_route.py` make half B an exact copy of half A, turned by 180 degrees. `src/config_randprix.json` places it in the chip. `macro/power/`: the build step that runs the power stripes across the racers
+- `macro/racer/`: the racer macro, with its finished layout in `layout/`. `make racer-gds` replaces that layout, and `make test racer` fails if a source has changed since. `layout_place.py` and `layout_route.py` make half B an exact copy of half A, turned by 180 degrees. `src/config_randprix.json` places it in the chip. `macro/power/`: the build step that runs the power stripes across the racers
 - `model/`: Python models, with tests in `model/tests/`. `model/params.toml` holds all ring values and limits
   - `mock_ring.py` is a **mock ring**: it replaces the analog ring with realistic statistics
   - The other models, such as `stats.py`, are **bit-exact references** for the RTL block of the same name with `gp_` or `pd_` in front

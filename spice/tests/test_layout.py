@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The finished layout in macro/racer/layout, without ngspice."""
 import re
+import subprocess
 
 import pytest
 
@@ -12,6 +13,13 @@ from spice.wires import LAYOUT, connect, read_spef
 def wires(path=LAYOUT):
     lines, nodes, _ = ring_cells(Ring(counter_bits=14))
     return nodes, *connect(lines, path)
+
+
+def test_layout_was_built_from_these_sources():
+    folder = LAYOUT.parent
+    r = subprocess.run(["shasum", "-a", "256", "-c", folder / "sources.sha256"],
+                       cwd=folder.parents[2], capture_output=True, text=True)
+    assert r.returncode == 0, f"run make racer-gds, then the SPICE checks:\n{r.stdout}{r.stderr}"
 
 
 def test_both_halves_have_the_same_wires():
