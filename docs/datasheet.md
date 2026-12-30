@@ -382,15 +382,18 @@ Check it with KEY host and DEC, because ENC makes its own nonce.
 | --- | --- | --- |
 | 1 | - | Write CMD = 0x44, or 0x64 with IRQ_P |
 | 2 | CAN_READ, before each 8 bytes | Read DATA, up to 8 bytes |
-| 3 | - | Write CMD = STOP when no more are needed |
+| 3 | CAN_READ, once more after the last read | None. It shows that the last read was good |
+| 4 | - | Write CMD = STOP |
 
-Repeat step 2 for as many bytes as needed. If fewer than 8 bytes are read, the next read takes the rest of the 8 first.
+Repeat step 2 for as many bytes as needed. The bytes come in groups of 8. After a read of fewer, the next one may only take the rest of the group.
+
+**CAUTION: if the operation stops during a read, for example by an alarm, the remaining bytes read as 0x00. If ACTIVE becomes 0 in step 2 or 3, discard the last read.** ACTIVE = 1 alone does not show that a read was good, because it can stay 1 for a moment after the stop.
 
 ```text
 RANDOM       XOF128(80 bytes from the generator)                       32 bytes, then again
 ```
 
-Each 32 bytes come from 640 new random bits. Key slots are neither used nor changed. Up to 32 bytes are made in advance and wait for the host. If ACTIVE = 0 during a wait, the operation was stopped, for example by an alarm of the generator. Start again when ALARM is 0.
+Each 32 bytes come from 640 new random bits. Key slots are neither used nor changed. Up to 32 bytes are made in advance and wait for the host. After an alarm, start again when ALARM is 0.
 
 ## 8. Security notes
 

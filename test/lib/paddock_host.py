@@ -79,6 +79,7 @@ class Paddock:
         while len(out) < count:
             await self.until(CAN_READ)
             out += await self.bus.read(DATA, min(8, count - len(out)))
+        await self.until(CAN_READ)      # If it stopped in the last read, that gave zeros
         await self.command(STOP)
         await self.idle()
         return bytes(out)

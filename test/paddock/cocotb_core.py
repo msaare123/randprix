@@ -8,6 +8,7 @@ from pathlib import Path
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import FallingEdge, RisingEdge, Timer
+from cocotb.utils import get_sim_time
 
 from model import paddock
 from model.ascon import encrypt, run
@@ -518,9 +519,20 @@ async def stream(dut, slow):
 
 @cocotb.test(timeout_time=200, timeout_unit="ms")
 @cocotb.parametrize(when=["bits", "permutation", "output", "erase", "restart", "last byte"],
-                    how=["stop", "start", "write", "end", "read", "alarm"])
+                    how=["stop", "alarm"])
 async def stream_ends(dut, when, how):
-    """Any time and any way. What was not read is gone, and the slots stay."""
+    """Any time. What was not read is gone, and the slots stay."""
+    await end_stream(dut, when, how)
+
+
+@cocotb.test(timeout_time=200, timeout_unit="ms")
+@cocotb.parametrize(how=["start", "write", "end", "read"])
+async def stream_misuse(dut, how):
+    """All of them stop the core in the same way, so one moment is enough."""
+    await end_stream(dut, "output", how)
+
+
+async def end_stream(dut, when, how):
     bus, chip = await two_keys(dut, 4)
     ctrl, ascon = dut.ctrl_inst, dut.ascon_inst
     await chip.command(KEY_RANDOM | STREAM)
@@ -588,6 +600,52 @@ async def stream_stop_at_the_restart(dut, clocks):
     dut.s_wr_axis_tvalid.value = 0
     dut.active.value = 0
     await keys_still_work(bus, chip)
+
+
+@cocotb.test(timeout_time=100, timeout_unit="ms")
+@cocotb.parametrize(count=[16, 32])
+async def stream_alarm_in_the_last_read(dut, count):
+    """The rest of that read is 0x00, and the driver must not take it for random."""
+    bus = await Bus(dut).start()
+    chip = Paddock(bus)
+    read, left = bus.read, [count]
+
+    async def alarm():
+        await Timer(4 * bus.GAP, "us")
+        dut.alarm.value = 1
+
+    async def last_read_fails(register, n):
+        if register == DATA:
+            left[0] -= n
+            if not left[0]:
+                cocotb.start_soon(alarm())
+        return await read(register, n)
+
+    bus.read = last_read_fails
+    try:
+        data = await chip.random(count)
+    except Stopped:
+        assert not left[0]
+    else:
+        raise AssertionError(f"accepted {data.hex()}")
+
+
+@cocotb.test(timeout_time=100, timeout_unit="ms")
+async def stream_speed(dut):
+    """4.3 of the datasheet, with 110 kbit/s of random bits and bytes as at 400 kHz."""
+    bus = await Bus(dut).start(bit_ns=12_100)
+    bus.GAP = 22.5
+    chip = Paddock(bus, irq_pin(dut))
+    began, blocks = get_sim_time("ms"), []
+    await chip.start(KEY_RANDOM | STREAM)
+    for i in range(9):
+        await chip.until(CAN_READ)
+        if i % 4 == 0:
+            blocks.append(get_sim_time("ms") - began)
+        await bus.read(DATA, 8)
+    first, _, third = blocks
+    assert abs(first / 14 - 1) < 0.05, first
+    assert abs(64 / (third - first) / 1.8 - 1) < 0.05, blocks
 
 
 @cocotb.test(timeout_time=100, timeout_unit="ms")

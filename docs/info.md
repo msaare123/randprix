@@ -17,7 +17,7 @@ Apply a 50 MHz clock, hold `ui_in` at 0 and release reset. Then, over I2C:
 4. Read random bytes from register 0x02 when `uo_out[4]` is 1.
 5. Read register 3 of address 0x2C. It gives 0xE8.
 6. Write 0x04 to register 0 of address 0x2C. Read register 1 until it is 0x10: slot 0 then holds a random key.
-7. Write 0x44 to register 0 of address 0x2C. When bit 2 of register 1 is 1, read 8 conditioned random bytes from register 2. Repeat for more, then write 0x00 to register 0.
+7. Write 0x44 to register 0 of address 0x2C. When bit 2 of register 1 is 1, read 8 conditioned random bytes from register 2. Repeat for more. Wait for the bit once more after the last read, then write 0x00 to register 0.
 
 ## External hardware
 

@@ -75,7 +75,7 @@ The type is part of the `DERIVE` input. Without that, the host could derive the 
 - **The next block starts by itself** as soon as the last one has left the core. Its last byte may still wait for the host. Up to 32 bytes are made in advance, so the host sends `STOP` when it has enough.
 - **Ascon does one thing at a time.** The host sends `STOP` before it uses a key. Both random streams can run together, but DATA of the generator then gets only the bits that Paddock leaves.
 - **Bit 6 with any other start command is refused.** Otherwise the output of `DERIVE` could go to the host.
-- An alarm ends the stream. It does not start again by itself.
+- An alarm ends the stream. It does not start again by itself. In a read that is going on, the remaining bytes are 0x00, so the host waits for STATUS[2] once more after its last read before it trusts it.
 
 NIST lists Ascon-XOF128 as a vetted conditioning function on its page [SP 800-90 Updates](https://csrc.nist.gov/projects/random-bit-generation/sp-800-90-updates). That says nothing about the bits that go in: their entropy has not been measured on silicon, and the chip is not validated.
 
