@@ -98,9 +98,9 @@ Pin levels and currents: see the documentation of the Tiny Tapeout board.
 
 | Corner | Setup | Hold | Unit |
 | --- | --- | --- | --- |
-| Slow, 125 °C, 1.08 V | 6.3 | 0.62 | ns |
-| Typical, 25 °C, 1.20 V | 7.6 | 0.29 | ns |
-| Fast, −40 °C, 1.32 V | 8.3 | 0.11 | ns |
+| Slow, 125 °C, 1.08 V | 5.5 | 0.61 | ns |
+| Typical, 25 °C, 1.20 V | 7.1 | 0.29 | ns |
+| Fast, −40 °C, 1.32 V | 8.0 | 0.11 | ns |
 
 Includes 0.25 ns of clock uncertainty and 5% on delays.
 
@@ -408,8 +408,8 @@ Each 32 bytes come from 640 new random bits. Key slots are neither used nor chan
 | Parameter | Value |
 | --- | --- |
 | Tiles | 2x2 |
-| Fill | 82.1% |
-| Paddock, cell area after synthesis | 30,100 µm² |
+| Fill | 83.7% |
+| Paddock, cell area after synthesis | 31,800 µm² |
 
 ## 10. Related documents
 

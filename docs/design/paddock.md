@@ -126,7 +126,7 @@ The key slot is one more shift register that moves with the beats of the core. A
 | | `pd_ascon_perm` | `pd_ascon`, complete |
 | --- | --- | --- |
 | Contents | Permutation, words | AEAD128 and XOF128 |
-| Cell area after synthesis | 15,500 µm² | 17,700 µm² |
+| Cell area after synthesis | 16,800 µm² | 19,100 µm² |
 | Clocks for 12 rounds | 23,500 | 23,500 |
 | Clocks for 8 rounds | 15,600 | 15,600 |
 
@@ -173,11 +173,11 @@ A complete layout of the chip, with two racers, the generator and `pd_core`, mad
 
 | Fill after layout | Errors in design rules and netlist | Worst setup slack | Worst hold slack |
 | --- | --- | --- | --- |
-| 82.1% | 0 | 6.3 ns | 0.11 ns |
+| 83.7% | 0 | 5.5 ns | 0.11 ns |
 
-- `pd_core` takes 30,100 µm² after synthesis, of which `pd_ascon` is 17,700.
+- `pd_core` takes 31,800 µm² after synthesis, of which `pd_ascon` is 19,100.
 - The limit is placement, not routing. Slots are easy to route, because their wires are short. Other logic of the same area can fail earlier.
-- The precheck and the gate-level test have not been run on this layout.
+- Five gate-level tests of Paddock pass on this layout: test vector at two addresses, random key, `RANDOM` and timing. The other gate-level tests and the precheck have not been run on it.
 
 ### Layout settings it needs
 
@@ -185,7 +185,7 @@ They are in `src/config_randprix.json`:
 
 1. **`CTS_ROOT_BUFFER` = `sg13cmos5l_buf_4`.** The tools put a clock tree on every gated clock. The default `buf_16` makes these trees much larger.
 2. **`PNR_SDC_FILE` and `SIGNOFF_SDC_FILE` = `src/latches.sdc`**, the timing rules for the latches. Without them, all latches count as open together and their delays add up in a ring.
-3. **`PL_TARGET_DENSITY_PCT`** of 86.
+3. **`PL_TARGET_DENSITY_PCT`** of 78. A higher value packs the cells closer at first. The delay cells and the clock tree come later and then find no place near by: with 86 this layout does not finish. With 82 it gets past that step as well, but needs more wire.
 
 ## Rules
 

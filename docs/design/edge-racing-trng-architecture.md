@@ -725,7 +725,7 @@ Randprix and Paddock never use each other's modules. They meet only in the top l
 
 ### Area
 
-A tile is about 202 × 155 µm, so 2x2 gives about 125,000 µm². The generator with two racers alone fills 54% of the area that cells can use, and the chip with Paddock 82%. Both are real layouts, with clean design rules, netlist check and timing. The settings for the second are in [paddock.md](paddock.md).
+A tile is about 202 × 155 µm, so 2x2 gives about 125,000 µm². The generator with two racers alone fills 54% of the area that cells can use, and the chip with Paddock 84%. Both are real layouts, with clean design rules, netlist check and timing. The settings for the second are in [paddock.md](paddock.md).
 
 Standard cells of the generator after layout, without the racers and without Paddock:
 

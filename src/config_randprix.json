@@ -1,8 +1,8 @@
 {
   "//": "Settings of this chip. scripts/config.py puts them on top of config_tt.json, the template of Tiny Tapeout, and writes config.json. Paths are relative to src/.",
 
-  "//": "Paddock fills the chip to about 82%, too much for the 60 of the template",
-  "PL_TARGET_DENSITY_PCT": 86,
+  "//": "Paddock fills the chip to about 84%, too much for the 60 of the template. With 86 the cells stand so close that the delay cells, which come later, find no place",
+  "PL_TARGET_DENSITY_PCT": 78,
 
   "//": "Every gated clock gets its own clock tree. The default root, a buf_16, would make these many small trees much larger",
   "CTS_ROOT_BUFFER": "sg13cmos5l_buf_4",
