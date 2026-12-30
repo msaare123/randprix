@@ -70,3 +70,4 @@ Randprix and Paddock never use each other's modules. They meet only in the top l
 - **Write the test in the same task as the block,** and check that it fails on a broken block.
 - **Build and test for `N_RACERS` 1 and 2.** No block may assume a fixed number.
 - **Every cocotb test has a timeout,** so a hang fails fast: `@cocotb.test(timeout_time=..., timeout_unit=...)`.
+- **Commit messages follow Conventional Commits:** `type(scope): description`, for example `fix(ci): repair the lint job`.
