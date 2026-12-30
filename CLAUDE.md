@@ -63,7 +63,7 @@ Randprix and Paddock never use each other's modules. They meet only in the top l
 
 - **If the architecture is unclear or wrong, stop and ask.** Then correct the document, not only the code.
 - **Never weaken a test, limit or lint rule to make something pass.** Ask instead. A new waiver needs a reason that is true of the hardware.
-- **Run `make lint` and the tests before calling a task done.** Say which checks could not be run.
+- **Before calling a task done, run `make lint` and only the tests of what you changed,** for example `make test blocks K=stats`, plus the part of `make test top` it reaches. Do not run the full `make test`, `make chip` or `make racer-gds` unless asked: on every push CI builds the chip and runs all suites but SPICE. Say which checks were not run.
 - **Never edit the ring cells, `gp_trim_dec` or `macro/racer/` without new SPICE checks.** Run `make test spice`, and `make test spice-full` and `make test spice-layout` before the final build. The stage order, select pin, dummy flip-flop and dummy inverter all matter, even where they look redundant.
 - **The random bit is `laps[1]`, never `laps[0]`.** The lowest bit is biased, because the last lap is not always counted.
 - **Python models come before RTL.** They are written from the architecture alone, and RTL is checked against them, never the other way round.
