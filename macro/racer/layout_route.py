@@ -3,138 +3,199 @@
 """
 Routes the racer so that half B has exactly the wires of half A.
 
-    1. ak                       bk becomes its image, turned by 180 degrees
-    2. all wires of half A      half B gets their images
-    3. the rest                 counter, start and clear; these touch no ring node
+The router of OpenROAD chooses the wires, in three runs:
+
+    cross   ak                       bk becomes its image, turned by 180 degrees
+    half    all wires of half A      half B gets their images
+    rest    the rest                 counter, start and clear; these touch no ring node
 
 The router keeps clear of finished wires because they are blockages in the
-next run. LibreLane runs this file as the step Racer.Route.
+next run. LibreLane runs this file as the step Racer.Route. It starts itself
+again with --child for every run, because each run deletes the other nets.
+
+Shapes have two forms here:
+
+    box     [layer, x1, y1, x2, y2], a rectangle of metal in nm
+    Wire    a piece of a net as the DEF file gives it
 """
 import json
 import os
 import re
 import subprocess
 import sys
+from collections import namedtuple
 
 import odb
 
-SIZE = 60480        # Edge of the macro in nm
+MACRO_SIZE = 60480              # Edge of the macro in nm
 LAYERS = ["Metal1", "Metal2", "Metal3"]
-# ak passes the last inverters at the edge of the macro, not over their pins
-PINS = ["Metal2", 0, 22680, 59200, 26460]
+# Blocked in the run cross: ak passes the last inverters at the edge of the
+# macro, not over their pins
+INVERTER_PINS = ["Metal2", 0, 22680, 59200, 26460]
+# Blocked in the run half: the other half stays free for the images
+UPPER_HALF = [[layer, 0, MACRO_SIZE // 2, MACRO_SIZE, MACRO_SIZE] for layer in LAYERS]
+
+# points: [x, y], or [x, y, extension] where the DEF gives the length of the wire end
+# via:    name of the via at the last point, or None
+# patch:  [x1, y1, x2, y2] of extra metal, relative to the last point, or None
+Wire = namedtuple("Wire", "layer points via patch")
 
 
-def image_name(net):
-    """Net of half B that belongs to a net of half A."""
-    if net.startswith("sel["):
-        return f"sel[{int(net[4:-1]) + 15}]"
-    return {"ak": "bk", "winner": "winner_dummy"}.get(net) or net.replace("half_a_inst", "half_b_inst")
+# Which net belongs to which run
 
-
-def kind(net):
-    """Routing run of a net, or None if it is an image."""
+def run_of(net):
+    """The run that routes a net, or None if the net is an image of another."""
     if net == "ak":
         return "cross"
-    if net == "winner" or net.startswith("half_a_inst") or re.fullmatch(r"sel\[(\d|1[0-4])\]", net):
-        return "half"
-    if net in ("bk", "winner_dummy") or net.startswith(("half_b_inst", "sel[")):
+    if net in ("bk", "winner_dummy") or net.startswith("half_b_inst"):
         return None
+    if net.startswith("sel["):
+        return "half" if int(net[4:-1]) < 15 else None
+    if net == "winner" or net.startswith("half_a_inst"):
+        return "half"
     return "rest"
 
 
-def turn(box):
+def image_name(net):
+    """The net of half B that belongs to a net of half A."""
+    if net.startswith("sel["):
+        return f"sel[{int(net[4:-1]) + 15}]"
+    if net == "ak":
+        return "bk"
+    if net == "winner":
+        return "winner_dummy"
+    return net.replace("half_a_inst", "half_b_inst")
+
+
+def plain_name(net):
+    return net.getName().replace("\\", "")
+
+
+def signal_nets(block):
+    return [net for net in block.getNets() if net.getSigType() not in ("POWER", "GROUND")]
+
+
+# The turn by 180 degrees
+
+def turn_box(box):
     layer, x1, y1, x2, y2 = box
-    return [layer, SIZE - x2, SIZE - y2, SIZE - x1, SIZE - y1]
+    return [layer, MACRO_SIZE - x2, MACRO_SIZE - y2, MACRO_SIZE - x1, MACRO_SIZE - y1]
 
 
-def turn_route(items):
-    """Turns the wires of one net: lists of layer, points, and via or patch."""
-    out = []
-    for layer, points, via, patch in items:
-        out.append([layer, [[SIZE - x, SIZE - y, *ext] for x, y, *ext in points], via,
-                    patch and [-patch[2], -patch[3], -patch[0], -patch[1]]])
-    return out
+def turn_wire(wire):
+    points = [[MACRO_SIZE - x, MACRO_SIZE - y, *extension] for x, y, *extension in wire.points]
+    patch = wire.patch
+    if patch:
+        x1, y1, x2, y2 = patch
+        patch = [-x2, -y2, -x1, -y1]
+    return Wire(wire.layer, points, wire.via, patch)
+
+
+# Reading the wires that the router has written
+
+def read_wire(text):
+    """One wire of a DEF file, such as `Metal2 ( 960 200 ) ( * 4200 0 ) Via2_YY`."""
+    layer, rest = text.replace("TAPER ", "").strip().split(" ", 1)
+    patch = re.search(r"RECT \( (-?\d+) (-?\d+) (-?\d+) (-?\d+) \)", rest)
+    if patch:
+        rest = rest.replace(patch.group(0), "")
+        patch = [int(value) for value in patch.groups()]
+    points = []
+    for point in re.findall(r"\(([^)]*)\)", rest):
+        x, y, *extension = point.split()
+        # A star repeats the value of the point before
+        x = points[-1][0] if x == "*" else int(x)
+        y = points[-1][1] if y == "*" else int(y)
+        points.append([x, y, *map(int, extension)])
+    # Only the name of a via can be left
+    via = re.sub(r"\([^)]*\)", "", rest).split()
+    assert len(via) <= 1, text
+    return Wire(layer, points, via[0] if via else None, patch)
 
 
 def read_routes(path):
-    """{net: wires} from a DEF file."""
+    """{net: [Wire]} from a DEF file."""
     text = open(path).read()
+    nets = text[text.index("\nNETS"):]
     routes = {}
-    for net in re.findall(r"^    - (.*?) ;$", text[text.index("\nNETS"):], re.M | re.S):
-        if "+ ROUTED" not in net:
-            continue
-        items = []
-        for part in re.split(r"\s+NEW\s+", net.split("+ ROUTED ")[1]):
-            words = part.replace("TAPER ", "").strip()
-            layer, words = words.split(" ", 1)
-            patch = re.search(r"RECT \( (-?\d+) (-?\d+) (-?\d+) (-?\d+) \)", words)
-            if patch:
-                words = words.replace(patch.group(0), "")
-            points = []
-            for xy in re.findall(r"\(([^)]*)\)", words):
-                x, y, *ext = xy.split()
-                points.append([points[-1][0] if x == "*" else int(x),
-                               points[-1][1] if y == "*" else int(y), *map(int, ext)])
-            rest = re.sub(r"\([^)]*\)", "", words).split()
-            assert len(rest) <= 1, part
-            items.append([layer, points, rest[0] if rest else None,
-                          patch and [int(v) for v in patch.groups()]])
-        routes[net.split()[0].replace("\\", "")] = items
+    for net in re.findall(r"^    - (.*?) ;$", nets, re.M | re.S):
+        if "+ ROUTED" in net:
+            name = net.split()[0].replace("\\", "")
+            wires = net.split("+ ROUTED ")[1]
+            routes[name] = [read_wire(text) for text in re.split(r"\s+NEW\s+", wires)]
     return routes
 
 
+# Boxes that later runs must keep clear of
+
 def via_boxes(via, x, y):
-    return [[b.getTechLayer().getName(), b.xMin() + x, b.yMin() + y, b.xMax() + x, b.yMax() + y]
-            for b in via.getBoxes() if b.getTechLayer().getName() in LAYERS]
+    """The metal of a via at x, y."""
+    return [[box.getTechLayer().getName(), box.xMin() + x, box.yMin() + y, box.xMax() + x, box.yMax() + y]
+            for box in via.getBoxes() if box.getTechLayer().getName() in LAYERS]
 
 
-def boxes_of(tech, items):
-    """Metal boxes of the wires of one net."""
-    out = []
-    for layer, points, via, patch in items:
-        half = tech.findLayer(layer).getWidth() // 2
-        for (x1, y1, *e1), (x2, y2, *e2) in zip(points, points[1:]):
-            # A wire end sticks out by half the width, unless the DEF gives another value
-            e1, e2 = (e[0] if e else half for e in (e1, e2))
-            if (x1, y1) > (x2, y2):
-                x1, y1, e1, x2, y2, e2 = x2, y2, e2, x1, y1, e1
-            out.append([layer, x1 - e1, y1 - half, x2 + e2, y2 + half] if y1 == y2 else
-                       [layer, x1 - half, y1 - e1, x2 + half, y2 + e2])
-        x, y = points[-1][:2]
-        if via:
-            out += via_boxes(tech.findVia(via), x, y)
-        if patch:
-            out.append([layer, x + patch[0], y + patch[1], x + patch[2], y + patch[3]])
-    return out
+def segment_box(layer, half_width, start, end):
+    """The metal between two points, a horizontal or vertical line."""
+    (x1, y1, *extension_1), (x2, y2, *extension_2) = sorted([start, end], key=lambda point: point[:2])
+    # A wire end sticks out by half the width, unless the DEF gives another value
+    before = extension_1[0] if extension_1 else half_width
+    after = extension_2[0] if extension_2 else half_width
+    if y1 == y2:
+        return [layer, x1 - before, y1 - half_width, x2 + after, y2 + half_width]
+    return [layer, x1 - half_width, y1 - before, x2 + half_width, y2 + after]
 
 
-def power_boxes(block):
-    """Metal2 and Metal3 boxes of the power vias."""
-    return [b for net in block.getNets() for wire in net.getSWires() for shape in wire.getWires()
-            if shape.isVia()
-            for b in via_boxes(shape.getTechVia() or shape.getBlockVia(), *shape.getViaXY()) if b[0] != "Metal1"]
+def wire_boxes(tech, wire):
+    """All metal of one wire."""
+    half_width = tech.findLayer(wire.layer).getWidth() // 2
+    boxes = [segment_box(wire.layer, half_width, start, end)
+             for start, end in zip(wire.points, wire.points[1:])]
+    x, y = wire.points[-1][:2]
+    if wire.via:
+        boxes += via_boxes(tech.findVia(wire.via), x, y)
+    if wire.patch:
+        x1, y1, x2, y2 = wire.patch
+        boxes.append([wire.layer, x + x1, y + y1, x + x2, y + y2])
+    return boxes
 
 
-def later_pins(block):
-    """Metal2 above the cell pins that run 3 connects, with room for a via."""
-    boxes = [t.getBBox() for net in block.getNets() if net.getSigType() not in ("POWER", "GROUND")
-             and kind(net.getName().replace("\\", "")) == "rest" for t in net.getITerms()]
-    return [["Metal2", b.xMin() - 100, b.yMin() - 100, b.xMax() + 100, b.yMax() + 100] for b in boxes]
+def power_via_boxes(block):
+    """The Metal2 and Metal3 of the power vias."""
+    boxes = []
+    for net in block.getNets():
+        for special_wire in net.getSWires():
+            for shape in special_wire.getWires():
+                if shape.isVia():
+                    boxes += via_boxes(shape.getTechVia() or shape.getBlockVia(), *shape.getViaXY())
+    return [box for box in boxes if box[0] != "Metal1"]
 
 
-def run_router(db_in, run, blocked, folder):
+def rest_pin_boxes(block):
+    """Metal2 above the cell pins that the run rest connects, with room for a via."""
+    room = 100
+    boxes = []
+    for net in signal_nets(block):
+        if run_of(plain_name(net)) == "rest":
+            for pin in net.getITerms():
+                box = pin.getBBox()
+                boxes.append(["Metal2", box.xMin() - room, box.yMin() - room, box.xMax() + room, box.yMax() + room])
+    return boxes
+
+
+# The three runs
+
+def run_router(input_db, run, blocked_file, folder):
     """Child process: routes the nets of one run and saves the wires."""
     from openroad import Design, Tech
-    owner = Tech()      # Must outlive the design
+    owner = Tech()              # Must outlive the design
     design = Design(owner)
-    design.readDb(db_in)
+    design.readDb(input_db)
     block = design.getBlock()
-    for net in list(block.getNets()):
-        if net.getSigType() not in ("POWER", "GROUND") and kind(net.getName().replace("\\", "")) != run:
+    for net in signal_nets(block):
+        if run_of(plain_name(net)) != run:
             odb.dbNet.destroy(net)
-    tech = block.getTech()
-    for layer, *box in json.load(open(blocked)):
-        odb.dbObstruction.create(block, tech.findLayer(layer), *box)
+    for layer, *box in json.load(open(blocked_file)):
+        odb.dbObstruction.create(block, block.getTech().findLayer(layer), *box)
     design.evalTclString(f"""
         set_thread_count 8
         set_routing_layers -signal Metal2-Metal3 -clock Metal2-Metal3
@@ -146,43 +207,61 @@ def run_router(db_in, run, blocked, folder):
         sys.exit(f"run {run} has routing errors:\n{errors[:2000]}")
 
 
-def draw(block, net, items):
+def start_run(run, blocked, input_db, folder):
+    """Routes the nets of one run around the blocked boxes: {net: [Wire]}."""
+    blocked_file = f"{folder}/{run}_blocked.json"
+    with open(blocked_file, "w") as file:
+        json.dump(blocked, file)
+    subprocess.run(["openroad", "-exit", "-no_splash", "-python", os.path.abspath(__file__),
+                    "--child", input_db, run, blocked_file, folder], check=True)
+    return read_routes(f"{folder}/{run}.def")
+
+
+def images(routes):
+    """The wires of half B that belong to these wires of half A."""
+    return {image_name(net): [turn_wire(wire) for wire in wires] for net, wires in routes.items()}
+
+
+def with_images(boxes):
+    return boxes + [turn_box(box) for box in boxes]
+
+
+def draw(block, net, wires):
+    """Puts finished wires into the design."""
     tech = block.getTech()
     encoder = odb.dbWireEncoder()
     encoder.begin(odb.dbWire.create(net))
-    for layer, points, via, patch in items:
-        encoder.newPath(tech.findLayer(layer), "ROUTED")
-        for p in points:
-            encoder.addPoint(*p)
-        if via:
-            encoder.addTechVia(tech.findVia(via))
-        if patch:
-            encoder.addRect(*patch)
+    for wire in wires:
+        encoder.newPath(tech.findLayer(wire.layer), "ROUTED")
+        for point in wire.points:
+            encoder.addPoint(*point)
+        if wire.via:
+            encoder.addTechVia(tech.findVia(wire.via))
+        if wire.patch:
+            encoder.addRect(*wire.patch)
     encoder.end()
 
 
 def route(reader, input_db, folder):
-    routes = {}
-    # The power vias have no image, so their images are blocked instead
-    vias = [turn(b) for b in power_boxes(reader.block)]
-    blocked = []
-    for run in ("cross", "half", "rest"):
-        extra = {"cross": vias + [PINS], "rest": [],
-                 # The other half stays free for the images
-                 "half": vias + later_pins(reader.block) + [[layer, 0, SIZE // 2, SIZE, SIZE] for layer in LAYERS]}[run]
-        json.dump(blocked + extra, open(f"{folder}/{run}_blocked.json", "w"))
-        subprocess.run(["openroad", "-exit", "-no_splash", "-python", os.path.abspath(__file__), "--child", input_db, run,
-                        f"{folder}/{run}_blocked.json", folder], check=True)
-        new = read_routes(f"{folder}/{run}.def")
-        boxes = [b for items in new.values() for b in boxes_of(reader.tech, items)]
-        routes |= new
-        if run != "rest":
-            routes |= {image_name(n): turn_route(items) for n, items in new.items()}
-            blocked += boxes + [turn(b) for b in boxes]
-    for net in reader.block.getNets():
-        name = net.getName().replace("\\", "")
-        if net.getSigType() not in ("POWER", "GROUND"):
-            draw(reader.block, net, routes.pop(name))
+    block = reader.block
+
+    def boxes_of(routes):
+        return [box for wires in routes.values() for wire in wires for box in wire_boxes(reader.tech, wire)]
+
+    # The power vias have no image. Where an image would meet one, the wire of half A is blocked
+    turned_vias = [turn_box(box) for box in power_via_boxes(block)]
+
+    cross = start_run("cross", turned_vias + [INVERTER_PINS], input_db, folder)
+    finished = with_images(boxes_of(cross))
+
+    half = start_run("half", finished + turned_vias + rest_pin_boxes(block) + UPPER_HALF, input_db, folder)
+    finished += with_images(boxes_of(half))
+
+    rest = start_run("rest", finished, input_db, folder)
+
+    routes = cross | images(cross) | half | images(half) | rest
+    for net in signal_nets(block):
+        draw(block, net, routes.pop(plain_name(net)))
     assert not routes, routes.keys()
 
 
