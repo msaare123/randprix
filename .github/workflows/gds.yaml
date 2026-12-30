@@ -38,8 +38,7 @@ jobs:
       - name: Download the netlist
         uses: actions/download-artifact@v8
         with:
-          name: tt_submission
-          path: tt_submission
+          name: tt_submission       # Holds a folder of the same name
 
       - name: Read the PDK version
         run: |
