@@ -1,10 +1,10 @@
 # Copyright 2026 msaare123
 # SPDX-License-Identifier: Apache-2.0
-"""Reference for the keys that Paddock makes, `pd_core`. Bytes are in the order
+"""Reference for the keys and the conditioned bytes that Paddock makes, `pd_core`. Bytes are in the order
 in which the core takes them.
 
-The two messages have different lengths, 64 and 32 bytes, so a random key and a
-derived one can never come from the same message. The type is part of the second,
+The messages have different lengths, 64, 32 and 80 bytes, so no two of these
+functions can ever have the same one. The type is part of the message of a derived key,
 so the same parent and id give another key for each type.
 """
 from model.ascon import run, xof128
@@ -16,6 +16,12 @@ def random_key(fresh):
     """512 bits from the racers."""
     assert len(fresh) == 64
     return run(xof128(fresh, 16))
+
+
+def random_block(fresh):
+    """640 bits from the racers, conditioned for the host."""
+    assert len(fresh) == 80
+    return run(xof128(fresh, 32))
 
 
 def derived_key(parent, kind, ident):

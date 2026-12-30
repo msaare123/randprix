@@ -12,6 +12,7 @@ module ascon_slot (
     input  wire       clk, rst_n,
     input  wire [1:0] s_cmd_op,
     input  wire       s_cmd_valid,
+    input  wire       s_xof_out,
     output wire       s_cmd_ready,
     input  wire       s_stop_valid,
     output wire       s_stop_ready,

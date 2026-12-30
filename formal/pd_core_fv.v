@@ -87,10 +87,11 @@ wire        start;      //= dut.ctrl_inst.start
 wire        random;     //= dut.ctrl_inst.random
 wire        can_read;   //= dut.ctrl_inst.can_read
 wire [1:0]  byte_state; //= dut.ctrl_inst.state_reg
-wire [3:0]  turn;       //= dut.ctrl_inst.turn_reg
+wire [4:0]  turn;       //= dut.ctrl_inst.turn_reg
 wire        end_beat;   //= dut.ctrl_inst.end_reg
 wire        stopping;   //= dut.ctrl_inst.stop_reg
 wire        other;      //= dut.ctrl_inst.other_reg
+wire        stream;     //= dut.ctrl_inst.stream_reg
 wire        new_slot;   //= dut.ctrl_inst.slot_reg
 wire [1:0]  full;       //= dut.ctrl_inst.full_reg
 wire [1:0]  parent;     //= dut.ctrl_inst.parent_reg
@@ -113,7 +114,7 @@ wire aead   = op[1];
 wire active_core = state != IDLE;
 
 // A new key is on its way into new_slot
-wire making = xof || state == FILL;
+wire making = (xof && !stream) || state == FILL;
 
 /* ****************************************************************************
  * What has happened so far
@@ -149,7 +150,7 @@ always @(posedge clk) begin
             next_reg[i] <= next_reg[i] == 3'd4 ? 3'd1 : next_reg[i] + 3'd1;
             if (slot_move[4]) place_reg[i] <= place_reg[i] + 7'd1;
         end else if (start && s_wr_axis_tdata[2:0] < CMD_ENC
-                     && s_wr_axis_tdata[3] == i) begin
+                     && !s_wr_axis_tdata[6] && s_wr_axis_tdata[3] == i) begin
             place_reg[i] <= 7'd0;
         end
     end
@@ -173,7 +174,17 @@ wire p_slot_only_in_tag = !(out_valid && use_key) || (op == OP_ENC && state == T
 
 // Rule 1: the bits of a new key never go out, and the host can read nothing
 wire p_new_key_stays_inside = !(out_valid && filling) &&
-                              !(can_read && !idle && !aead);
+                              !(can_read && !idle && !aead && !stream);
+
+// Rule 1: XOF output goes out only in the stream, which is no DERIVE. No bit of
+// a slot goes into the stream or out of it, and no slot changes meanwhile
+wire p_xof_out_is_stream  = !(out_valid && xof) || (stream && !other);
+wire p_stream_off_slots   = !stream || (!use_key && !filling && slot_move == 4'd0);
+wire p_stream_keeps_keys  = !stream || (full == full_last_reg &&
+                            (full & parent) == parent_last_reg);
+
+// An alarm ends the stream
+wire p_alarm_ends_stream = !(stream && alarm_reg) || stopping;
 
 // A message uses a data key. DERIVE uses a parent key, from the other slot
 wire p_message_needs_data_key = !(use_key && aead) || (full[slot] && !parent[slot]);
@@ -217,12 +228,18 @@ wire h_fill     = state != FILL ||
                   (op == OP_FILL && (row == 3'd5 || row == 3'd6) && !alarm_reg);
 
 // Turns of a new key
-wire h_turn_load    = !(xof && state == LOAD) || turn == (other ? 4'd4 : 4'd0);
-wire h_turn_text    = !(xof && state == TEXT) ||
-                      (turn >= (other ? 4'd5 : 4'd1) && turn <= 4'd9);
-wire h_turn_squeeze = !(xof && state == SQUEEZE) || turn == 4'd10 ||
-                      turn == 4'd11 || (turn == 4'd12 && resting);
-wire h_xof_closed   = !xof || (!look && (!fill || (state == TEXT && turn == 4'd9)));
+wire [4:0] turn_first = other ? 5'd4 : stream ? 5'd30 : 5'd0;
+wire [4:0] turn_done  = stream ? 5'd14 : 5'd12;
+
+wire h_turn_load    = !(xof && state == LOAD) || turn == turn_first;
+wire h_turn_text    = !(xof && state == TEXT) || (turn <= 5'd9 &&
+                      turn > turn_first) || (stream && (turn == 5'd31 ||
+                      turn <= 5'd9));
+wire h_turn_squeeze = !(xof && state == SQUEEZE) || (turn >= 5'd10 &&
+                      turn < turn_done) || (turn == turn_done && resting);
+wire h_xof_closed   = !xof || (!look && (!fill || (state == TEXT && turn == 5'd9)));
+wire h_stream       = !stream || (!other && (xof || state == ERASE || idle) &&
+                      state != FILL);
 wire h_end_beat     = !end_beat || (aead && !fill && (state == AD_FIRST ||
                       state == AD || state == TEXT));
 
@@ -231,7 +248,7 @@ wire h_message  = !(aead && active_core && state != ERASE) ||
                   (full[new_slot] && !parent[new_slot]);
 wire h_making   = !making || !full[new_slot];
 wire h_derive   = !(xof && other) || (full[!new_slot] && parent[!new_slot]);
-wire h_byte     = byte_state != BYTE_HOST || aead;
+wire h_byte     = byte_state != BYTE_HOST || aead || stream;
 wire h_alarm    = !(xof && alarm_reg) || stopping;
 
 // Where the slot in use stands, from the state of the core

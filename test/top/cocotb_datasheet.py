@@ -351,6 +351,6 @@ async def ds_timing(dut):
     assert await crypto.idle() == full(0) | full(1, True)
     clocks["derive"] = clocks.pop("derive, first part") + clocks.pop("derive, second part")
     dut._log.info("clocks: %s", clocks)
-    promised = {"start": 38_000, "end": 39_400, "derive": 267_900}
+    promised = {"start": 24_100, "end": 25_500, "derive": 170_900}
     for name, value in clocks.items():
-        assert abs(value / promised.get(name, 24_800) - 1) < 0.02, (name, value)
+        assert abs(value / promised.get(name, 15_550) - 1) < 0.02, (name, value)

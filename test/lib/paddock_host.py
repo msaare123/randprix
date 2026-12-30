@@ -7,7 +7,7 @@ ADDRESS = 0x2C          # The address pins give the two lowest bits
 ID_VALUE = 0xE8
 CMD, STATUS, DATA, ID = range(4)
 STOP, ZERO, END, DERIVE, KEY_RANDOM, KEY_HOST, ENC, DEC = range(8)
-SLOT, PARENT, IRQ = 8, 16, 32        # Added to a command
+SLOT, PARENT, IRQ, STREAM = 8, 16, 32, 64       # Added to a command
 ACTIVE, TAG_OK, CAN_READ, CAN_WRITE = (1 << i for i in range(4))
 
 
@@ -71,6 +71,18 @@ class Paddock:
         await self.until(CAN_WRITE)
         await self.bus.write(DATA, ident)
         return await self.idle() & full(slot, parent) == full(slot, parent)
+
+    async def random(self, count):
+        """Conditioned random bytes. Slots and keys stay as they are."""
+        await self.start(KEY_RANDOM | STREAM)
+        out = []
+        while len(out) < count:
+            await self.until(CAN_READ)
+            out += await self.bus.read(DATA, min(8, count - len(out)))
+        await self.until(CAN_READ)      # If it stopped in the last read, that gave zeros
+        await self.command(STOP)
+        await self.idle()
+        return bytes(out)
 
     async def ad(self, data):
         for i in range(0, len(data), 16):

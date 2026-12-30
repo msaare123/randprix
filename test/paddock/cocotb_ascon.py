@@ -33,7 +33,7 @@ class Bench:
     async def start(self):
         dut = self.dut
         dut.rst_n.value = 0
-        for name in ("s_cmd_op", "s_cmd_valid", "s_stop_valid", "s_data_bit", "s_data_end", "s_data_look",
+        for name in ("s_cmd_op", "s_cmd_valid", "s_xof_out", "s_stop_valid", "s_data_bit", "s_data_end", "s_data_look",
                      "s_data_key", "s_data_valid", "m_data_ready"):
             getattr(dut, name).value = 0
         cocotb.start_soon(Clock(dut.clk, 20, "ns").start())
@@ -177,7 +177,7 @@ class Bench:
         await FallingEdge(dut.clk)
         if "SHARE" not in os.environ:
             core = dut.ascon_inst.perm_inst
-            for ring in [*(core.g_row[i].row_inst for i in range(5)), core.line_inst]:
+            for ring in [*(core.g_row[i].row_inst for i in range(5)), *(core.g_line[i].line_inst for i in range(2))]:
                 assert int(ring.bits.value) == int(ring.spare.value) == 0
             assert int(dut.ascon_inst.index.value) == 0
         await RisingEdge(dut.clk)
@@ -227,7 +227,25 @@ async def xof(dut, length):
 
 
 @cocotb.test(timeout_time=1, timeout_unit="sec")
-@cocotb.parametrize(clocks=[7, 900, 5_000, 39_600, 48_000])
+async def xof_out(dut):
+    """The output leaves instead, with pauses, and the slot never moves."""
+    b = await bench(dut, slow=True)
+    key, message = b.rng.randbytes(16), b.rng.randbytes(80)
+    await b.fill(key)
+    dut.s_xof_out.value = 1
+    await b.command(XOF)
+    await b.send(message)
+    await b.beat(0, end=1)
+    assert await b.received(20) == run(xof128(message, 20))
+    assert b.slot() == key and not dut.filling.value
+    await b.stop()
+    dut.s_xof_out.value = 0
+    assert b.slot() == key
+    assert await b.xof(b"next", 16) == run(xof128(b"next", 16))
+
+
+@cocotb.test(timeout_time=1, timeout_unit="sec")
+@cocotb.parametrize(clocks=[7, 900, 5_000, 25_700, 34_000])
 async def stop_anywhere(dut, clocks):
     """During the key, the nonce, a permutation, the key again, and later.
     Everything is erased but the slot, and the next operation is right."""

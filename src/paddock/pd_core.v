@@ -53,6 +53,7 @@ localparam GROUP = 4;       // Bits per spare latch, see latch_shift
  * ************************************************************************* */
 wire [1:0]  cmd_op;
 wire        cmd_valid;
+wire        xof_out;
 wire        cmd_ready;
 wire        stop_valid;
 wire        stop_ready;
@@ -110,6 +111,7 @@ ctrl_inst (
     .m_cmd_op           (cmd_op),
     .m_cmd_valid        (cmd_valid),
     .m_cmd_ready        (cmd_ready),
+    .m_xof_out          (xof_out),
     .m_stop_valid       (stop_valid),
     .m_stop_ready       (stop_ready),
 
@@ -161,6 +163,7 @@ pd_ascon #(
     .s_cmd_op       (cmd_op),
     .s_cmd_valid    (cmd_valid),
     .s_cmd_ready    (cmd_ready),
+    .s_xof_out      (xof_out),
 
     // Stop
     .s_stop_valid   (stop_valid),

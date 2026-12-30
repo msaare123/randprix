@@ -1,13 +1,13 @@
 # Paddock: Ascon core and key slots
 
-Paddock is the crypto device of the chip: one Ascon core and two equal key slots. At a race, the paddock is the closed area where the teams keep their cars, and the word sounds like "padlock". The top module is `tt_um_msaare123_randprix`.
+Paddock conditions the random bits of the generator with Ascon: into bytes for the host, or into keys that never leave the chip. It also encrypts with these keys. It has one Ascon core and two equal key slots. At a race, the paddock is the closed area where the teams keep their cars, and the word sounds like "padlock". The top module is `tt_um_msaare123_randprix`.
 
 The host sees two separate I2C devices that share one I2C core:
 
 | Device | Address | Job |
 | --- | --- | --- |
-| Generator | `{5'b01010, ui_in[1:0]}`, 0x28 to 0x2B | Random numbers, see the [architecture](edge-racing-trng-architecture.md) |
-| Paddock | `{5'b01011, ui_in[1:0]}`, 0x2C to 0x2F | Keys, encryption, MAC |
+| Generator | `{5'b01010, ui_in[1:0]}`, 0x28 to 0x2B | Random numbers as they come from the racers, see the [architecture](edge-racing-trng-architecture.md) |
+| Paddock | `{5'b01011, ui_in[1:0]}`, 0x2C to 0x2F | Conditioned random numbers, keys, encryption, MAC |
 
 **Priorities:** security first, then size, then speed.
 
@@ -28,15 +28,16 @@ The host sees two separate I2C devices that share one I2C core:
 
 Only the two lowest bits of the pointer count, and it stays where it is. So a long read or write goes to one register.
 
-CMD: [2:0] code, [3] slot, [4] type of a new key, 1 = parent, [5] use the IRQ pin for this operation.
+CMD: [2:0] code, [3] slot, [4] type of a new key, 1 = parent, [5] use the IRQ pin for this operation, [6] with `KEY`, random: `RANDOM`, a stream for the host instead of a key.
 
 | Command | Code | Starts only if | The host then |
 | --- | --- | --- | --- |
 | STOP | 0 | - | Waits until STATUS[0] is 0 |
 | ZERO | 1 | - | The same. The slot is 0 and empty |
 | END | 2 | - | Closes the associated data, and later the text |
-| DERIVE | 3 | The other slot holds a parent key, this one does not | Writes 8 bytes of `id` when STATUS[3] is 1. About 5 ms |
-| KEY, random | 4 | This slot holds no parent key | Waits until STATUS[0] is 0, then checks that the slot holds a key. About 9 ms if the bits come fast |
+| DERIVE | 3 | The other slot holds a parent key, this one does not | Writes 8 bytes of `id` when STATUS[3] is 1. About 3.4 ms |
+| KEY, random | 4 | This slot holds no parent key | Waits until STATUS[0] is 0, then checks that the slot holds a key. About 6 ms if the bits come fast |
+| RANDOM | 4, with bit 6 | - | Reads 8 bytes each time STATUS[2] is 1, as long as it likes, then `STOP`. The slots do not change |
 | KEY, host | 5 | This slot holds no parent key | Writes 16 bytes |
 | ENC | 6 | The slot holds a data key | Reads 16 bytes of nonce, writes the associated data, END, text, END, reads 16 bytes of tag |
 | DEC | 7 | The slot holds a data key | Writes 16 bytes of nonce, associated data, END, text, END, 16 bytes of tag. Then checks STATUS[1] |
@@ -46,9 +47,10 @@ New keys, as in `model/paddock.py`:
 ```text
 random   = XOF128(512 fresh bits)                                  // 64 bytes
 derived  = XOF128(8 bytes 0x00 or 0xFF for data or parent, parent key, id)  // 32 bytes
+RANDOM   = XOF128(640 fresh bits), 32 bytes, again and again                // 80 bytes
 ```
 
-The two lengths are fixed and different, so no random key can come from the message of a derived one, and no further tags are needed. Another use of XOF needs another length or a tag.
+The three lengths are fixed and different, so no two of these can come from the same message, and no further tags are needed. Another use of XOF needs another length or a tag.
 
 - `ENC` with associated data and no text gives a MAC. No command of its own is needed.
 - XOF adds no randomness. A derived key is only as secret as its parent, so the first secret comes from the generator or the host.
@@ -60,6 +62,23 @@ The type is chosen when the slot is filled and cannot be changed afterwards. A d
 
 The type is part of the `DERIVE` input. Without that, the host could derive the same key once as a parent and once as a data key.
 
+### Conditioned random numbers
+
+`RANDOM` is `KEY` with another destination. The host chooses its random numbers by the device that it reads:
+
+| | Generator, DATA | Paddock, `RANDOM` |
+| --- | --- | --- |
+| Contents | XOR of the racers, health-tested, not hashed | Ascon-XOF128 of the same kind of bits |
+| Speed | At least 12.5 kB/s | About 2.4 kB/s |
+
+- **Every 32 bytes are an XOF of their own,** from 640 bits that are used for nothing else. The state is erased after each block. If each bit has the assumed 0.5 bit of entropy, 320 bits go in for 256 bits out, the 64 bits of margin that NIST SP 800-90C asks for full entropy.
+- **The next block starts by itself** as soon as the last one has left the core. Its last byte may still wait for the host. Up to 32 bytes are made in advance, so the host sends `STOP` when it has enough.
+- **Ascon does one thing at a time.** The host sends `STOP` before it uses a key. Both random streams can run together, but DATA of the generator then gets only the bits that Paddock leaves.
+- **Bit 6 with any other start command is refused.** Otherwise the output of `DERIVE` could go to the host.
+- An alarm ends the stream. It does not start again by itself. In a read that is going on, the remaining bytes are 0x00, so the host waits for STATUS[2] once more after its last read before it trusts it.
+
+NIST lists Ascon-XOF128 as a vetted conditioning function on its page [SP 800-90 Updates](https://csrc.nist.gov/projects/random-bit-generation/sp-800-90-updates). That says nothing about the bits that go in: their entropy has not been measured on silicon, and the chip is not validated.
+
 ### Interrupt and host rules
 
 IRQ: with bit 5 in the start command, the pin is low as long as the chip waits for the host. That means STATUS[2] or STATUS[3] is 1, or the operation has ended, also when it was refused or stopped.
@@ -70,7 +89,7 @@ IRQ: with bit 5 in the start command, the pin is low as long as the chip waits f
 
 Rules for the host:
 
-- Before each block of 16 bytes, before END and before the tag it waits for STATUS[2] or STATUS[3]. Inside a block no wait is needed, at 100 and 400 kHz. Only the nonce of `ENC` needs one before each byte, because its bits come from the racers.
+- Before each block of 16 bytes, before END and before the tag it waits for STATUS[2] or STATUS[3]. Inside a block no wait is needed, at 100 and 400 kHz. The nonce of `ENC` needs one before each byte, because its bits come from the racers, and `RANDOM` one before each 8 bytes.
 - For each block of text it first reads as many bytes of keystream as the block has, then writes the text.
 - **Anything that does not fit stops the operation:** a byte too many or too early, a read without a byte, a start in the middle, an END at the wrong place, or an alarm while random bits are in use. The Ascon state is erased, and STATUS[0] goes to 0. The slots stay, except one that was just being filled. There are no error flags.
 - A start that is not allowed does nothing, and STATUS[0] stays 0. It clears STATUS[1], so an old result never looks like the answer to it.
@@ -90,7 +109,7 @@ A router after the combiner sends each bit either to the TRNG output or to the c
 
 The crypto device goes first when it needs bits. Collecting 512 bits takes about 5 ms at 110 kbit/s. TRNG bytes are not valid during that time, and the existing `valid` and `underflow` flags already report it.
 
-TRNG DATA does not pass through Ascon. The core is then free between commands, and TRNG output needs no new seeding after a key command.
+TRNG DATA does not pass through Ascon. The core is then free between commands, and the host can still get the bits as they are. `RANDOM` gives the conditioned ones.
 
 ## Ascon core
 
@@ -100,19 +119,20 @@ TRNG DATA does not pass through Ascon. The core is then free between commands, a
 | --- | --- |
 | Command | Encrypt, decrypt, XOF, fill the slot, and stop |
 | Data in | Nonce, associated data, text, and for `DEC` the tag. An end beat closes the associated data and the text |
-| Data out | Text or keystream, tag. Never bits for the slot |
+| Data out | Text or keystream, tag, and XOF output for `RANDOM`. Never bits for the slot |
 
 The key slot is one more shift register that moves with the beats of the core. A stop ends any operation, but not before the running permutation is done and the slot is back in its place. The state is erased after every operation and every stop.
 
 | | `pd_ascon_perm` | `pd_ascon`, complete |
 | --- | --- | --- |
 | Contents | Permutation, words | AEAD128 and XOF128 |
-| Cell area after synthesis | 15,500 µm² | 17,700 µm² |
-| Clocks for 12 rounds | 37,300 | 37,300 |
-| Clocks for 8 rounds | 24,900 | 24,900 |
+| Cell area after synthesis | 16,800 µm² | 19,100 µm² |
+| Clocks for 12 rounds | 23,500 | 23,500 |
+| Clocks for 8 rounds | 15,600 | 15,600 |
 
 - **Latches instead of flip-flops.** A flip-flop takes 49 µm², a latch with reset 27 µm². A group of four bits has one spare latch, and its bits move one after another, so a shift takes five clocks. Neighbours never open together, so the latches need hardly any delay cells for hold time.
-- **Half the buffer.** The linear layer needs 32 bits of buffer instead of 64, because rows 1 and 4 start 25 bits later.
+- **Half the buffer.** The linear layer needs 32 bits of buffer for a row instead of 64, because rows 1 and 4 start 25 bits later.
+- **Two buffers,** for two rows at once. A permutation then takes 37% less time than with one.
 - **Group size.** Groups of 4, 6 and 8 bits give the same area within 2%. Four is the fastest.
 - **It stands still when idle.** No gated clock runs then.
 
@@ -120,9 +140,9 @@ For comparison, two public cores with a simple synthesis in the same library: th
 
 ## Speed
 
-Security and size come before speed. One 16-byte block of Ascon-AEAD128 needs 8 rounds, or 24,900 clocks (0.5 ms). Sending 16 bytes at 400 kHz takes 0.36 ms, so the core sets the pace, not the bus.
+Security and size come before speed. One 16-byte block of Ascon-AEAD128 needs 8 rounds, or 15,600 clocks (0.31 ms). Sending 16 bytes at 400 kHz takes 0.36 ms, and the host also reads 16 bytes of keystream, so the bus takes most of the time.
 
-The core is busy for 0.5 ms after each block. A byte arrives every 22.5 µs at 400 kHz and every 90 µs at 100 kHz, so at both speeds the host sends one block at a time and waits for STATUS[2] or STATUS[3].
+The core is busy for 0.31 ms after each block. A byte arrives every 22.5 µs at 400 kHz and every 90 µs at 100 kHz, so at both speeds the host sends one block at a time and waits for STATUS[2] or STATUS[3].
 
 ## No data buffers
 
@@ -133,7 +153,7 @@ The Ascon state is the buffer. Only the byte register of the I2C block is needed
 - For the last block the host may look at fewer bytes. A block that is exactly full is followed by an empty one.
 - **Nonce:** random bits go straight into the state. The host reads them before the first permutation.
 - **Tag:** `ENC` sends `state ^ key` bit by bit. `DEC` compares bit by bit with what the host sends and keeps one mismatch flag.
-- **`KEY`:** the result goes from the state straight into the slot.
+- **`KEY`:** the result goes from the state straight into the slot. That of `RANDOM` goes to the host, byte by byte.
 - `pd_ctrl` keeps each byte of the nonce for the host after it has gone into the core. The next one is made when the host has read it.
 
 ### What the driver does
@@ -153,11 +173,11 @@ A complete layout of the chip, with two racers, the generator and `pd_core`, mad
 
 | Fill after layout | Errors in design rules and netlist | Worst setup slack | Worst hold slack |
 | --- | --- | --- | --- |
-| 82.1% | 0 | 6.3 ns | 0.11 ns |
+| 83.7% | 0 | 5.5 ns | 0.11 ns |
 
-- `pd_core` takes 30,100 µm² after synthesis, of which `pd_ascon` is 17,700.
+- `pd_core` takes 31,800 µm² after synthesis, of which `pd_ascon` is 19,100.
 - The limit is placement, not routing. Slots are easy to route, because their wires are short. Other logic of the same area can fail earlier.
-- The precheck and the gate-level test have not been run on this layout.
+- Five gate-level tests of Paddock pass on this layout: test vector at two addresses, random key, `RANDOM` and timing. The other gate-level tests and the precheck have not been run on it.
 
 ### Layout settings it needs
 
@@ -165,17 +185,17 @@ They are in `src/config_randprix.json`:
 
 1. **`CTS_ROOT_BUFFER` = `sg13cmos5l_buf_4`.** The tools put a clock tree on every gated clock. The default `buf_16` makes these trees much larger.
 2. **`PNR_SDC_FILE` and `SIGNOFF_SDC_FILE` = `src/latches.sdc`**, the timing rules for the latches. Without them, all latches count as open together and their delays add up in a ring.
-3. **`PL_TARGET_DENSITY_PCT`** of 86.
+3. **`PL_TARGET_DENSITY_PCT`** of 78. A higher value packs the cells closer at first. The delay cells and the clock tree come later and then find no place near by: with 86 this layout does not finish. With 82 it gets past that step as well, but needs more wire.
 
 ## Rules
 
-1. No register, command, debug pin or mode can read a slot.
-2. `KEY` from the generator works only in RUN mode. An alarm while it runs erases the result. An alarm later does not erase finished keys.
+1. No register, command, debug pin or mode can read a slot. Output of XOF goes to the host only in `RANDOM`, which uses no slot.
+2. `KEY` from the generator and `RANDOM` work only in RUN mode. An alarm while they run erases the result. An alarm later does not erase finished keys.
 3. One healthy racer is enough for a random key: 512 bits at the assumed 0.5 bit each still give 256 bits of entropy.
 4. The chip makes the nonce for `ENC` from fresh random bits. The host cannot choose it.
 5. The chip checks the `DEC` tag itself. It has no room to hold the data back, so the host must discard the data if the tag is wrong.
 6. Ascon hides weak sources, so entropy is always judged from RAW and LAP of the generator.
-7. The Ascon state is erased after every command.
+7. The Ascon state is erased after every command, and after every block of `RANDOM`.
 8. A slot is not usable until its command has finished. STATUS shows for each slot whether it is full, and the type.
 9. The core and the slots stand still when unused.
 

@@ -11,7 +11,8 @@
  *
  *   encrypt  start, nonce, associated data, text --> text out, tag out
  *   decrypt  start, nonce, associated data, text, tag --> text out, tag right?
- *   XOF      start, message --> output into the slot without end, until stop
+ *   XOF      start, message --> output without end, until stop: into the slot,
+ *            or out with s_xof_out
  *   fill     start, 128 bits --> into the slot
  *
  * The key slot is a latch_shift of 128 bits outside. It moves with the beats of
@@ -42,6 +43,7 @@ module pd_ascon #(
     // Start, taken when idle
     input  wire [    1:0] s_cmd_op,         // CMD_* below
     input  wire           s_cmd_valid,
+    input  wire           s_xof_out,        // Level: XOF output goes out
     output wire           s_cmd_ready,      // Also the idle flag
 
     // Stop. Waits for a permutation, and until the slot is back in its place
@@ -56,8 +58,8 @@ module pd_ascon #(
     input  wire           s_data_valid,
     output wire           s_data_ready,
 
-    // Text, keystream or tag, never bits for the slot. Valid lasts one clock.
-    // Ready asks for a bit, and may only fall after one
+    // Text, keystream, tag or XOF, never bits for the slot. Valid lasts one
+    // clock. Ready asks for a bit, and may only fall after one
     output wire           m_data_bit,
     output wire           m_data_valid,
     input  wire           m_data_ready,
@@ -99,9 +101,9 @@ localparam [3:0]
     STATE_ERASE    = 4'd10,
     STATE_FILL     = 4'd11;     // New bits for the slot
 
-// These are no rows. They only move the delay line of the linear layer. Erasing
-// goes from 7 over 0 to 5. Its first turn is short after a stop inside a row. A
-// fill goes over 5 and 6, while the state is 0
+// These are no rows. They only move the delay lines of the linear layer.
+// Erasing goes from 7 over 0 to 5. Its first turn is short after a stop inside
+// a row. A fill goes over 5 and 6, while the state is 0
 localparam [2:0]
     ROW_LINE  = 3'd5,
     ROW_FILL  = 3'd6,
@@ -152,7 +154,7 @@ wire part_end  = use_part && !look_rest && s_data_end;
 
 // Beats that send a bit out
 wire send = (in_text && !xof && use_part && !look_rest && !part_end) ||
-            (in_tag && !dec);
+            (in_tag && !dec) || (in_squeeze && s_xof_out);
 
 wire iv_bit   = xof ? IV_XOF[index] : IV_AEAD[index];
 wire data_bit = part_end || (s_data_bit && !look && !look_rest);
@@ -224,7 +226,7 @@ assign m_data_bit   = mixed;
 assign m_data_valid = word_ready && send;
 
 // The state is 0 during a fill, so mixed is the new bit then too
-assign filling      = in_squeeze || state_reg == STATE_FILL;
+assign filling      = (in_squeeze && !s_xof_out) || state_reg == STATE_FILL;
 assign slot_move    = word_move & {GROUP{use_key || filling}};
 assign slot_d       = filling ? mixed : slot_old;
 

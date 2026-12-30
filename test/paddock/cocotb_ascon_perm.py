@@ -139,7 +139,7 @@ async def permutation_waits_for_the_bit_and_goes_first(dut):
 
 @cocotb.test(timeout_time=100, timeout_unit="ms")
 async def zeros_erase_everything(dut):
-    """Five rows, and row 5 for the delay line. Every latch is 0 then."""
+    """Five rows, and row 5 for the delay lines. Every latch is 0 then."""
     await reset(dut)
     for row in range(5):
         await do(dut, Word(row, random.getrandbits(64), True))
@@ -147,7 +147,7 @@ async def zeros_erase_everything(dut):
     for row in (0, 1, 2, 3, 4, 5):
         await do(dut, Word(row, 0, True))
     await FallingEdge(dut.clk)
-    for ring in [*(dut.g_row[i].row_inst for i in range(5)), dut.line_inst]:
+    for ring in [*(dut.g_row[i].row_inst for i in range(5)), *(dut.g_line[i].line_inst for i in range(2))]:
         assert int(ring.bits.value) == 0
         assert int(ring.spare.value) == 0
 

@@ -13,8 +13,12 @@
  *             random bits and feeds them to the core, or it collects eight
  *             bits from the core for the host
  *
- * Random bits make the key and the nonce. The nonce goes on to the host, bits
- * for a key never do: the core sends them only to a slot.
+ * Random bits make the key, the nonce and the stream. The nonce goes on to the
+ * host, bits for a key never do: the core sends them only to a slot.
+ *
+ * The stream is a KEY for the host instead of a slot, with longer blocks. Each
+ * block is an XOF of its own, and the next one starts until a stop comes. The
+ * slots stand still.
  *
  * Two slots, each empty or with a key of one type. A data key is only for ENC
  * and DEC, a parent key only for DERIVE into the other slot. A parent key must
@@ -64,6 +68,7 @@ module pd_ctrl (
     output wire [1:0] m_cmd_op,
     output wire       m_cmd_valid,
     input  wire       m_cmd_ready,      // Also its idle flag
+    output wire       m_xof_out,        // Level: the XOF is for the host
     output wire       m_stop_valid,
     input  wire       m_stop_ready,
 
@@ -102,11 +107,13 @@ localparam [1:0]
 
 // Commands. Bit 2 marks a start, and the lowest two are then the operation of
 // the core. ZERO is a fill as well, and DERIVE an XOF. Bit 3 is the slot, and
-// bit 4 the type of a new key: 1 = parent. Bit 5 of a start asks for the IRQ
+// bit 4 the type of a new key: 1 = parent. Bit 5 of a start asks for the IRQ,
+// and bit 6 turns KEY into the stream
 localparam [2:0]
     CMD_ZERO   = 3'd1,
     CMD_END    = 3'd2,
-    CMD_DERIVE = 3'd3;
+    CMD_DERIVE = 3'd3,
+    CMD_KEY    = 3'd4;
 
 localparam [1:0]
     OP_XOF  = 2'd0,
@@ -120,22 +127,28 @@ localparam [1:0]
 
 // Turns of the core for a new key: the start, eight blocks of 64 random bits,
 // the padding, and two of output. DERIVE begins later: the start, one block
-// with the type in every bit, two from the parent slot, and one for the id
-localparam [3:0]
-    TURN_DERIVE = 4'd4,
-    TURN_ID     = 4'd8,
-    TURN_END    = 4'd9,
-    TURN_DONE   = 4'd12;
+// with the type in every bit, two from the parent slot, and one for the id. A
+// block of the stream has two more of random bits, before turn 0, and two more
+// of output
+localparam [4:0]
+    TURN_KEY         = 5'd0,
+    TURN_DERIVE      = 5'd4,
+    TURN_ID          = 5'd8,
+    TURN_END         = 5'd9,
+    TURN_DONE        = 5'd12,
+    TURN_STREAM_DONE = 5'd14,
+    TURN_STREAM      = 5'd30;
 
 reg [1:0]   ptr_reg;
 reg         first_reg;      // The next written byte is the pointer
 reg [7:0]   byte_reg;
 reg [2:0]   cnt_reg;        // Bits of byte_reg fed or collected so far
 reg [1:0]   state_reg;
-reg [3:0]   turn_reg;
+reg [4:0]   turn_reg;
 reg         end_reg;        // An end beat waits
 reg         stop_reg;       // A stop waits
 reg         other_reg;      // The fill is ZERO, or the XOF is DERIVE
+reg         stream_reg;     // The XOF is for the host, block after block
 reg         slot_reg;       // Slot of the operation, the new one in DERIVE
 reg [1:0]   full_reg;       // The slot holds a key
 reg [1:0]   parent_reg;     // The key is, or will be, a parent
@@ -143,7 +156,9 @@ reg         refused_reg;    // The last start was not allowed
 reg         irq_en_reg;     // The operation uses the IRQ
 reg         irq_reg;
 
-wire idle = m_cmd_ready;
+// Between two blocks of the stream only the core is idle
+wire idle = m_cmd_ready && !stream_reg;
+wire next = m_cmd_ready && stream_reg;
 wire xof  = op == OP_XOF;
 
 // Random bits are used now. The other data come from the host, or are zeros
@@ -175,6 +190,7 @@ wire [2:0] cmd = s_wr_axis_tdata[2:0];
 
 // Slot of the command, and the other one, which is the parent in DERIVE
 wire        new_slot  = s_wr_axis_tdata[3];
+wire        stream    = s_wr_axis_tdata[6];
 wire [1:0]  is_parent = full_reg & parent_reg;
 wire [1:0]  is_data   = full_reg & ~parent_reg;
 
@@ -186,6 +202,7 @@ always @* begin
         CMD_DERIVE: allowed = is_parent[!new_slot] && !is_parent[new_slot];
         default:    allowed = cmd[1] ? is_data[new_slot] : !is_parent[new_slot];
     endcase
+    if (stream) allowed = cmd == CMD_KEY;
 end
 
 // An operation that is not allowed does not start, and STATUS stays idle. The
@@ -215,7 +232,7 @@ assign m_rd_axis_tvalid = 1'b1;
 /* ****************************************************************************
  * Bits to and from the core
  * ************************************************************************* */
-wire key_done = xof && turn_reg == TURN_DONE;
+wire key_done = xof && turn_reg == (stream_reg ? TURN_STREAM_DONE : TURN_DONE);
 wire feed     = state_reg == BYTE_FEED;
 
 wire collect_rand = s_rand_axis_tready && s_rand_axis_tvalid;
@@ -233,10 +250,11 @@ always @(posedge clk or negedge rst_n) begin
         byte_reg    <= 8'd0;
         cnt_reg     <= 3'd0;
         state_reg   <= BYTE_FREE;
-        turn_reg    <= 4'd0;
+        turn_reg    <= TURN_KEY;
         end_reg     <= 1'b0;
         stop_reg    <= 1'b0;
         other_reg   <= 1'b0;
+        stream_reg  <= 1'b0;
         slot_reg    <= 1'b0;
         full_reg    <= 2'b00;
         parent_reg  <= 2'b00;
@@ -285,30 +303,38 @@ always @(posedge clk or negedge rst_n) begin
         end
 
         if (turn) begin
-            turn_reg <= turn_reg + 4'd1;
+            turn_reg <= turn_reg + 5'd1;
             if (filling && !xof) full_reg[slot_reg] <= !other_reg;
         end
 
         if (misuse && !idle) stop_reg <= 1'b1;
 
         if (m_stop_valid && m_stop_ready) begin
-            stop_reg  <= 1'b0;
-            end_reg   <= 1'b0;
-            state_reg <= BYTE_FREE;
-            byte_reg  <= 8'd0;
-            cnt_reg   <= 3'd0;
-            turn_reg  <= 4'd0;
-            if (key_done && !stop_reg && !misuse) begin
+            stop_reg <= 1'b0;
+            end_reg  <= 1'b0;
+            cnt_reg  <= 3'd0;
+            turn_reg <= TURN_KEY;
+            if (stop_reg || misuse || !stream_reg) begin
+                stream_reg <= 1'b0;
+                state_reg  <= BYTE_FREE;
+                byte_reg   <= 8'd0;
+            end
+            if (key_done && !stop_reg && !misuse && !stream_reg) begin
                 full_reg[slot_reg] <= 1'b1;
             end
         end
 
+        // The last byte of a block may still wait for the host
+        if (next) turn_reg <= TURN_STREAM;
+
         if (start) begin
             state_reg <= BYTE_FREE;
-            turn_reg  <= cmd == CMD_DERIVE ? TURN_DERIVE : 4'd0;
-            other_reg <= !cmd[2];
-            slot_reg  <= new_slot;
-            if (!cmd[2] || !cmd[1]) begin       // The slot changes
+            turn_reg   <= cmd == CMD_DERIVE ? TURN_DERIVE :
+                          stream ? TURN_STREAM : TURN_KEY;
+            other_reg  <= !cmd[2];
+            stream_reg <= stream;
+            slot_reg   <= new_slot;
+            if (!stream && !(cmd[2] && cmd[1])) begin   // The slot changes
                 full_reg[new_slot]   <= 1'b0;
                 parent_reg[new_slot] <= s_wr_axis_tdata[4] && cmd != CMD_ZERO;
             end
@@ -318,8 +344,9 @@ end
 
 assign irq_low = irq_reg;
 
-assign m_cmd_op     = cmd == CMD_DERIVE ? OP_XOF : cmd[1:0];
-assign m_cmd_valid  = start;
+assign m_cmd_op     = next || cmd == CMD_DERIVE ? OP_XOF : cmd[1:0];
+assign m_cmd_valid  = start || next;
+assign m_xof_out    = stream_reg;
 assign m_stop_valid = stop_reg || key_done;
 
 assign m_data_bit   = given ? parent_reg[slot_reg] : feed && byte_reg[0];
