@@ -20,7 +20,7 @@
 `default_nettype none
 
 module racer_stage #(
-    parameter KIND = 0      // 0 = choice, 1 = coarse, 2 = medium
+    parameter KIND = "CHOICE"       // "CHOICE", "COARSE" or "MEDIUM"
 )(
     // Ring signal
     input  wire in,
@@ -52,7 +52,7 @@ path_0_inst (
 );
 
 generate
-if (KIND == 1) begin : g_coarse
+if (KIND == "COARSE") begin : g_coarse
     (* keep *)
     sg13cmos5l_nand3_1
     path_1_inst (
@@ -62,7 +62,7 @@ if (KIND == 1) begin : g_coarse
         .B  (sel),
         .C  (sel)
     );
-end else if (KIND == 2) begin : g_medium
+end else if (KIND == "MEDIUM") begin : g_medium
     (* keep *)
     sg13cmos5l_nand2_2
     path_1_inst (

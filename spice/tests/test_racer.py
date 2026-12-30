@@ -22,6 +22,7 @@ BROKEN = {
     "select inverted": ("racer_stage.v", r"\.B(\s+)\(sel_n\)", r".B\1(sel)"),
     "coarse cell too small": ("racer_stage.v", r"nand3_1(.*?),\s+\.C\s+\(sel\)", r"nand2_1\1"),
     "medium cell changed": ("racer_stage.v", "nand2_2", "nand2_1"),
+    "kind of stage misspelled": ("racer_half.v", '"MEDIUM"', '"MEDUIM"'),
     "choice bits swapped with coarse": ("racer_half.v", r"\(sel\[g\]\)", "(sel[7 + g])"),
     "stage bypassed": ("racer_half.v", r"\.in(\s+)\(choice_0\)", r".in\1(medium_out)"),
     "halves share their trim": ("racer.v", r"sel\[29:15\]", "sel[14:0]"),

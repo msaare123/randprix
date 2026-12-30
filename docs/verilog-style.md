@@ -151,6 +151,7 @@ endmodule
 | R4 | Widths match, and constants are sized. Indices, shift amounts, replication counts and `for` headers may stay unsized | lint, script |
 | R5 | Per-racer blocks are generated from `N_RACERS`. No fixed racer count | person |
 | R6 | Numbers that could be tuned, such as limits and times, are module parameters with a default. `localparam` is for states, register addresses and derived values | person |
+| R7 | Parameters that choose a mode or a kind take a string, such as `"COARSE"`, not a number. The comment lists the values, and a test fails on a wrong one. Codes that exist in hardware, such as states, stay sized numbers | person |
 
 ## 6. Chip rules
 

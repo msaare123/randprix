@@ -56,7 +56,7 @@ for (g = 0; g < 4; g = g + 1) begin : g_group
     wire inv;
 
     racer_stage #(
-        .KIND   (1)
+        .KIND   ("COARSE")
     )
     coarse_inst (
         // Coarse stage
@@ -67,7 +67,7 @@ for (g = 0; g < 4; g = g + 1) begin : g_group
 
     if (g < 3) begin : g_medium
         racer_stage #(
-            .KIND   (2)
+            .KIND   ("MEDIUM")
         )
         medium_inst (
             // Medium stage
@@ -80,7 +80,7 @@ for (g = 0; g < 4; g = g + 1) begin : g_group
     end
 
     racer_stage #(
-        .KIND   (0)
+        .KIND   ("CHOICE")
     )
     choice_0_inst (
         // First choice stage
@@ -90,7 +90,7 @@ for (g = 0; g < 4; g = g + 1) begin : g_group
     );
 
     racer_stage #(
-        .KIND   (0)
+        .KIND   ("CHOICE")
     )
     choice_1_inst (
         // Second choice stage
