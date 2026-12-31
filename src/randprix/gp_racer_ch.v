@@ -96,6 +96,7 @@ wire        clr;
 wire [13:0] laps;
 wire        winner;
 
+/* verilator lint_off PINMISSING */  // The layout connects the power pins
 racer
 racer_inst (
     // Race control
@@ -110,6 +111,7 @@ racer_inst (
     .winner (winner),
     .mon    (mon)
 );
+/* verilator lint_on PINMISSING */
 
 /* ****************************************************************************
  * gp_stop_det: tells when the ring has stopped

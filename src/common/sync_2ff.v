@@ -26,7 +26,9 @@ module sync_2ff #(
     output wire q
 );
 
+/* verilator lint_off SYNCASYNCNET */  // One of them makes the reset itself
 reg [1:0] sync_reg;
+/* verilator lint_on SYNCASYNCNET */
 
 always @(posedge clk or negedge rst_n) begin
     if (!rst_n) sync_reg <= {2{RESET_VALUE}};

@@ -46,7 +46,9 @@ sg13cmos5l_dlhrq_1 latch_inst (
 
 `else
 
+/* verilator lint_off UNOPTFLAT */  // Latches in a ring never open together
 reg held;
+/* verilator lint_on UNOPTFLAT */
 
 /* verilator lint_off LATCH */  // The latch is wanted here
 always @* begin

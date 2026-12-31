@@ -68,7 +68,9 @@ module pd_ascon #(
     output wire           slot_copy,
     output wire [GROUP:1] slot_move,
     output wire           slot_d,
+    /* verilator lint_off UNOPTFLAT */  // The latches of a slot break the ring
     input  wire           slot_old,
+    /* verilator lint_on UNOPTFLAT */
 
     // State, levels
     output wire [    1:0] op,               // CMD_FILL after a stop
@@ -84,8 +86,10 @@ module pd_ascon #(
 localparam [1:0]
     CMD_XOF  = 2'd0,
     CMD_FILL = 2'd1,
-    CMD_ENC  = 2'd2,
-    CMD_DEC  = 2'd3;
+    /* verilator lint_off UNUSEDPARAM */  // Listed for the reader
+    CMD_ENC = 2'd2,
+    /* verilator lint_on UNUSEDPARAM */
+    CMD_DEC = 2'd3;
 
 localparam [3:0]
     STATE_IDLE     = 4'd0,
