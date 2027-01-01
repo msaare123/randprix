@@ -1,6 +1,6 @@
 # Copyright 2026 msaare123
 # SPDX-License-Identifier: Apache-2.0
-"""Bit-exact reference for the RTL block `gp_health_gate`, one per racer.
+"""Bit-exact reference for the RTL block `gp_health_gate`, one per racer and one for the output.
 
 The gate passes the racer's bits only while the racer has proved healthy:
 
@@ -16,6 +16,8 @@ racer repeats its bits, which is expected and must not count as a failure.
 
 A racer is healthy from the first time its gate opens until a failure. A new
 calibration alone does not change that. The alarm counts the healthy racers.
+
+The one for the output tests the combined bits. If it fails, every usable racer fails.
 """
 from model.limits import past
 from model.params import PARAMS
@@ -27,7 +29,7 @@ CLOSED, TESTING, OPEN = "CLOSED", "TESTING", "OPEN"
 class HealthGate:
     def __init__(self, min_laps=0):
         self.min_laps = min_laps        # MINLAPS register
-        self.last = 0                   # Previous bit
+        self.last = self.before = 0     # Previous bit, and the one before it
         self.state = CLOSED
         self.healthy = False
         self.tune_fail = False
@@ -41,6 +43,7 @@ class HealthGate:
         self.position = 0       # Bits so far in the window
         self.first = None       # First bit of the window
         self.count = 0          # How often it has come in the window
+        self.same = 0           # Bits of the window that are equal to the one two before
         self.warnings = self.fails = 0      # Spread results past the limit in a row
 
     def calibrate(self):
@@ -61,6 +64,11 @@ class HealthGate:
         self.health_fail, self.healthy = True, False
         self.state = CLOSED
 
+    def output_failed(self):
+        """The test of the combined bits has failed."""
+        if self.state == OPEN:
+            self._fail()
+
     def timeout(self):
         """A race without a bit."""
         if self.state != CLOSED:
@@ -74,14 +82,16 @@ class HealthGate:
             return False
 
         self.repeats = self.repeats + 1 if bit == self.last else 1
-        self.last = bit
         if self.position == 0:
-            self.first, self.count = bit, 0
+            self.first, self.count, self.same = bit, 0, 0
         self.count += bit == self.first
+        self.same += bit == self.before
+        self.last, self.before = bit, self.last
         self.position = (self.position + 1) % HEALTH["window"]
 
+        pattern = self.position == 0 and max(self.same, HEALTH["window"] - self.same) >= HEALTH["proportion_max"]
         # The bit that completes a failure is already stopped
-        if self.repeats >= HEALTH["repeat_max"] or self.count >= HEALTH["proportion_max"]:
+        if self.repeats >= HEALTH["repeat_max"] or self.count >= HEALTH["proportion_max"] or pattern:
             self._fail()
             return False
         if self.state == TESTING:

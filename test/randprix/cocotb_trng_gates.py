@@ -59,6 +59,7 @@ class Shadow:
         self.bench, self.dut, self.stats, self.waiting = bench, bench.dut, Stats(), None
         self.gates = [HealthGate() for _ in range(bench.n)]
         self.blocks = [self.dut.g_gate[i].health_gate_inst for i in range(bench.n)]
+        self.test = HealthGate()    # Of the combined bits
         self.out, self.mixed = Output(), []       # Bits that the combiner must send
         self.min_usable = int(self.dut.MIN_USABLE.value)
         self.results = []           # (racer, for the tuner, result)
@@ -70,10 +71,12 @@ class Shadow:
             cocotb.start_soon(self._closes(i))
             block, channel, clk = self.blocks[i], bench.channels[i], self.dut.clk
             cocotb.start_soon(holds(clk, block.m_axis_tvalid, block.m_axis_tready, block.m_axis_tdata,
-                                    withdrawn=lambda b=block: b.close.value or not b.open.value))
+                                    withdrawn=lambda b=block: b.close.value or b.output_fail.value or not b.open.value))
             cocotb.start_soon(holds(clk, channel.m_valid, channel.m_ready, channel.m_laps,
                                     channel.m_winner, channel.m_timeout))
         cocotb.start_soon(self._output())
+        cocotb.start_soon(self._output_fails())
+        cocotb.start_soon(self._output_starts())
         cocotb.start_soon(self._requests())
         cocotb.start_soon(self._results())
 
@@ -104,6 +107,32 @@ class Shadow:
             await Timer(1, "ns")            # A read in the same clock comes first
             self.mixed.append(data)
             self.out.push(data)
+            self.test.bit(data)
+            await RisingEdge(dut.clk)
+            await Timer(1, "ns")
+            assert dut.output_fail.value == self.test.health_fail
+
+    async def _output_starts(self):
+        """Without a usable racer the output test starts again."""
+        dut = self.dut
+        while True:
+            await FallingEdge(dut.clk)
+            if not int(dut.usable.value):
+                self.test.passed()
+
+    async def _output_fails(self):
+        """All usable racers fail, and nothing stays in the buffer."""
+        dut = self.dut
+        while True:
+            await RisingEdge(dut.output_fail)
+            await Timer(2, "ns")
+            for gate, part in zip(self.gates, self.taking_part()):
+                if part:
+                    gate.output_failed()
+            self.out.clear()
+            await FallingEdge(dut.clk)
+            await FallingEdge(dut.clk)
+            assert not int(dut.usable.value) and not int(dut.level.value) and not dut.byte_valid.value
 
     async def _closes(self, i):
         while True:
@@ -194,12 +223,14 @@ class Shadow:
                 self.waiting = self.stats.race(laps, winner, timeout)
             await FallingEdge(dut.clk)
             # A gate that is told to close is open for the rest of that clock
-            assert (block.open.value and not block.close.value) == (gate.state == "OPEN")
+            assert (block.open.value and not block.close.value and not block.output_fail.value) == (gate.state == "OPEN")
+            if block.output_fail.value:
+                await FallingEdge(dut.clk)          # Sets the flags at the end of this clock
             for flag in ("health_fail", "tune_fail", "spread_warning", "spread_fail"):
                 assert getattr(block, flag).value == getattr(gate, flag)
             assert block.healthy.value == gate.healthy
             # Nor if the model is one clock ahead, because another result is taken now
-            if not any(b.close.value for b in self.blocks) and not int(dut.take.value) & int(dut.valid.value):
+            if not any(b.close.value or b.output_fail.value for b in self.blocks) and not int(dut.take.value) & int(dut.valid.value):
                 assert dut.alarm.value == self.alarm()
 
     async def until(self, condition):
@@ -249,6 +280,38 @@ async def gates_and_spread_check(dut):
     ring.mean_laps.value = 1100
     await shadow.until(lambda: int(dut.usable.value) & bit)
     assert await bench.peek(Reg.SPREAD) == [0] and (await bench.peek(Reg.STATUS))[0] & ~1 == ((1 << bench.n) - 1) << 4
+
+
+@cocotb.test(timeout_time=20, timeout_unit="ms")
+async def equal_racers(dut):
+    """Two racers that give equal bits cancel each other. Each one alone looks perfect, but the
+    output test fails both, and a calibration repairs them."""
+    bench = Quick(dut)
+    if bench.n == 1:
+        return
+    await bench.start(1100)
+    shadow = Shadow(bench)
+    await bench.write(Reg.ENABLE, 3)
+    for racer in (0, 1):
+        await shadow.open(racer)
+    sent = len(shadow.mixed)
+    await shadow.until(lambda: len(shadow.mixed) > sent + 200)
+    assert await bench.peek(Reg.FAIL) == [0]
+    # Both start their next race together, and get the same laps from now on
+    await RisingEdge(dut.mix_valid)
+    await FallingEdge(dut.clk)
+    for racer in (0, 1):
+        bench.channels[racer].racer_inst.seed.value = 77
+    await shadow.until(lambda: dut.alarm.value)
+    assert shadow.mixed[-61:] == [0] * 61
+    assert await bench.peek(Reg.FAIL) == [3] and await bench.peek(Reg.LEVEL) == [0]
+    assert int(dut.usable.value) == 0
+    bench.channels[1].racer_inst.seed.value = 78
+    for racer in (0, 1):
+        await shadow.open(racer)
+    sent = len(shadow.mixed)
+    await shadow.until(lambda: len(shadow.mixed) > sent + 1100)
+    assert await bench.peek(Reg.FAIL) == [0] and not dut.alarm.value
 
 
 @cocotb.test(timeout_time=10, timeout_unit="ms")

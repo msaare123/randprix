@@ -56,8 +56,9 @@ skip_select = 1             # Races ignored after stats changes racer
 
 [health]
 repeat_max = 61             # Fails when a bit repeats this many times, timeouts included
-window = 1024               # Bits per proportion window, and clean bits before opening
-proportion_max = 793        # Fails when the first bit of a window appears this often
+window = 1024               # Bits per window, and clean bits before opening
+proportion_max = 793        # Fails when the first bit of a window appears this often, or when this many bits
+                            # are equal to the bit two before, or differ from it
 strikes = 2                 # Spread results in a row before a warning or failure
 
 # The sum limits have one value per MINLAPS level, 0 to 3: at least 960, 1300,

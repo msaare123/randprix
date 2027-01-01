@@ -14,6 +14,8 @@
  *   repetition   fails when a bit comes 61 times in a row. A timeout counts as
  *                a repeat, or a racer without bits would stall the others
  *   proportion   fails when the first bit of a window of 1024 comes 793 times
+ *   pattern      fails at the end of a window if 793 bits were equal to the
+ *                bit two before them, or if 793 were not
  *   spread       warns or fails after two results in a row past the limit
  *
  * The bit that completes a failure is not sent. Only an accepted measurement
@@ -21,6 +23,8 @@
  *
  * The racer is healthy from the first time its gate opens until a failure or a
  * rejected measurement. Closing the gate alone does not change that.
+ *
+ * A second use is the test of the combined bits. It needs only health_fail.
  */
 
 // Language: Verilog 2001
@@ -32,13 +36,17 @@
 module gp_health_gate #(
     //! Limits for 0.5 bit of entropy per bit
     parameter REPEAT_MAX     = 6'd61,       //! Times in a row that fail
-    parameter PROPORTION_MAX = 10'd793      //! Times in 1024 that fail
+    parameter PROPORTION_MAX = 10'd793,     //! Times in 1024 that fail
+    parameter PATTERN_MIN    = 10'd231      //! 1024 - PROPORTION_MAX
 )(
     input  wire clk,
     input  wire rst_n,
 
     //! Control, a level: 1 closes the gate, but is no failure
     input  wire close,
+
+    //! Control, a level: 1 is a failure if the gate is open
+    input  wire output_fail,
 
     //! Verdict of a calibration. Always taken, so no ready
     input  wire s_accept,
@@ -75,10 +83,12 @@ localparam [1:0] STATE_OPEN    = 2'd2;
 
 reg [1:0]   state_reg;
 reg         last_reg;           //! The bit before
+reg         before_reg;         //! And the one before that
 reg [5:0]   repeats_reg;        //! Times in a row it has come, or a timeout
 reg [9:0]   position_reg;       //! Bits of the window so far
 reg         first_reg;          //! First bit of the window
 reg [9:0]   count_reg;          //! Times it has come in the window
+reg [9:0]   same_reg;           //! Bits equal to the one two before
 reg         warned_reg;         //! The last spread result was past the limit
 reg         failed_reg;
 reg         healthy_reg;
@@ -87,28 +97,39 @@ reg         tune_fail_reg;
 reg         spread_warning_reg;
 reg         spread_fail_reg;
 
-wire testing   = state_reg != STATE_CLOSED && !close;
-wire race      = s_race_valid && testing;
-wire new_bit   = race && !s_race_timeout;
-wire in_window = |position_reg;
+wire failed_out = output_fail && open && !close;
+wire testing    = state_reg != STATE_CLOSED && !close && !failed_out;
+wire race       = s_race_valid && testing;
+wire new_bit    = race && !s_race_timeout;
+wire in_window  = |position_reg;
 
 wire        repeated = s_race_timeout || s_race_bit == last_reg;
 wire [5:0]  repeats  = (repeated ? repeats_reg : 6'd0) + 6'd1;
 wire [9:0] count   = (in_window ? count_reg : 10'd0)
                      + {9'd0, !in_window || s_race_bit == first_reg};
-wire bad = repeats >= REPEAT_MAX || (new_bit && count >= PROPORTION_MAX);
+
+// All 1024 equal gives 0, which fails as well
+wire [9:0] same    = (in_window ? same_reg : 10'd0)
+                     + {9'd0, s_race_bit == before_reg};
+wire       pattern = (&position_reg)
+                     && (same >= PROPORTION_MAX || same <= PATTERN_MIN);
+
+wire bad = repeats >= REPEAT_MAX
+           || (new_bit && (count >= PROPORTION_MAX || pattern));
 
 wire beat    = race && s_race_ready;
-wire checked = s_spread_valid && open && !close && !(beat && bad);
+wire checked = s_spread_valid && open && testing && !(beat && bad);
 
 always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
         state_reg          <= STATE_CLOSED;
         last_reg           <= 1'b0;
+        before_reg         <= 1'b0;
         repeats_reg        <= 6'd0;
         position_reg       <= 10'd0;
         first_reg          <= 1'b0;
         count_reg          <= 10'd0;
+        same_reg           <= 10'd0;
         warned_reg         <= 1'b0;
         failed_reg         <= 1'b0;
         healthy_reg        <= 1'b0;
@@ -121,8 +142,10 @@ always @(posedge clk or negedge rst_n) begin
             repeats_reg <= repeats;
             if (new_bit) begin
                 last_reg     <= s_race_bit;
+                before_reg   <= last_reg;
                 position_reg <= position_reg + 10'd1;
                 count_reg    <= count;
+                same_reg     <= same;
                 if (!in_window) first_reg <= s_race_bit;
             end
 
@@ -146,6 +169,12 @@ always @(posedge clk or negedge rst_n) begin
             end else if (s_spread_warning && warned_reg) begin
                 spread_warning_reg <= 1'b1;
             end
+        end
+
+        if (failed_out) begin
+            state_reg       <= STATE_CLOSED;
+            healthy_reg     <= 1'b0;
+            health_fail_reg <= 1'b1;
         end
 
         if (close) begin

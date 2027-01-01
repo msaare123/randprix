@@ -85,9 +85,9 @@ Pin levels and currents: see the documentation of the Tiny Tapeout board.
 
 | Corner | Setup | Hold | Unit |
 | --- | --- | --- | --- |
-| Slow, 125 °C, 1.08 V | 4.9 | 0.59 | ns |
-| Typical, 25 °C, 1.20 V | 9.7 | 0.26 | ns |
-| Fast, −40 °C, 1.32 V | 11.7 | 0.09 | ns |
+| Slow, 125 °C, 1.08 V | 2.5 | 0.60 | ns |
+| Typical, 25 °C, 1.20 V | 9.0 | 0.28 | ns |
+| Fast, −40 °C, 1.32 V | 11.4 | 0.10 | ns |
 
 Includes 0.25 ns of clock uncertainty and 5% on delays.
 
@@ -135,7 +135,7 @@ Read    S | addr+W | register | Sr | addr+R | data | data | ... | P
 | 0x02 | DATA | R | - | Random byte |
 | 0x03 | CAL | RW | 0x00 | Calibration |
 | 0x04 | ENABLE | RW | 0x07 | [n] racer n in use |
-| 0x0A | FAIL | R | 0x00 | [3:0] health failure: weak bits, or 61 equal bits or timeouts in a row. [7:4] tuning failure |
+| 0x0A | FAIL | R | 0x00 | [3:0] health failure: weak or patterned bits, or 61 equal bits or timeouts in a row. All usable racers together: the combined output has failed. [7:4] tuning failure |
 | 0x0B | TMAX | RW | 0xC8 | Race timeout, units of 4 clocks. If it is too short for the races, a racer in use fails after 61 timeouts in a row |
 | 0x0D | MINLAPS | RW | 0x00 | [1:0] minimum average laps: 960, 1,300, 1,700, 2,000 |
 | 0x0F | ID | R | 0xE7 | Identification |
@@ -260,7 +260,7 @@ After a change of SEL, LAPTIME is 0 until the next result, at most about 20 µs.
 | Parameter | Value |
 | --- | --- |
 | Tiles | 2x2 |
-| Fill | 76.4% |
+| Fill | 83.6% |
 
 ## 9. Related documents
 

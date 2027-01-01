@@ -502,18 +502,29 @@ Products always use automatic tuning. LOCK ends manual mode and blocks it until 
 
 ## Health tests and output
 
-Every racer’s raw bit is tested before the XOR, because a failed source is invisible after it. The two tests follow NIST SP 800-90B and assume at least 0.5 bit of entropy per raw bit. The false alarm rate is 2⁻³⁰ for the repetition test and 2⁻²⁰ for the proportion test. A healthy racer has close to 1 bit, so real false alarms are far rarer.
+Every racer’s raw bit is tested before the XOR, because a failed source is invisible after it. The first two tests follow NIST SP 800-90B, and all three assume at least 0.5 bit of entropy per raw bit. The false alarm rate is 2⁻³⁰ for the repetition test and 2⁻²⁰ for the other two. A healthy racer has close to 1 bit, so real false alarms are far rarer.
 
 | Test | Fails when |
 | --- | --- |
 | Repetition count | The same bit appears 61 times in a row. A race that times out also counts as a repeat |
 | Adaptive proportion | The first bit of a 1024-bit window appears 793 times or more in that window |
+| Pattern | In a window, 793 bits or more are equal to the bit two before them, or 793 or more differ from it. Checked at the end of the window |
+
+The pattern test is for a ring that follows a periodic disturbance. Its lap counts then repeat, for example every 2 or 4 races. The bits 0101… and 0011… pass the first two tests, and the spread looks good. Longer patterns are not tested.
 
 A failure closes the channel’s gate at once, without waiting for software, and sets a flag. The bit that completes the failure is already stopped. The gate opens again only after a successful calibration and 1024 clean bits.
 
-Both tests run only after a calibration has passed, and start from zero then. During the search a badly trimmed racer repeats its bits, which must not count as a failure. The 1024 clean bits are the first window.
+The tests run only after a calibration has passed, and start from zero then. During the search a badly trimmed racer repeats its bits, which must not count as a failure. The 1024 clean bits are the first window.
 
-Timeouts count because a racer that only times out gives no bits to test. The combiner would wait for it for ever, and so would the spread check of the others, which gives no more results. With this rule its gate closes after 61 races, about 1 ms, and the output goes on without it. Up to the fail limit of 16 timeouts in 256 races, the false alarm rate stays below 2⁻²⁷. A timeout does not count in the proportion window.
+Timeouts count because a racer that only times out gives no bits to test. The combiner would wait for it for ever, and so would the spread check of the others, which gives no more results. With this rule its gate closes after 61 races, about 1 ms, and the output goes on without it. Up to the fail limit of 16 timeouts in 256 races, the false alarm rate stays below 2⁻²⁷. A timeout does not count in the window of the other two.
+
+### Output test
+
+The same three tests also run on the combined bits, in RUN. They find what no test of a single racer can: two racers that give equal bits cancel each other in the XOR.
+
+A failure does not tell which racer is to blame. So it counts as a health failure of every usable racer, and the shift register and the buffer are emptied. What follows is the same as for any other health failure: flags, alarm, interrupt and `AUTO_CAL`. All flags of the usable racers in FAIL rise together.
+
+The output test starts from zero when no racer is usable. It does not hold back the first 1024 bits, because each racer has already passed its own tests. It is a second copy of `gp_health_gate`, without its gate.
 
 ### Spread check while running
 
@@ -708,17 +719,17 @@ test/                  cocotb tests, racer_model.v
 
 ### Area
 
-A tile is about 202 × 155 µm, so 2x2 gives about 125,000 µm². The chip with its three racers fills 76.4% of the area inside the edge, 126,700 µm², and about 30,000 µm² are free. This is a real layout, with clean design rules, netlist check and timing.
+A tile is about 202 × 155 µm, so 2x2 gives about 125,000 µm². The chip with its three racers fills 83.6% of the area inside the edge, 126,700 µm², and about 21,000 µm² are free. This is a real layout, with clean design rules, netlist check and timing.
 
 Standard cells after layout, without the racers:
 
 | Part | Area, µm² | Cells |
 | --- | --- | --- |
-| Flip-flops | 35,200 | 718 |
-| Logic and buffers | 28,700 | |
-| Buffers that the tools add for timing, 921 of them for hold time | 17,600 | 1,272 |
-| Clock tree, with clock gates | 4,400 | |
-| Total | 85,900 | |
+| Flip-flops | 38,800 | 793 |
+| Logic and buffers | 31,500 | |
+| Buffers that the tools add for timing, 1,049 of them for hold time | 19,900 | 1,432 |
+| Clock tree, with clock gates | 4,700 | |
+| Total | 95,000 | |
 
 Three choices keep it small:
 
@@ -730,8 +741,8 @@ Before layout and with a simple synthesis, the blocks take:
 
 | Block | Cell area, µm² | Flip-flops |
 | --- | --- | --- |
+| 4 × `gp_health_gate`, one of them for the output | 18,800 | 192 |
 | 3 × `gp_racer_ch` with `gp_race_ctrl`, `gp_stop_det` and `gp_trim_dec` | 13,100 | 162 |
-| 3 × `gp_health_gate` | 10,500 | 111 |
 | `gp_byte_fifo` | 11,700 | 141 |
 | `gp_stats` | 9,900 | 88 |
 | `gp_i2c_regs` | 8,900 | 82 |
@@ -804,6 +815,8 @@ In the gate-level netlist each racer macro is still a separate module, so the be
 ### Fault tests
 
 - One racer stuck: it leaves the XOR and the output continues from the others.
+- One racer repeats its bits every 2 or 4 races: its gate closes at the end of the window.
+- Two racers give equal bits: the output test fails both, and the buffer is emptied.
 - All racers stuck: `alarm` rises and the output stops.
 - One racer only times out, while open or just after its search: it fails after 61 races, the output continues from the others, and other calibrations go on.
 - A trim written while the racer's result waits, also during inhibit: it is taken, and the bus stays free.

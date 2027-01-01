@@ -353,7 +353,8 @@ lap_timer_inst (
  * ************************************************************************* */
 wire mix_data;
 wire mix_valid;
-wire empty     = restart || (mode == MODE_RUN && alarm);
+wire output_fail;       //! The combined bits have failed their test
+wire empty       = restart || output_fail || (mode == MODE_RUN && alarm);
 
 gp_shift_reg
 shift_reg_inst (
@@ -615,6 +616,7 @@ for (g = 0; g < N_RACERS; g = g + 1) begin : g_gate
 
         // Control
         .close              (host_valid[g] || cal_close[g]),
+        .output_fail        (output_fail && enable[g]),
 
         // Verdict of a calibration
         .s_accept           (verdict_pass),
@@ -667,6 +669,49 @@ gp_combiner #(
     // Random bits
     .m_axis_tdata   (mix_data),
     .m_axis_tvalid  (mix_valid)
+);
+
+/*! ***************************************************************************
+ * gp_health_gate again: tests the combined bits, because racers that give equal
+ * bits cancel each other. A failure fails all usable racers. Without a usable
+ * racer it starts again, which also ends the failure
+ * ************************************************************************* */
+gp_health_gate
+output_test_inst (
+    .clk                (clk),
+    .rst_n              (rst_n),
+
+    // Control
+    .close              (1'b0),
+    .output_fail        (1'b0),
+
+    // Start
+    .s_accept           (1'b1),
+    .s_accept_valid     (~|usable),
+
+    // Spread check, not used
+    .s_spread_warning   (1'b0),
+    .s_spread_fail      (1'b0),
+    .s_spread_valid     (1'b0),
+
+    // Combined bits
+    .s_race_bit         (mix_data),
+    .s_race_timeout     (1'b0),
+    .s_race_valid       (mix_valid),
+    .s_race_ready       (),
+
+    // Not a gate here
+    .m_axis_tdata       (),
+    .m_axis_tvalid      (),
+    .m_axis_tready      (1'b1),
+
+    // State and flags
+    .open               (),
+    .healthy            (),
+    .health_fail        (output_fail),
+    .tune_fail          (),
+    .spread_warning     (),
+    .spread_fail        ()
 );
 
 /*! ***************************************************************************

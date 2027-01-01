@@ -19,7 +19,7 @@ CELL = "sg13cmos5l_"
 BLOCKS = {
     "i2c": ("#4c9be8", "I2C and registers", r"i2c_"),
     "stats": ("#f2a541", "Statistics (gp_stats)", r"stats_inst"),
-    "health": ("#e4572e", "Health tests and limits", r"health_gate|limits_inst"),
+    "health": ("#e4572e", "Health tests and limits", r"health_gate|output_test|limits_inst"),
     "cal": ("#9b6bdf", "Tuner and calibration", r"tuner_inst|cal_ctrl"),
     "channel": ("#35b88a", "Racer control", r"racer_ch_inst|lap_timer"),
     "out": ("#f06ca8", "Sampling and output", r"shift_reg|sampler|combiner|byte_fifo"),

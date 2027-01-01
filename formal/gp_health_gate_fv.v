@@ -15,6 +15,7 @@ module gp_health_gate_fv
 (
     input wire  clk,
     input wire  close,
+    input wire  output_fail,
     input wire  s_accept,
     input wire  s_accept_valid,
     input wire  s_spread_warning,
@@ -45,6 +46,7 @@ dut (
     .clk                (clk),
     .rst_n              (rst_n),
     .close              (close),
+    .output_fail        (output_fail),
     .s_accept           (s_accept),
     .s_accept_valid     (s_accept_valid),
     .s_spread_warning   (s_spread_warning),

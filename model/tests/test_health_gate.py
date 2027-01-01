@@ -11,23 +11,25 @@ from model.limits import LIMITS, accepted, past
 from model.mock_ring import Racer
 from model.stats import Result, measure
 
+# Repeats, but is equal to the bit two before only half the time
+CLEAN = [0, 0, 0, 1, 0, 1, 1, 1]
 GOOD = Result(20_000, 300_000, 256, 0, 256)
 WARN = Result(5_000, 300_000, 256, 0, 256)
 FAIL = Result(4_000, 300_000, 256, 0, 256)
 
 
 def opened():
-    """A gate that has just opened, after 1024 alternating bits."""
+    """A gate that has just opened, after 1024 clean bits."""
     gate = HealthGate()
     gate.passed()
-    assert not any(gate.bit(i & 1) for i in range(1024))
+    assert not any(gate.bit(CLEAN[i % 8]) for i in range(1024))
     assert gate.state == OPEN
     return gate
 
 
 def test_closed_until_a_calibration_passes():
     gate = HealthGate()
-    assert not any(gate.bit(i & 1) for i in range(5000))
+    assert not any(gate.bit(CLEAN[i % 8]) for i in range(5000))
     assert gate.state == CLOSED and not gate.health_fail
 
 
@@ -35,7 +37,7 @@ def test_opens_after_1024_clean_bits():
     gate = HealthGate()
     gate.passed()
     for i in range(1023):
-        assert not gate.bit(i & 1)
+        assert not gate.bit(CLEAN[i % 8])
     assert gate.state == TESTING
     assert not gate.bit(1)
     assert gate.state == OPEN
@@ -55,6 +57,7 @@ def test_repetition_closes_at_61_not_60(value):
 
 def test_timeouts_repeat_the_last_bit():
     gate = opened()
+    gate.bit(1 - gate.last)
     for _ in range(3):                  # A new bit ends the row, and the window does not see timeouts
         for _ in range(59):
             gate.timeout()
@@ -106,6 +109,51 @@ def test_proportion_starts_again_with_each_window():
         assert all(gate.bit(b) for b in bits)
 
 
+def pattern(same):
+    """1024 clean bits after an open gate, of which this many are equal to the one two before."""
+    bits = [1, 1]
+    differ = set(np.linspace(0, 1023, 1024 - same).round().astype(int).tolist())
+    for i in range(1024):
+        bits.append(bits[i] ^ (i in differ))
+    return bits[2:]
+
+
+@pytest.mark.parametrize("same, fails", [(792, 0), (793, 1), (232, 0), (231, 1), (512, 0), (0, 1)])
+def test_pattern_limits(same, fails):
+    gate = opened()
+    passed = [gate.bit(b) for b in pattern(same)]
+    assert passed == [True] * 1023 + [not fails]        # Only the end of the window decides
+    assert gate.health_fail == fails and (gate.state == CLOSED) == fails
+
+
+@pytest.mark.parametrize("bits", [[0, 1], [0, 0, 1, 1]])
+def test_periodic_bits_never_open_the_gate(bits):
+    gate = HealthGate()
+    gate.passed()
+    assert not any(gate.bit(bits[i % len(bits)]) for i in range(5000))
+    assert gate.health_fail and not gate.healthy
+
+
+def test_all_1024_equal_to_the_one_two_before():
+    gate = opened()
+    gate.bit(0), gate.bit(1)
+    gate.calibrate()
+    gate.passed()
+    for i in range(1024):
+        gate.bit(i & 1)
+    assert gate.same == 1024 and gate.health_fail
+
+
+def test_output_failure_reaches_open_gates_only():
+    gate = HealthGate()
+    gate.passed()
+    gate.output_failed()
+    assert gate.state == TESTING and not gate.health_fail
+    gate = opened()
+    gate.output_failed()
+    assert gate.state == CLOSED and gate.health_fail and not gate.healthy
+
+
 def test_failure_while_testing():
     gate = HealthGate()
     gate.passed()
@@ -118,7 +166,7 @@ def test_only_a_pass_clears_a_failure():
     for _ in range(61):
         gate.bit(1)
     for i in range(3000):
-        assert not gate.bit(i & 1)
+        assert not gate.bit(CLEAN[i % 8])
     gate.calibrate()
     assert gate.health_fail
     gate.passed()
@@ -133,7 +181,7 @@ def test_search_does_not_trip_the_tests():
     # The repeats seen during the search do not count after the pass
     gate.passed()
     for i in range(1024):
-        gate.bit(int(i < 60 or i & 1))
+        gate.bit(int(i < 60 or CLEAN[i % 8]))
     assert gate.state == OPEN
 
 
@@ -168,7 +216,7 @@ def test_spread_history_ends_with_a_calibration():
     assert not gate.spread_fail
     gate.passed()
     for i in range(1024):
-        gate.bit(i & 1)
+        gate.bit(CLEAN[i % 8])
     gate.spread(FAIL)
     assert gate.state == OPEN and not gate.spread_warning
 
@@ -179,7 +227,7 @@ def test_healthy_from_opening_to_failure():
     gate.passed()
     for i in range(1024):
         assert not gate.healthy             # Not at the pass, but when the gate opens
-        gate.bit(i & 1)
+        gate.bit(CLEAN[i % 8])
     assert gate.healthy
     # A calibration of a healthy racer changes nothing until it fails
     gate.calibrate()
