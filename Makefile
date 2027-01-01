@@ -6,29 +6,37 @@
 #   make test                               all of them
 #   make test top                           one suite, or several
 #   make test top K="2-racers and ds_timing"    only the tests that K chooses
+#   WAVES=yes make test top K=...       with waves, in test/out/waves; also for spice, in spice/.out/waves
+
+# Verilator needs lz4 from Homebrew to write waves, and does not look there itself
+ifeq ($(shell uname),Darwin)
+export CPATH := /opt/homebrew/include
+export LIBRARY_PATH := /opt/homebrew/lib
+endif
 
 PYTHON ?= python3
-PYTEST = python -m pytest -q -n auto --dist worksteal $(if $(K),-k "$(K)")
+PYTEST = python -m pytest -v -n auto --dist worksteal $(if $(K),-k "$(K)")
 
 # Python models
 RUN_model = $(PYTEST)
 # Each Verilog block, about two minutes
-RUN_blocks = $(PYTEST) test/test_blocks.py --junitxml=test/results_blocks.xml
+RUN_blocks = $(PYTEST) test/test_blocks.py --junitxml=test/out/results_blocks.xml
 # Proofs of the control logic, a few seconds; needs yosys
 RUN_formal = $(PYTEST) formal
 # The whole chip with one and with two racers
-RUN_top = $(PYTEST) test/test_top.py --junitxml=test/results_top.xml
-# Quick SPICE set, under a minute; run spice/setup.sh once before
-RUN_spice = $(PYTEST) spice/tests
+RUN_top = $(PYTEST) test/test_top.py --junitxml=test/out/results_top.xml
+# Quick SPICE set, about a minute; run spice/setup.sh once before. Each file stays in
+# one process, else several of them repeat the same simulations
+RUN_spice = $(PYTEST) --dist loadfile spice/tests
 # All official Ascon vectors through the RTL, about 10 minutes
-RUN_vectors = $(PYTEST) test/vectors.py --junitxml=test/results_vectors.xml
+RUN_vectors = $(PYTEST) test/vectors.py --junitxml=test/out/results_vectors.xml
 ALL = model spice formal blocks top vectors
 
 # Not in `make test`, because of what they need or how long they take.
 # The racer netlist against the simulated ring, a part of spice without ngspice
 RUN_racer = $(PYTEST) spice/tests/test_netlist.py spice/tests/test_racer.py spice/tests/test_layout.py
 # The tests of top on the netlist of `make chip`; needs PDK_ROOT
-RUN_netlist = GATES=yes $(PYTEST) test/test_top.py --junitxml=test/results_netlist.xml
+RUN_netlist = GATES=yes $(PYTEST) test/test_top.py --junitxml=test/out/results_netlist.xml
 # Corners, mismatch, the tuning search and noise: simulations without pytest
 RUN_spice-full = python -m spice.full corners mismatch tuning noise
 # The same with the wires of macro/racer/layout, and how races end

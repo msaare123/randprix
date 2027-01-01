@@ -13,7 +13,8 @@ from zlib import crc32
 from cocotb_tools import runner
 from cocotb_tools.runner import get_results
 
-BUILDS = Path(__file__).parents[1] / "sim_build"     # Kept, so that only what changed is compiled again
+OUT = Path(__file__).parents[1] / "out"     # Everything that the tests write
+BUILDS = OUT / "sim_build"     # Kept, so that only what changed is compiled again
 RANDOM_START = ["--x-initial", "unique", "--x-assign", "unique"]
 RACER_SETTINGS = ["*_ps", "miss_*", "choice_fs", "seed", "*_laps", "win"]
 

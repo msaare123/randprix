@@ -72,7 +72,7 @@ jobs:
       - name: Test Summary
         uses: test-summary/action@v2.6
         with:
-          paths: "test/results*.xml"
+          paths: "test/out/results*.xml"
         if: always()
 
   viewer:

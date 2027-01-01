@@ -3,9 +3,9 @@
 """Every cocotb test of the whole chip is one pytest test here. With GATES=yes it
 takes the netlist of `make chip` instead of the RTL.
 
-With WAVES=yes, each test writes a waveform tb.fst into its folder:
+With WAVES=yes, each test leaves a waveform tb.fst in its folder in test/out/waves:
 
-    WAVES=yes python -m pytest -n 0 -s test/test_top.py -k "2-racers and ds_timing"
+    WAVES=yes make test top K="2-racers and ds_timing"
 """
 import os
 import re
@@ -55,7 +55,7 @@ def library(folder, cells):
                                        primitives, flags=re.S)
         assert replaced == 1, name
         text = text.replace(f"{name} (", f"{name} cell_inst (")      # A module needs a name, a primitive does not
-    simulator.BUILDS.mkdir(exist_ok=True)
+    simulator.BUILDS.mkdir(parents=True, exist_ok=True)
     copy = simulator.BUILDS / f"{cells}.v"
     text = primitives + text
     if not copy.exists() or copy.read_text() != text:
@@ -88,5 +88,6 @@ MODULES = [path.stem for path in sorted((HERE / "top").glob("cocotb_*.py"))]
                                         for name in BUILDS for test in simulator.tests(*MODULES)])
 def test_top(name, test, tmp_path):
     if WAVES:
-        print("Waveform:", tmp_path / "tb.fst")
+        tmp_path = simulator.OUT / "waves" / f"{name}-{test.split('.')[1]}".replace("/", "_")
+        tmp_path.mkdir(parents=True, exist_ok=True)
     simulator.run(build(name), test, tmp_path)
