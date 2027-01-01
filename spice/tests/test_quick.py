@@ -7,6 +7,7 @@ All simulations run in parallel first, then each test looks at its own.
 import os
 from concurrent.futures import ThreadPoolExecutor
 
+import numpy as np
 import pytest
 
 from spice.limits import within
@@ -96,6 +97,18 @@ def test_race_ends_and_is_counted(runs, name, winner):
     assert count == len(rise) and 2 < count < 15
     low, _ = gaps(ring, wave)
     assert (low[1] > low[0]) == bool(winner)
+
+
+def test_waves_change_nothing_else(monkeypatch, tmp_path):
+    ring = Ring(coarse=1, laps=0.1, save=("bk",))
+    monkeypatch.delenv("WAVES", raising=False)
+    without = simulate(ring)
+    monkeypatch.setenv("WAVES", "yes")
+    monkeypatch.setattr("spice.ring.WAVES", tmp_path)
+    assert np.array_equal(simulate(ring), without)
+    text = (tmp_path / "coarse=1__laps=0.1.vcd").read_text()
+    assert all(f" {n} $end" in text for n in ("ak", "bk", "winner", "q0"))
+    assert text.count("\n#") == len(without)
 
 
 def test_failed_simulation_is_an_error():

@@ -9,13 +9,18 @@
 
 The gap is the time `ak` stays low in each lap. A positive drift widens it, the
 same sign as in model/mock_ring.py. Run spice/setup.sh once before use.
+
+With WAVES=yes, every simulation also leaves its waves in spice/.out/waves, in a
+file named after the settings of the ring. Open it with surfer or gtkwave.
 """
 import os
 import random
+import re
 import shutil
 import subprocess
 import tempfile
-from dataclasses import dataclass, field
+import zlib
+from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
 
 import numpy as np
@@ -28,6 +33,7 @@ PDK = TOOLS / "pdk/ihp-sg13cmos5l"
 CELLS = PDK / "libs.ref/sg13cmos5l_stdcell/spice/sg13cmos5l_stdcell.spice"
 MODELS = PDK / "libs.tech/ngspice/models"
 CELL = "sg13cmos5l_"
+WAVES = Path(__file__).parent / ".out/waves"
 
 # One half of the ring after its NAND: 4 coarse (C), 3 medium (M) and 8 choice (n)
 # stages between 8 inverters (i). Every trim stage follows an even number of them.
@@ -156,11 +162,40 @@ def mismatch_cells(folder):
     return path
 
 
+def wave_name(ring):
+    """File name from the settings that are not the default."""
+    parts = []
+    for f in fields(ring):
+        value = getattr(ring, f.name)
+        if f.name in ("save", "extra", "files") or value == getattr(Ring(), f.name):
+            continue
+        parts.append("layout" if f.name == "layout" else f"{f.name}={value}")
+    if ring.extra:      # Noisy runs differ only in these
+        parts.append(f"extra={zlib.crc32(repr((ring.extra, ring.files)).encode()):08x}")
+    return re.sub(r"[^\w.=+-]+", "_", "__".join(parts) or "default") + ".vcd"
+
+
+def write_vcd(path, names, wave):
+    """Waves as real numbers in a VCD file. Device values such as @n.x[sid] are left out."""
+    columns = [(i, n) for i, n in enumerate(names, 1) if not n.startswith("@")]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w") as f:
+        f.write("$timescale 1fs $end\n$scope module ring $end\n")
+        f.writelines(f"$var real 64 s{i} {n} $end\n" for i, n in columns)
+        f.write("$upscope $end\n$enddefinitions $end\n")
+        for row in wave:
+            f.write(f"#{row[0] * 1000:.0f}\n" + "".join(f"r{row[i]:.5g} s{i}\n" for i, _ in columns))
+
+
 def simulate(ring):
     """Returns an array with one row per time step: time in ps, ak, then ring.save.
 
     Raises RuntimeError if ngspice fails, does not converge or stops early.
     """
+    waves, columns = os.environ.get("WAVES") == "yes", 2 + len(ring.save)
+    if waves:
+        more = ("start_a", "start_b", "bk", "winner", *(f"q{i}" for i in range(ring.counter_bits)))
+        ring = replace(ring, save=(*ring.save, *(n for n in more if n not in ring.save)))
     folder = Path(tempfile.mkdtemp(prefix="ring_"))
     try:
         (folder / ".spiceinit").write_text(
@@ -181,11 +216,13 @@ def simulate(ring):
             raise RuntimeError(f"ngspice gave no result:\n{(r.stdout + r.stderr)[-2000:]}")
         wave = np.loadtxt(data, ndmin=2)
         wave[:, 0] *= 1e12
+        if waves:
+            write_vcd(WAVES / wave_name(ring), ("ak", *ring.save), wave)
         stop = 1000 + ring.laps * ring.lap_guess_ns * 1000
         if wave[-1, 0] < stop - 50:
             raise RuntimeError(f"ngspice stopped at {wave[-1, 0]:.0f} of {stop:.0f} ps:\n"
                                f"{(r.stdout + r.stderr)[-2000:]}")
-        return wave
+        return wave[:, :columns]
     finally:
         shutil.rmtree(folder)
 
