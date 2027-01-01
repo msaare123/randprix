@@ -19,28 +19,7 @@ The host sees two separate I2C devices that share one I2C core:
 
 ## Registers and commands
 
-| Address | Name | Access | Contents |
-| --- | --- | --- | --- |
-| 0 | CMD | W | Command, see below. Reads 0 |
-| 1 | STATUS | R | [0] operation active, [1] the last `DEC` had the right tag, [2] DATA can be read, [3] DATA can be written, [5:4] slot 1 and 0 hold a key, [7:6] that key is a parent |
-| 2 | DATA | RW | All bytes to and from the operation. Reads 0 without a byte |
-| 3 | ID | R | 0xE8 |
-
-Only the two lowest bits of the pointer count, and it stays where it is. So a long read or write goes to one register.
-
-CMD: [2:0] code, [3] slot, [4] type of a new key, 1 = parent, [5] use the IRQ pin for this operation, [6] with `KEY`, random: `RANDOM`, a stream for the host instead of a key.
-
-| Command | Code | Starts only if | The host then |
-| --- | --- | --- | --- |
-| STOP | 0 | - | Waits until STATUS[0] is 0 |
-| ZERO | 1 | - | The same. The slot is 0 and empty |
-| END | 2 | - | Closes the associated data, and later the text |
-| DERIVE | 3 | The other slot holds a parent key, this one does not | Writes 8 bytes of `id` when STATUS[3] is 1. About 3.4 ms |
-| KEY, random | 4 | This slot holds no parent key | Waits until STATUS[0] is 0, then checks that the slot holds a key. About 6 ms if the bits come fast |
-| RANDOM | 4, with bit 6 | - | Reads 8 bytes each time STATUS[2] is 1, as long as it likes, then `STOP`. The slots do not change |
-| KEY, host | 5 | This slot holds no parent key | Writes 16 bytes |
-| ENC | 6 | The slot holds a data key | Reads 16 bytes of nonce, writes the associated data, END, text, END, reads 16 bytes of tag |
-| DEC | 7 | The slot holds a data key | Writes 16 bytes of nonce, associated data, END, text, END, 16 bytes of tag. Then checks STATUS[1] |
+The [datasheet](../datasheet.md) decides the registers, the commands with their conditions, and the sequences. Here STATUS[0] is ACTIVE, [1] TAG_OK, [2] CAN_READ and [3] CAN_WRITE.
 
 New keys, as in `model/paddock.py`:
 

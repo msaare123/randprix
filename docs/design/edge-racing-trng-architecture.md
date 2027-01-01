@@ -248,7 +248,7 @@ SPICE showed that these rules decide whether the ring works well:
 
 ### Ring size
 
-A lap takes 4.07 ns in SPICE at the typical corner with a guess of 1.5 fF of wiring per node, and 3.98 ns with the extracted wires of the macro. `K_INV` changes the lap time if needed. Only bit 0 of the ripple counter runs at that speed.
+A lap takes about 4 ns in SPICE at the typical corner. `K_INV` changes the lap time if needed. Only bit 0 of the ripple counter runs at that speed.
 
 ### Structure and interface
 
@@ -310,26 +310,14 @@ SPICE runs with the noise of the transistor model and the wires of the macro giv
 
 The trim must land between 0.8 and 1.8 ps of mismatch on a typical chip, on either side of zero. The upper edge guarantees the spread. The lower edge keeps races under 9 µs, so that I2C at 100 kHz still gets a bit every 10 µs.
 
-### Temperature and supply
+### Temperature, supply and the end of a race
 
-The untuned ring stays neutral at every process corner, from −40 to 125 °C and from 1.08 to 1.32 V. A tuned racer does drift, because its own mismatch changes a little. Results for 11 tuned racers:
+The numbers are in the [SPICE results](racer-spice-results.md). They show four things that the design depends on:
 
-| Change | Typical shift (rms) | Largest shift |
-| --- | --- | --- |
-| 27 to −20 °C | 1.3 ps | 2.8 ps |
-| 27 to 85 °C | 0.8 ps | 1.4 ps |
-| Supply −5% | 2.4 ps | 5.4 ps |
-| Supply +5% | 1.7 ps | 3.8 ps |
-
-A product therefore needs a regulated supply, and must recalibrate after temperature changes of about 20 °C. The spread check catches a racer that has drifted too far.
-
-### How a race ends
-
-The ring is neutral until the pulse between the edges is about 350 ps wide. Below that it shrinks faster and faster, and disappears within about ten laps. Three complete races were run in SPICE with the ripple counter connected. They ended after 66, 66 and 311 laps, and the counter showed exactly the same numbers. Opposite trim settings left `ak` at opposite levels, so `winner` works.
-
-### Disturbance through the supply
-
-With a realistic supply network, a racer changes its own balance by at most 0.2 ps per lap, and by 0.4 ps with a deliberately poor one. A second racer running on the same supply changes it by less than 0.1 ps once the start has settled. No stable spacing was found that could keep the edges apart.
+- **The untuned ring is neutral** at every process corner, from −40 to 125 °C and from 1.08 to 1.32 V.
+- **A tuned racer drifts,** because its own mismatch changes a little with temperature and supply. A product therefore needs a regulated supply, and must recalibrate after temperature changes of about 20 °C. The spread check catches a racer that has drifted too far.
+- **Every race ends cleanly,** and the ripple counter and `winner` are then right. Only whether the very last lap is counted can depend on bit 0 of the count.
+- **Racers hardly disturb each other through the supply.** No stable spacing was found that could keep the edges apart.
 
 ## Race control
 
@@ -597,35 +585,15 @@ In every mode but IDLE all enabled racers run, so the supply load is the same as
 
 ## I2C and registers
 
-The chip is a 7-bit I2C slave at 0x28–0x2B, with no clock stretching. It supports 100 kHz and 400 kHz. Long reads of random data run at line speed only at 100 kHz; at 400 kHz, or with slow racers, some bytes come back empty. After a long read the host reads STATUS once: if underflow is set, at least one byte was not usable and the whole block is discarded. A write sets the register pointer first. The pointer then increments after each byte, except at 0x02, so a long read of 0x02 streams random data. Unused addresses read 0 and ignore writes. A pointer above 0x1F stays at an unused address.
+The [datasheet](../datasheet.md) decides the addresses, the registers with their bits and reset values, and the transfers. This section has the rules behind them.
 
-SCL and SDA are sampled by `clk` through two flops and a short glitch filter. No logic is clocked by SCL.
-
-| Address | Name | Access | Contents |
-| --- | --- | --- | --- |
-| 0x00 | CTRL | RW | `[1:0]` mode, `[3:2]` racer select, `[4]` AUTO_CAL, `[5]` reserved, `[6]` trim direction, `[7]` reserved |
-| 0x01 | STATUS | R | `[0]` data valid, `[1]` calibration needed (any warning or failure), `[2]` alarm, `[3]` underflow (clears on read), `[7:4]` racer usable |
-| 0x02 | DATA | R | Next 8 bits from the output shift register |
-| 0x03 | CAL | RW | Write: [3:0] racers to calibrate, one after another; [4] 1 = full search, 0 = quick. Read: [3:0] racers not finished yet, also those of automatic calibrations. A racer is finished when its gate has opened or its search or a health test has failed |
-| 0x04 | ENABLE | RW | `[3:0]` racer enable |
-| 0x0A | FAIL | R | `[3:0]` health failure, `[7:4]` tuning failure |
-| 0x0B | TMAX | RW | Race timeout in units of 4 clocks, reset value 200 |
-| 0x0D | MINLAPS | RW | [1:0] minimum average laps: 0 = 960, 1 = 1,300, 2 = 1,700, 3 = 2,000. Reset value 0 |
-| 0x0F | ID | R | 0xE7 |
-| 0x10 | TRIM_STEP | RW | Selected racer: [3:0] coarse, −4 to 4, [7:4] medium, −3 to 3, both signed. Values outside the range are limited to its nearest end, and reading back shows the value used. Writable only in manual mode |
-| 0x11–0x12 | TRIM_CHOICE | RW | Selected racer: 16 choice bits, half A first. Writable only in manual mode |
-| 0x13 | MANUAL | RW | Selected racer: [0] manual mode. Fixed at 0 after LOCK |
-| 0x17 | LOCK | RW | Bit 0: write 1 to lock; only a chip reset clears it |
-| 0x18 | CONFIG | R | [2:0] racer count, [5:3] MIN_USABLE |
-| 0x19 | SPREAD | R | [3:0] spread warning, [7:4] spread failure, one bit per racer |
-| 0x1A | IRQ | RW | [0] racer failure, [1] spread warning, [2] alarm, [3] calibration finished; write 1 to clear a bit |
-| 0x1B | IRQ_EN | RW | Same bits as IRQ; 1 = this event drives the pin. Reset value 0x05: failure and alarm |
+SCL and SDA are sampled by `clk` through two flops and a short glitch filter. No logic is clocked by SCL. The register pointer stays at 0x02, so a long read of DATA streams random bytes. That runs at line speed only at 100 kHz; at 400 kHz, or with slow racers, some bytes come back empty.
 
 STATUS bit 0 and the ready pin both show the `valid` flag. Reading DATA while it is 0 returns 0x00 and sets `underflow`. The flag stays set until STATUS is read, so one STATUS read after a block covers every byte in it. The host reads STATUS once before the block, to clear an old underflow. A new byte is taken from the register only after the host has acknowledged the previous one, so ending a read never causes an underflow.
 
 The FAIL and SPREAD bits of a racer clear only when it passes a calibration, or at reset. Clearing IRQ does not clear them.
 
-Reset values: CTRL = 0x00 (IDLE, AUTO_CAL off), ENABLE = 0x03 (every built racer), all trim settings 0, MANUAL = 0. All gates are closed after reset, so there is no output until a calibration has succeeded.
+All gates are closed after reset, so there is no output until a calibration has succeeded.
 
 ### Interrupt
 

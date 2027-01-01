@@ -1,6 +1,6 @@
 # Copyright 2026 msaare123
 # SPDX-License-Identifier: Apache-2.0
-"""The register map against the numbers in the architecture."""
+"""The register map against the numbers in the datasheet."""
 import pytest
 
 from model.i2c_regs import Regs

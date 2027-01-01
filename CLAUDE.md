@@ -8,8 +8,8 @@ All in `docs/`. Read the relevant section before working on a block.
 
 | Document | Content |
 | --- | --- |
-| `design/edge-racing-trng-architecture.md` | **Decides behaviour of the generator.** Register map: "I2C and registers". Blocks: "Top level", "Race control", "Self-calibration", "Health tests and output" |
-| `datasheet.md` | For users of the chip: pins, registers, sequences. Keep it in step with the RTL |
+| `design/edge-racing-trng-architecture.md` | **Decides behaviour of the generator.** Blocks: "Top level", "Race control", "Self-calibration", "Health tests and output" |
+| `datasheet.md` | For users of the chip: pins, sequences. **Decides the registers and commands of both devices.** Keep it in step with the RTL |
 | `verilog-style.md` | Style rules and waivers |
 | `design/racer-spice-results.md` | Ring numbers from SPICE |
 | `design/paddock.md` | **Decides behaviour of Paddock**, and the layout settings it needs |

@@ -146,7 +146,7 @@ Read    S | addr+W | register | Sr | addr+R | data | data | ... | P
 | Property | Generator | Paddock |
 | --- | --- | --- |
 | Register pointer after a data byte | Increments, except at DATA | Unchanged |
-| Pointer bits used | All. Unused registers read 0x00 | [1:0] |
+| Pointer bits used | All. Unused registers read 0x00 and ignore writes. A pointer above 0x1F stays at an unused register | [1:0] |
 | DATA read with no byte available | 0x00, sets UNDERFLOW | 0x00, stops the operation |
 
 ## 6. Generator
@@ -174,7 +174,7 @@ Read    S | addr+W | register | Sr | addr+R | data | data | ... | P
 | 0x1A | IRQ | RW1C | 0x00 | Interrupt flags |
 | 0x1B | IRQ_EN | RW | 0x05 | Interrupt enable, bits as IRQ |
 
-Four-bit fields with one bit per racer: racer 0 is the lowest. TRIM_STEP, TRIM_CHOICE and MANUAL act on the racer in CTRL.SEL. Trim can be written only while MANUAL = 1.
+Four-bit fields with one bit per racer: racer 0 is the lowest. TRIM_STEP, TRIM_CHOICE and MANUAL act on the racer in CTRL.SEL. Trim can be written only while MANUAL = 1. TRIM_STEP values outside the range are limited to its nearest end, and reading back shows the value used.
 
 ### 6.2 CTRL (0x00)
 
@@ -208,8 +208,10 @@ Four-bit fields with one bit per racer: racer 0 is the lowest. TRIM_STEP, TRIM_C
 
 | Bit | Write | Read |
 | --- | --- | --- |
-| 3:0 | Racers to calibrate | Racers not finished |
+| 3:0 | Racers to calibrate, one after another | Racers not finished, also in automatic calibrations |
 | 4 | 1 = full search, 0 = quick search | 0 |
+
+A racer is finished when its gate has opened, or when its search or a health test has failed.
 
 ### 6.5 IRQ (0x1A) and IRQ_EN (0x1B)
 
@@ -298,7 +300,7 @@ Use 100 kHz for long blocks. At 400 kHz, read a byte when READY or VALID is 1. T
 | 6 | ENC | SLOT: data key. Generator in RUN | See 7.6 |
 | 7 | DEC | SLOT: data key | See 7.7 |
 
-One operation at a time. If the slot condition is not met, the command is ignored and ACTIVE stays 0. After KEY and DERIVE, check FULL.
+One operation at a time. If the slot condition is not met, the command is ignored and ACTIVE stays 0. After KEY and DERIVE, check FULL. STOP and ZERO are done when ACTIVE = 0.
 
 KEY random, RANDOM and ENC take random bits, which come only in RUN. If the generator is healthy but in IDLE, RAW or LAP, or stopped by INHIBIT, there is no alarm: the operation waits with ACTIVE = 1. It goes on when the generator is back in RUN, and STOP ends it. Bits of RAW and LAP are never used.
 
