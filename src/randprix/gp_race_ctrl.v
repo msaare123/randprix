@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Race control
  * Runs one racer: clear, race, hand over the result, and again.
  *
  *   CLEAR    start is 0 for at least 8 clocks, clr is 1 for the first 4.
@@ -29,27 +30,27 @@ module gp_race_ctrl (
     input  wire        clk,
     input  wire        rst_n,
 
-    // Settings, levels that may change at any time
-    input  wire        run,     // 0 discards the race, but not a result
-    input  wire [ 7:0] tmax,    // Timeout in units of 4 clocks
+    //! Settings, levels that may change at any time
+    input  wire        run,     //! 0 discards the race, but not a result
+    input  wire [ 7:0] tmax,    //! Timeout in units of 4 clocks
 
-    // New trim code, handshake only. The code itself does not come here
+    //! New trim code, handshake only. The code itself does not come here
     input  wire        s_valid,
     output wire        s_ready,
 
-    // From stop_det, a level
+    //! From stop_det, a level
     input  wire        stopped,
 
-    // From the racer, not synchronous to clk. Steady while stopped is 1
+    //! From the racer, not synchronous to clk. Steady while stopped is 1
     input  wire [13:0] laps,
     input  wire        winner,
 
-    // To the racer, levels straight from flip-flops
+    //! To the racer, levels straight from flip-flops
     output wire        start,
     output wire        clr,
 
-    // Result output, one beat per race. After a timeout the rest is 0, and
-    // all is 0 while no result waits, so that a running count goes no further
+    //! Result output, one beat per race. After a timeout the rest is 0, and
+    //! all is 0 while no result waits, so that a running count goes no further
     output wire [13:0] m_laps,
     output wire        m_winner,
     output wire        m_timeout,
@@ -62,7 +63,7 @@ localparam [1:0] STATE_RACE   = 2'd1;       // Ring running
 localparam [1:0] STATE_RESULT = 2'd2;       // Result waits to be taken
 
 reg [1:0]   state_reg;
-reg [9:0]   cnt_reg;    // Clocks in this state, stops at 7 in CLEAR
+reg [9:0]   cnt_reg;    //! Clocks in this state, stops at 7 in CLEAR
 reg         start_reg;
 reg         clr_reg;
 reg         timeout_reg;

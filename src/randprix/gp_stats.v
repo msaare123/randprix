@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Race statistics
  * Measures the spread and the average of 256 races of one racer.
  *
  *   acc      sum of squared differences between consecutive races
@@ -30,33 +31,33 @@
 `default_nettype none
 
 module gp_stats #(
-    parameter DIFF_MAX = 8'd255,    // Limit of one difference
-    parameter STOP_TMO = 5'd9       // Timeouts that end it early
+    parameter DIFF_MAX = 8'd255,    //! Limit of one difference
+    parameter STOP_TMO = 5'd9       //! Timeouts that end it early
 )(
     input  wire        clk,
     input  wire        rst_n,
 
-    // Control, a level: 1 drops the measurement
+    //! Control, a level: 1 drops the measurement
     input  wire        cancel,
 
-    // Measurement request input
+    //! Measurement request input
     input  wire [ 1:0] s_racer,
-    input  wire [ 2:0] s_skip,          // Races to ignore first
-    input  wire        s_stop_early,    // 1 = end at 9 timeouts
+    input  wire [ 2:0] s_skip,          //! Races to ignore first
+    input  wire        s_stop_early,    //! 1 = end at 9 timeouts
     input  wire        s_valid,
     output wire        s_ready,
 
-    // Race result input, one beat per race of the racer in m_racer
+    //! Race result input, one beat per race of the racer in m_racer
     input  wire [13:0] s_race_laps,
     input  wire        s_race_winner,
     input  wire        s_race_timeout,
     input  wire        s_race_valid,
     output wire        s_race_ready,
 
-    // Racer of the present measurement, a level
+    //! Racer of the present measurement, a level
     output wire [ 1:0] m_racer,
 
-    // Result output, for the racer in m_racer. Withdrawn by cancel
+    //! Result output, for the racer in m_racer. Withdrawn by cancel
     output wire [14:0] m_acc,
     output wire [19:0] m_sum,
     output wire        m_winner,
@@ -68,14 +69,14 @@ module gp_stats #(
 reg                 busy_reg;
 reg        [ 1:0]   racer_reg;
 reg                 stop_early_reg;
-reg        [ 2:0]   skip_reg;           // Races still to ignore
-reg        [ 8:0]   races_reg;          // Races counted, up to 256
-reg        [13:0]   last_reg;           // Laps of the race before
-reg                 last_valid_reg;     // 0 if there is nothing to compare with
-reg        [ 7:0]   diff_reg;           // Terms of the square still to add
+reg        [ 2:0]   skip_reg;           //! Races still to ignore
+reg        [ 8:0]   races_reg;          //! Races counted, up to 256
+reg        [13:0]   last_reg;           //! Laps of the race before
+reg                 last_valid_reg;     //! 0 if there is no race before
+reg        [ 7:0]   diff_reg;           //! Terms of the square still to add
 reg        [14:0]   acc_reg;
 reg        [19:0]   sum_reg;
-reg signed [ 8:0]   lead_reg;           // Wins of edge 1 minus wins of edge 0
+reg signed [ 8:0]   lead_reg;           //! Wins of edge 1 minus wins of edge 0
 reg        [ 4:0]   tmo_reg;
 
 wire squaring = |diff_reg;

@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Trim tuner
  * Searches a trim for one racer: measure, decide, step, and again.
  *
  *   accepted              the search ends with a pass
@@ -14,7 +15,7 @@
  *   all patterns used     the search ends with a failure
  *
  * No trim is stored here: a step starts from the code that the racer uses. The
- * result of gp_stats waits until the racer has taken the new code.
+ * result of [gp_stats] waits until the racer has taken the new code.
  */
 
 // Language: Verilog 2001
@@ -24,52 +25,52 @@
 `default_nettype none
 
 module gp_tuner #(
-    parameter PATTERNS      = 7'd64,        // Per search, the first included
-    parameter COARSE_BELOW  = 20'd31744,    // Sum that asks for a coarse step
-    parameter STOP_TMO      = 5'd9,         // Timeouts for a medium step
+    parameter PATTERNS      = 7'd64,        //! Per search, the first included
+    parameter COARSE_BELOW  = 20'd31744,    //! Sum that asks for a coarse step
+    parameter STOP_TMO      = 5'd9,         //! Timeouts for a medium step
     parameter COARSE_MAX    = 4'sd4,
     parameter MEDIUM_MAX    = 4'sd3,
-    parameter FIRST_PATTERN = 16'h5555,     // Of a full search
+    parameter FIRST_PATTERN = 16'h5555,     //! Of a full search
     parameter LFSR_SEED     = 16'hACE1,
-    parameter LFSR_TAPS     = 16'hB400      // X^16 + x^14 + x^13 + x^11 + 1
+    parameter LFSR_TAPS     = 16'hB400      //! X^16 + x^14 + x^13 + x^11 + 1
 )(
     input  wire               clk,
     input  wire               rst_n,
 
-    // Control, levels
-    input  wire               cancel,           // 1 ends the search, no verdict
-    input  wire               trim_dir,         // 1 turns the direction round
+    //! Control, levels
+    input  wire               cancel,           //! 1 ends it without a verdict
+    input  wire               trim_dir,         //! 1 turns the direction round
 
-    // Search request input
-    input  wire               s_full,           // 0 = start from present trim
+    //! Search request input
+    input  wire               s_full,           //! 0 = start from present trim
     input  wire               s_valid,
     output wire               s_ready,
 
-    // Trim code in use by the racer, a level
+    //! Trim code in use by the racer, a level
     input  wire signed [ 3:0] trim_coarse,
     input  wire signed [ 3:0] trim_medium,
     input  wire        [15:0] trim_choice,
 
-    // New trim code output. Withdrawn by cancel
+    //! New trim code output. Withdrawn by cancel
     output wire signed [ 3:0] m_trim_coarse,
     output wire signed [ 3:0] m_trim_medium,
     output wire        [15:0] m_trim_choice,
     output wire               m_trim_valid,
     input  wire               m_trim_ready,
 
-    // Measurement request output, handshake only
+    //! Measurement request output, handshake only
     output wire               m_meas_valid,
     input  wire               m_meas_ready,
 
-    // Result input
-    input  wire               s_res_accept,     // Meets the accept limits
+    //! Result input
+    input  wire               s_res_accept,     //! Meets the accept limits
     input  wire        [19:0] s_res_sum,
-    input  wire               s_res_winner,     // Edge that has won most races
+    input  wire               s_res_winner,     //! Edge that has won most races
     input  wire        [ 4:0] s_res_tmo,
     input  wire               s_res_valid,
     output wire               s_res_ready,
 
-    // Verdict output. Always taken, so no ready
+    //! Verdict output. Always taken, so no ready
     output wire               m_pass,
     output wire               m_valid
 );
@@ -80,10 +81,10 @@ localparam [1:0] STATE_MEASURE = 2'd2;      // Asks for a measurement
 localparam [1:0] STATE_DECIDE  = 2'd3;      // Waits for its result, and acts
 
 reg [ 1:0]  state_reg;
-reg [15:0]  lfsr_reg;           // Never restarted: new patterns each time
-reg [ 6:0]  patterns_reg;       // Patterns used in this search
-reg         last_reg;           // Direction of the last step
-reg         last_valid_reg;     // 0 = first measurement with this pattern
+reg [15:0]  lfsr_reg;           //! Never restarted: new patterns each time
+reg [ 6:0]  patterns_reg;       //! Patterns used in this search
+reg         last_reg;           //! Direction of the last step
+reg         last_valid_reg;     //! 0 = first measurement with this pattern
 
 // The edge that has won most races shows the direction: 1 steps down
 wire down = s_res_winner ^ trim_dir;

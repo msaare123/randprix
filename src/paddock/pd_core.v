@@ -3,14 +3,15 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Paddock
  * Paddock, the crypto device, without its I2C slave and pins.
  *
  *   I2C bytes <--> pd_ctrl <--> pd_ascon <--> latch_shift x 2, the key slots
  *                     ^
  *   random bits ------/
  *
- * The slots have no way out but into pd_ascon.
+ * The slots have no way out but into [pd_ascon].
  */
 
 // Language: Verilog 2001
@@ -23,32 +24,32 @@ module pd_core (
     input  wire       clk,
     input  wire       rst_n,
 
-    // Transfer in progress, a level from i2c_slave
+    //! Transfer in progress, a level from [i2c_slave]
     input  wire       active,
 
-    // Written bytes AXIS input
+    //! Written bytes AXIS input
     input  wire [7:0] s_wr_axis_tdata,
     input  wire       s_wr_axis_tvalid,
     output wire       s_wr_axis_tready,
 
-    // Bytes to send AXIS output
+    //! Bytes to send AXIS output
     output wire [7:0] m_rd_axis_tdata,
     output wire       m_rd_axis_tvalid,
     input  wire       m_rd_axis_tready,
 
-    // Random bits AXIS input, 1 bit per beat
+    //! Random bits AXIS input, 1 bit per beat
     input  wire       s_rand_axis_tdata,
     input  wire       s_rand_axis_tvalid,
     output wire       s_rand_axis_tready,
-    input  wire       alarm,    // Level: too few healthy racers
+    input  wire       alarm,    //! Level: too few healthy racers
 
-    // IRQ pin, open drain: 1 pulls it low
+    //! IRQ pin, open drain: 1 pulls it low
     output wire       irq_low
 );
 
 localparam GROUP = 4;       // Bits per spare latch, see latch_shift
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * pd_ctrl: registers and control
  * ************************************************************************* */
 wire [1:0]  cmd_op;
@@ -63,7 +64,7 @@ wire in_bit;
 wire in_end;
 wire in_look;
 wire in_key;
-wire slot;      // The one in use
+wire slot;      //! The one in use
 wire in_valid;
 wire in_ready;
 
@@ -145,13 +146,13 @@ ctrl_inst (
 // Every written byte is taken at once
 assign s_wr_axis_tready = 1'b1;
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * pd_ascon: all of Ascon
  * ************************************************************************* */
 wire            slot_copy;
 wire [GROUP:1]  slot_move;
 wire            slot_d;
-wire [    1:0]  lowest;     // Lowest bit of each
+wire [    1:0]  lowest;     //! Lowest bit of each
 
 pd_ascon #(
     .GROUP          (GROUP)
@@ -199,8 +200,9 @@ pd_ascon #(
     .tag_ok         (tag_ok)
 );
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * latch_shift: the two key slots. Only the one in use moves
+ * @title Key slot
  * ************************************************************************* */
 genvar i;
 

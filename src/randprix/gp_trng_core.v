@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Random number generator
  * The random number generator without its I2C slave and pins.
  *
  *   gp_racer_ch x N_RACERS --> gp_sampler --> gp_shift_reg --> gp_i2c_regs
@@ -23,7 +24,7 @@
  * the host reads, if it uses the selected racer.
  *
  * A racer that passes its calibration is tested bit by bit. When its gate is
- * open it is usable, and gp_stats checks its spread in turn with the others.
+ * open it is usable, and [gp_stats] checks its spread in turn with the others.
  *
  * For a racer in manual mode the host sets the trim. It measures the racer by
  * itself, from the results that LAP sends.
@@ -36,43 +37,43 @@
 `default_nettype none
 
 module gp_trng_core #(
-    parameter N_RACERS   = 2,       // 1 to 4
-    parameter MIN_USABLE = 3'd1     // 1 to N_RACERS
+    parameter N_RACERS   = 2,       //! 1 to 4
+    parameter MIN_USABLE = 3'd1     //! 1 to N_RACERS
 )(
     input  wire                clk,
     input  wire                rst_n,
 
-    // Control, a level: 1 stops all rings. Synchronous to clk
+    //! Control, a level: 1 stops all rings. Synchronous to clk
     input  wire                inhibit,
 
-    // Transfer in progress, a level from i2c_slave
+    //! Transfer in progress, a level from [i2c_slave]
     input  wire                active,
 
-    // Written bytes AXIS input
+    //! Written bytes AXIS input
     input  wire [         7:0] s_wr_axis_tdata,
     input  wire                s_wr_axis_tvalid,
     output wire                s_wr_axis_tready,
 
-    // Bytes to send AXIS output
+    //! Bytes to send AXIS output
     output wire [         7:0] m_rd_axis_tdata,
     output wire                m_rd_axis_tvalid,
     input  wire                m_rd_axis_tready,
 
-    // Random bits of RUN for another device AXIS output, 1 bit per beat. A bit
-    // that it takes never gets into DATA
+    //! Random bits of RUN for another device AXIS output, 1 bit per beat. A bit
+    //! that it takes never gets into DATA
     output wire                m_rand_axis_tdata,
     output wire                m_rand_axis_tvalid,
     input  wire                m_rand_axis_tready,
 
-    // Status, levels
-    output wire                ready,           // A random byte can be read
-    output wire                alarm,           // Too few healthy racers
-    output wire                irq_low,         // 1 pulls the IRQ pin low
+    //! Status, levels
+    output wire                ready,           //! A random byte can be read
+    output wire                alarm,           //! Too few healthy racers
+    output wire                irq_low,         //! 1 pulls the IRQ pin low
 
-    // Debug, all 0 unless in RAW or LAP
-    output wire                raw_bit,         // Newest bit sent
-    output wire                raw_valid,       // 1 for one clock per bit
-    output wire [N_RACERS-1:0] mon              // Lap clock / 256, not on clk
+    //! Debug, all 0 unless in RAW or LAP
+    output wire                raw_bit,         //! Newest bit sent
+    output wire                raw_valid,       //! 1 for one clock per bit
+    output wire [N_RACERS-1:0] mon              //! Lap clock / 256, not on clk
 );
 
 localparam [1:0]    MODE_IDLE = 2'd0;
@@ -100,14 +101,14 @@ wire                auto_cal;
 wire                trim_dir;
 wire                lock;
 
-reg [1:0]   mode_last_reg;      // Settings one clock ago, to see changes
+reg [1:0]   mode_last_reg;      //! Settings one clock ago, to see changes
 reg [1:0]   sel_last_reg;
 reg         raw_bit_reg;
 reg         raw_valid_reg;
-reg         is_tuning_reg;      // gp_stats works for the tuner, not as a check
-reg [1:0]   turn_reg;           // Racer of the next spread check
+reg         is_tuning_reg;      //! gp_stats works for the tuner, not as a check
+reg [1:0]   turn_reg;           //! Racer of the next spread check
 
-wire        cal_active;     // A racer is being calibrated
+wire        cal_active;     //! A racer is being calibrated
 wire [1:0]  cal_racer;
 
 wire sampling = mode == MODE_RAW || mode == MODE_LAP;
@@ -115,7 +116,7 @@ wire                racing   = (mode != MODE_IDLE || cal_active)
                                && !inhibit;
 wire [N_RACERS-1:0] run = racing ? enable : {N_RACERS{1'b0}};
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * gp_racer_ch: the racers, one channel each
  * ************************************************************************* */
 wire [ N_RACERS*4-1:0]  trim_coarse;
@@ -186,7 +187,7 @@ endgenerate
 
 assign mon = sampling ? lap_clk : {N_RACERS{1'b0}};
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * gp_sampler: bits of the selected racer. All other results are dropped, and so
  * are those from before a trim change, or the channel could not take the trim
  * ************************************************************************* */
@@ -199,7 +200,7 @@ reg                 sel_timeout;
 reg                 sel_valid;
 reg                 sel_new_trim;
 wire                sel_take;
-reg [N_RACERS-1:0]  sampler_ok;     // Not the selected racer, or it is taken
+reg [N_RACERS-1:0]  sampler_ok;     //! Not the selected racer, or it is taken
 
 wire restart = changed || (sampling && sel_new_trim);
 
@@ -211,14 +212,14 @@ reg                 meas_timeout;
 reg                 meas_valid;
 wire                meas_ready;
 reg [N_RACERS-1:0]  meas_hot;
-reg [N_RACERS-1:0]  stats_ok;       // Not the measured racer, or it is taken
+reg [N_RACERS-1:0]  stats_ok;       //! Not the measured racer, or it is taken
 
 wire [N_RACERS-1:0] gate_ok;
 
 // Racers to check
-wire [N_RACERS-1:0] usable;         // Gate open and racer enabled
+wire [N_RACERS-1:0] usable;         //! Gate open and racer enabled
 reg                 turn_open;
-reg                 meas_check;     // The measured racer may be checked
+reg                 meas_check;     //! The measured racer may be checked
 
 // Enabled racers that have not failed
 wire [N_RACERS-1:0] healthy;
@@ -313,7 +314,7 @@ sampler_inst (
     .m_axis_tvalid  (bit_valid)
 );
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * gp_shift_reg: the 8 newest bits
  * ************************************************************************* */
 wire [7:0]  rand_data;
@@ -340,7 +341,7 @@ shift_reg_inst (
     .m_axis_tready  (rand_ready)
 );
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * gp_stats: measurements for the tuner, and between them the spread check of
  * each usable racer in turn. The tuner goes first, so its request drops a check
  * ************************************************************************* */
@@ -397,7 +398,7 @@ stats_inst (
 
 assign res_ready = !is_tuning_reg || tune_res_ready;
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * gp_limits: the verdict on that result
  * ************************************************************************* */
 wire res_accept;
@@ -420,7 +421,7 @@ limits_inst (
     .fail       (res_fail)
 );
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * gp_tuner: searches a trim for one racer
  * ************************************************************************* */
 wire cal_full;
@@ -472,7 +473,7 @@ tuner_inst (
     .m_valid        (search_valid)
 );
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * gp_cal_ctrl: which racer is calibrated, and when
  * ************************************************************************* */
 wire [N_RACERS-1:0] open;
@@ -535,7 +536,7 @@ gp_cal_ctrl #(
     .cal_busy           (cal_busy)
 );
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * gp_health_gate: tests the bits of each racer. A calibration or a new trim
  * closes the gate, and only a calibration that passes opens it again. The trim
  * closes it while it waits, or a held result could keep it waiting for ever
@@ -587,7 +588,7 @@ endgenerate
 
 assign usable = open & enable;
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * gp_combiner: XOR of all usable racers. Outside RUN it drops every bit
  * ************************************************************************* */
 gp_combiner #(
@@ -610,7 +611,7 @@ gp_combiner #(
 assign m_rand_axis_tdata    = mix_data;
 assign m_rand_axis_tvalid   = mix_valid;
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * gp_i2c_regs: the register map
  * ************************************************************************* */
 gp_i2c_regs #(

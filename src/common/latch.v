@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Latch
  * Latch with reset: q follows d while gate is 1, and holds it while gate is 0.
  *
  * d must stand still while gate is 1. The timing check of the layout relies on
@@ -22,10 +23,10 @@
 module latch (
     input  wire rst_n,
 
-    // A gated clock, from clock_gate
+    //! A gated clock, from [clock_gate]
     input  wire gate,
 
-    // Data
+    //! Data
     input  wire d,
     output wire q
 );

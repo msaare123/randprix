@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
- * Register map of the TRNG, between the byte streams of i2c_slave and the
+/*!
+ * @title Registers
+ * Register map of the TRNG, between the byte streams of [i2c_slave] and the
  * other blocks.
  *
  *   written   the first byte of a transfer is the pointer, the rest are data
@@ -26,50 +27,50 @@
 `default_nettype none
 
 module gp_i2c_regs #(
-    parameter N_RACERS   = 2,           // 1 to 4
-    parameter MIN_USABLE = 3'd1,        // Only shown in CONFIG
-    parameter TMAX_RESET = 8'd200       // After reset and LOCK, 4 clocks each
+    parameter N_RACERS   = 2,           //! 1 to 4
+    parameter MIN_USABLE = 3'd1,        //! Only shown in CONFIG
+    parameter TMAX_RESET = 8'd200       //! After reset and LOCK, 4 clocks each
 )(
     input  wire                          clk,
     input  wire                          rst_n,
 
-    // Transfer in progress, a level from i2c_slave
+    //! Transfer in progress, a level from [i2c_slave]
     input  wire                          active,
 
-    // Written bytes AXIS input
+    //! Written bytes AXIS input
     input  wire        [            7:0] s_wr_axis_tdata,
     input  wire                          s_wr_axis_tvalid,
     output wire                          s_wr_axis_tready,
 
-    // Random byte AXIS input
+    //! Random byte AXIS input
     input  wire        [            7:0] s_rand_axis_tdata,
     input  wire                          s_rand_axis_tvalid,
     output wire                          s_rand_axis_tready,
 
-    // Flags, levels, one bit per racer
+    //! Flags, levels, one bit per racer
     input  wire        [   N_RACERS-1:0] usable,
     input  wire        [   N_RACERS-1:0] health_fail,
     input  wire        [   N_RACERS-1:0] tune_fail,
     input  wire        [   N_RACERS-1:0] spread_warning,
     input  wire        [   N_RACERS-1:0] spread_fail,
-    input  wire        [   N_RACERS-1:0] cal_busy,      // Not finished yet
+    input  wire        [   N_RACERS-1:0] cal_busy,      //! Not finished yet
 
-    // Flags, levels
+    //! Flags, levels
     input  wire                          alarm,
 
-    // Trim codes in use, levels, one per racer
+    //! Trim codes in use, levels, one per racer
     input  wire        [ N_RACERS*4-1:0] trim_coarse,
     input  wire        [ N_RACERS*4-1:0] trim_medium,
     input  wire        [N_RACERS*16-1:0] trim_choice,
 
-    // Bytes to send AXIS output. Always the present value of the register
+    //! Bytes to send AXIS output. Always the present value of the register
     output wire        [            7:0] m_rd_axis_tdata,
     output wire                          m_rd_axis_tvalid,
     input  wire                          m_rd_axis_tready,
 
-    // Settings, levels that may change at any time
-    output wire        [            1:0] mode,          // IDLE, RUN, RAW, LAP
-    output wire        [            1:0] racer_sel,     // For RAW and LAP
+    //! Settings, levels that may change at any time
+    output wire        [            1:0] mode,          //! IDLE, RUN, RAW, LAP
+    output wire        [            1:0] racer_sel,     //! For RAW and LAP
     output wire                          auto_cal,
     output wire                          trim_dir,
     output wire        [   N_RACERS-1:0] enable,
@@ -78,19 +79,19 @@ module gp_i2c_regs #(
     output wire        [   N_RACERS-1:0] manual,
     output wire                          lock,
 
-    // IRQ pin, open drain: 1 pulls it low
+    //! IRQ pin, open drain: 1 pulls it low
     output wire                          irq_low,
 
-    // New trim code output, with one valid and ready per racer
+    //! New trim code output, with one valid and ready per racer
     output wire signed [            3:0] m_trim_coarse,
     output wire signed [            3:0] m_trim_medium,
     output wire        [           15:0] m_trim_choice,
     output wire        [   N_RACERS-1:0] m_trim_valid,
     input  wire        [   N_RACERS-1:0] m_trim_ready,
 
-    // Calibration request output. Always taken, so no ready
+    //! Calibration request output. Always taken, so no ready
     output wire        [   N_RACERS-1:0] m_cal_racers,
-    output wire                          m_cal_full,    // 0 = quick search
+    output wire                          m_cal_full,    //! 0 = quick search
     output wire                          m_cal_valid
 );
 
@@ -119,7 +120,7 @@ localparam [2:0] RACERS = N_RACERS;
 localparam [2:0] USABLE = MIN_USABLE;
 
 reg [4:0]   ptr_reg;
-reg         first_reg;      // The next written byte is the pointer
+reg         first_reg;      //! The next written byte is the pointer
 reg         active_last_reg;
 reg         underflow_reg;
 
@@ -135,14 +136,14 @@ reg                 lock_reg;
 reg [         3:0]  irq_reg;
 reg [         3:0]  irq_en_reg;
 
-reg [N_RACERS-1:0]  trim_valid_reg;     // Racer whose trim command waits
-reg [         1:0]  trim_part_reg;      // Which of the three registers it is
+reg [N_RACERS-1:0]  trim_valid_reg;     //! Racer whose trim command waits
+reg [         1:0]  trim_part_reg;      //! Which of the three registers it is
 reg [         7:0]  trim_byte_reg;
 reg [N_RACERS-1:0]  cal_racers_reg;
 reg                 cal_full_reg;
 reg                 cal_valid_reg;
 
-reg [N_RACERS-1:0]  health_last_reg;    // Flags one clock ago, to see events
+reg [N_RACERS-1:0]  health_last_reg;    //! Flags one clock ago, to see events
 reg [N_RACERS-1:0]  tune_last_reg;
 reg [N_RACERS-1:0]  warning_last_reg;
 reg [N_RACERS-1:0]  spread_last_reg;
@@ -157,7 +158,7 @@ wire        ptr_stays = ptr_reg == REG_DATA || ptr_reg == REG_END;
 /* ****************************************************************************
  * The selected racer, and the flags with one bit for each of four racers
  * ************************************************************************* */
-reg [N_RACERS-1:0]  sel_hot;    // 0 if the selected racer is not built
+reg [N_RACERS-1:0]  sel_hot;    //! 0 if the selected racer is not built
 reg [         3:0]  now_coarse;
 reg [         3:0]  now_medium;
 reg [        15:0]  now_choice;

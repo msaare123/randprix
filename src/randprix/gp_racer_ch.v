@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Racer channel
  * One racer channel: the ring, its trim and its control.
  *
  *   trim code --> gp_trim_dec --> racer --> gp_stop_det --> gp_race_ctrl
@@ -24,30 +25,30 @@ module gp_racer_ch (
     input  wire               clk,
     input  wire               rst_n,
 
-    // Settings, levels that may change at any time
-    input  wire               run,          // 0 discards the race
-    input  wire        [ 7:0] tmax,         // Timeout in units of 4 clocks
+    //! Settings, levels that may change at any time
+    input  wire               run,          //! 0 discards the race
+    input  wire        [ 7:0] tmax,         //! Timeout in units of 4 clocks
 
-    // New trim code input. Taken only while the ring is stopped
-    input  wire signed [ 3:0] s_coarse,     // -4 to 4
-    input  wire signed [ 3:0] s_medium,     // -3 to 3
-    input  wire        [15:0] s_choice,     // Half A in [7:0]
+    //! New trim code input. Taken only while the ring is stopped
+    input  wire signed [ 3:0] s_coarse,     //! -4 to 4
+    input  wire signed [ 3:0] s_medium,     //! -3 to 3
+    input  wire        [15:0] s_choice,     //! Half A in [7:0]
     input  wire               s_valid,
     output wire               s_ready,
 
-    // Trim code in use, a level
+    //! Trim code in use, a level
     output wire signed [ 3:0] trim_coarse,
     output wire signed [ 3:0] trim_medium,
     output wire        [15:0] trim_choice,
 
-    // Result output, one beat per race. After a timeout the rest is 0
+    //! Result output, one beat per race. After a timeout the rest is 0
     output wire        [13:0] m_laps,
     output wire               m_winner,
     output wire               m_timeout,
     output wire               m_valid,
     input  wire               m_ready,
 
-    // Debug: lap clock / 256, not synchronous to clk
+    //! Debug: lap clock / 256, not synchronous to clk
     output wire               mon
 );
 
@@ -72,7 +73,7 @@ assign trim_coarse  = coarse_reg;
 assign trim_medium  = medium_reg;
 assign trim_choice  = choice_reg;
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * gp_trim_dec: trim code to select bits
  * ************************************************************************* */
 wire [29:0] sel;
@@ -88,8 +89,9 @@ trim_dec_inst (
     .sel    (sel)
 );
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * racer: the ring and its lap counter, a macro
+ * @title Racer
  * ************************************************************************* */
 wire        start;
 wire        clr;
@@ -113,7 +115,7 @@ racer_inst (
 );
 /* verilator lint_on PINMISSING */
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * gp_stop_det: tells when the ring has stopped
  * ************************************************************************* */
 wire stopped;
@@ -133,7 +135,7 @@ stop_det_inst (
     .stopped        (stopped)
 );
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * gp_race_ctrl: clear, race, and hand over the result
  * ************************************************************************* */
 gp_race_ctrl

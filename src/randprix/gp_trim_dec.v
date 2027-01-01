@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Trim decoder
  * Turns a trim code into the 30 select bits of the racer.
  *
  *   sel[14:0]    half A: [3:0] coarse, [6:4] medium, [14:7] choice
@@ -22,12 +23,12 @@
 `default_nettype none
 
 module gp_trim_dec (
-    // Trim code, a level
-    input  wire signed [ 3:0] trim_coarse,      // -4 to 4
-    input  wire signed [ 3:0] trim_medium,      // -3 to 3
-    input  wire        [15:0] trim_choice,      // Half A in [7:0]
+    //! Trim code, a level
+    input  wire signed [ 3:0] trim_coarse,      //! -4 to 4
+    input  wire signed [ 3:0] trim_medium,      //! -3 to 3
+    input  wire        [15:0] trim_choice,      //! Half A in [7:0]
 
-    // To the racer
+    //! To the racer
     output wire        [29:0] sel
 );
 

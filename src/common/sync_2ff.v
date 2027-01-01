@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Synchroniser
  * Two-flop synchroniser: brings one signal from outside to clk.
  */
 
@@ -19,10 +20,10 @@ module sync_2ff #(
     input  wire clk,
     input  wire rst_n,
 
-    // Input, not synchronous to clk
+    //! Input, not synchronous to clk
     input  wire d,
 
-    // Output, two clocks later
+    //! Output, two clocks later
     output wire q
 );
 

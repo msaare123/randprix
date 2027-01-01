@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Health gate
  * Lets the random bits of one racer through while the racer is healthy.
  *
  *   CLOSED    after reset, close or a failure. Bits are neither tested nor sent
@@ -29,37 +30,37 @@
 `default_nettype none
 
 module gp_health_gate #(
-    // Limits for 0.5 bit of entropy per bit
-    parameter REPEAT_MAX     = 6'd61,       // Times in a row that fail
-    parameter PROPORTION_MAX = 10'd793      // Times in 1024 that fail
+    //! Limits for 0.5 bit of entropy per bit
+    parameter REPEAT_MAX     = 6'd61,       //! Times in a row that fail
+    parameter PROPORTION_MAX = 10'd793      //! Times in 1024 that fail
 )(
     input  wire clk,
     input  wire rst_n,
 
-    // Control, a level: 1 closes the gate, but is no failure
+    //! Control, a level: 1 closes the gate, but is no failure
     input  wire close,
 
-    // Verdict of a calibration. Always taken, so no ready
+    //! Verdict of a calibration. Always taken, so no ready
     input  wire s_accept,
     input  wire s_accept_valid,
 
-    // Spread check result input. Always taken, so no ready
+    //! Spread check result input. Always taken, so no ready
     input  wire s_spread_warning,
     input  wire s_spread_fail,
     input  wire s_spread_valid,
 
-    // Race result input, one beat per race
-    input  wire s_race_bit,         // The bit laps[1]
-    input  wire s_race_timeout,     // 1 = there is no bit
+    //! Race result input, one beat per race
+    input  wire s_race_bit,         //! The bit laps[1]
+    input  wire s_race_timeout,     //! 1 = there is no bit
     input  wire s_race_valid,
     output wire s_race_ready,
 
-    // Random bits AXIS output, 1 bit per beat. Withdrawn when the gate closes
+    //! Random bits AXIS output, 1 bit per beat. Withdrawn when the gate closes
     output wire m_axis_tdata,
     output wire m_axis_tvalid,
     input  wire m_axis_tready,
 
-    // State and flags, levels
+    //! State and flags, levels
     output wire open,
     output wire healthy,
     output wire health_fail,
@@ -73,12 +74,12 @@ localparam [1:0] STATE_TESTING = 2'd1;      // Counts the first 1024 bits
 localparam [1:0] STATE_OPEN    = 2'd2;
 
 reg [1:0]   state_reg;
-reg         last_reg;           // The bit before
-reg [5:0]   repeats_reg;        // Times in a row it has come, or a timeout
-reg [9:0]   position_reg;       // Bits of the window so far
-reg         first_reg;          // First bit of the window
-reg [9:0]   count_reg;          // Times it has come in the window
-reg         warned_reg;         // The last spread result was past the limit
+reg         last_reg;           //! The bit before
+reg [5:0]   repeats_reg;        //! Times in a row it has come, or a timeout
+reg [9:0]   position_reg;       //! Bits of the window so far
+reg         first_reg;          //! First bit of the window
+reg [9:0]   count_reg;          //! Times it has come in the window
+reg         warned_reg;         //! The last spread result was past the limit
 reg         failed_reg;
 reg         healthy_reg;
 reg         health_fail_reg;

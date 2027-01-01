@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Calibration control
  * Decides which racer is calibrated, and when. One at a time:
  *
  *   IDLE      the next racer is chosen
@@ -32,51 +33,51 @@
 `default_nettype none
 
 module gp_cal_ctrl #(
-    parameter N_RACERS = 2,         // 1 to 4
-    parameter ATTEMPTS = 2'd3       // Automatic calibrations per racer
+    parameter N_RACERS = 2,         //! 1 to 4
+    parameter ATTEMPTS = 2'd3       //! Automatic calibrations per racer
 )(
     input  wire                clk,
     input  wire                rst_n,
 
-    // Settings, levels
+    //! Settings, levels
     input  wire                auto_cal,
-    input  wire                lock,        // Its rise starts all again
+    input  wire                lock,        //! Its rise starts all again
     input  wire                inhibit,
     input  wire [N_RACERS-1:0] enable,
     input  wire [N_RACERS-1:0] manual,
 
-    // State of each racer, levels
+    //! State of each racer, levels
     input  wire [N_RACERS-1:0] open,
     input  wire [N_RACERS-1:0] health_fail,
     input  wire [N_RACERS-1:0] spread_fail,
     input  wire [N_RACERS-1:0] tune_fail,
 
-    // Calibration request input. Always taken, so no ready
+    //! Calibration request input. Always taken, so no ready
     input  wire [N_RACERS-1:0] s_racers,
-    input  wire                s_full,      // 0 = quick search
+    input  wire                s_full,      //! 0 = quick search
     input  wire                s_valid,
 
-    // Search request output. Withdrawn by cancel
+    //! Search request output. Withdrawn by cancel
     output wire                m_full,
     output wire                m_valid,
     input  wire                m_ready,
 
-    // Verdict of the search input. Always taken, so no ready
+    //! Verdict of the search input. Always taken, so no ready
     input  wire                s_verdict_pass,
     input  wire                s_verdict_valid,
 
-    // Verdict of the calibration output, always taken. A quick search that a
-    // full one follows gives none
+    //! Verdict of the calibration output, always taken. A quick search that a
+    //! full one follows gives none
     output wire                m_verdict_pass,
     output wire                m_verdict_valid,
 
-    // Control, levels
-    output wire [         1:0] racer,       // The one that is calibrated
-    output wire                busy,        // Its rings must run
-    output wire                cancel,      // 1 ends the search
-    output wire [N_RACERS-1:0] close,       // 1 closes a gate
+    //! Control, levels
+    output wire [         1:0] racer,       //! The one that is calibrated
+    output wire                busy,        //! Its rings must run
+    output wire                cancel,      //! 1 ends the search
+    output wire [N_RACERS-1:0] close,       //! 1 closes a gate
 
-    // Racers not finished yet, a level
+    //! Racers not finished yet, a level
     output wire [N_RACERS-1:0] cal_busy
 );
 
@@ -88,8 +89,8 @@ localparam [1:0] STATE_OPENING = 2'd3;
 reg [           1:0]    state_reg;
 reg [           1:0]    racer_reg;
 reg                     full_reg;
-reg                     auto_reg;       // Nobody has requested this one
-reg [  N_RACERS-1:0]    wanted_reg;     // Requested racers
+reg                     auto_reg;       //! Nobody has requested this one
+reg [  N_RACERS-1:0]    wanted_reg;     //! Requested racers
 reg [  N_RACERS-1:0]    wanted_full_reg;
 reg [  N_RACERS-1:0]    again_reg;
 reg [2*N_RACERS-1:0]    attempts_reg;
@@ -100,7 +101,7 @@ wire pause   = inhibit && auto_cal;
 
 reg [N_RACERS-1:0]  racer_hot;
 reg [N_RACERS-1:0]  has_attempt;
-reg [N_RACERS-1:0]  pick;       // The next racer, if there is one
+reg [N_RACERS-1:0]  pick;       //! The next racer, if there is one
 reg [         1:0]  pick_number;
 reg                 pick_full;
 

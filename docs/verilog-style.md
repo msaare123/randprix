@@ -23,7 +23,8 @@ Applies to `src/` and `macro/`. Each rule has a number and a way of checking it:
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Parity
  * Sends the parity of every ten input bits.
  *
  *   input     bits are taken one by one and XORed together
@@ -38,25 +39,25 @@ Applies to `src/` and `macro/`. Each rule has a number and a way of checking it:
 `default_nettype none
 
 module parity_ctr #(
-    parameter GROUP  = 4'd10,       // Input bits per parity bit
-    parameter INVERT = 1'b0         // 1 sends odd parity
+    parameter GROUP  = 4'd10,       //! Input bits per parity bit
+    parameter INVERT = 1'b0         //! 1 sends odd parity
 )(
     input  wire clk,
     input  wire rst_n,
 
-    // Bits AXIS input, 1 bit per beat
+    //! Bits AXIS input, 1 bit per beat
     input  wire s_axis_tdata,
     input  wire s_axis_tvalid,
     output wire s_axis_tready,
 
-    // Parity AXIS output, 1 bit per beat
+    //! Parity AXIS output, 1 bit per beat
     output wire m_axis_tdata,
     output wire m_axis_tvalid,
     input  wire m_axis_tready
 );
 
-reg [3:0]   cnt_reg;    // Bits of the group so far
-reg         par_reg;    // Their parity
+reg [3:0]   cnt_reg;    //! Bits of the group so far
+reg         par_reg;    //! Their parity
 reg         data_reg;
 reg         valid_reg;
 
@@ -134,12 +135,15 @@ endmodule
 | No. | Rule | Check |
 | --- | --- | --- |
 | C1 | Comments start with a capital letter, unless they start with a signal name | fmt |
-| C2 | The header says in plain words what the module does: a title line, then aligned `label  text` lines, and a small data flow sketch for larger modules | person |
+| C2 | The header is a `/*! */` comment. It says in plain words what the module does: `@title` with a short name for readers, a summary, then aligned `label  text` lines, and a small data flow sketch for larger modules | person |
 | C3 | Every group in a port list or instance has a one-line comment that says what it carries | person, instances by fmt |
 | C4 | Control ports say whether they are a pulse or a level, and when they may change | person |
 | C5 | Describe the code as it is. No history, plans or task numbers | person |
 | C6 | Short lines. Explain why, not what the code already says | person |
-| C7 | In a module that mostly instantiates, a `/* ****` divider with name and purpose stands above each instance | person |
+| C7 | In a module that mostly instantiates, a `/*! ***` divider with name and purpose stands above each instance | person |
+| C8 | `//!` and `/*! */` are documentation, which `rtldoc` turns into a web site: headers, parameters, ports, dividers of instances, and signals. `//` is only for readers of the code. `[name]` links to a module, or to a port or signal of the same module | person |
+
+`macro/racer/` has no `//!` yet, because any change there calls for a new layout of the racer. Add them with the next one.
 
 ## 5. Logic
 

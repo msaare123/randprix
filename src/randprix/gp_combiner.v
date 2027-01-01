@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Combiner
  * XORs the random bits of all open racers into one stream.
  *
  *   open      waits for one bit of every open racer, then takes them together
@@ -21,18 +22,18 @@
 `default_nettype none
 
 module gp_combiner #(
-    parameter N_RACERS   = 2,       // 1 to 4
-    parameter MIN_USABLE = 3'd1     // 1 to N_RACERS
+    parameter N_RACERS   = 2,       //! 1 to 4
+    parameter MIN_USABLE = 3'd1     //! 1 to N_RACERS
 )(
-    // Racers that take part, a level per racer
+    //! Racers that take part, a level per racer
     input  wire [N_RACERS-1:0] open,
 
-    // Random bits AXIS inputs, one stream per racer
+    //! Random bits AXIS inputs, one stream per racer
     input  wire [N_RACERS-1:0] s_axis_tdata,
     input  wire [N_RACERS-1:0] s_axis_tvalid,
     output wire [N_RACERS-1:0] s_axis_tready,
 
-    // Random bits AXIS output, 1 bit per beat. The receiver takes every bit
+    //! Random bits AXIS output, 1 bit per beat. The receiver takes every bit
     output wire                m_axis_tdata,
     output wire                m_axis_tvalid
 );

@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Ascon cipher
  * Complete Ascon-AEAD128 and Ascon-XOF128 of NIST SP 800-232 around
- * pd_ascon_perm.
+ * [pd_ascon_perm].
  * It adds start values, key, padding, tag and erasing. All streams carry one
  * bit per beat, the lowest bit of the first byte first.
  *
@@ -35,36 +36,36 @@
 `default_nettype none
 
 module pd_ascon #(
-    parameter GROUP = 4     // Bits per spare latch, see latch_shift
+    parameter GROUP = 4     //! Bits per spare latch, see [latch_shift]
 )(
     input  wire           clk,
     input  wire           rst_n,
 
-    // Start, taken when idle
-    input  wire [    1:0] s_cmd_op,         // CMD_* below
+    //! Start, taken when idle
+    input  wire [    1:0] s_cmd_op,         //! CMD_* below
     input  wire           s_cmd_valid,
-    input  wire           s_xof_out,        // Level: XOF output goes out
-    output wire           s_cmd_ready,      // Also the idle flag
+    input  wire           s_xof_out,        //! Level: XOF output goes out
+    output wire           s_cmd_ready,      //! Also the idle flag
 
-    // Stop. Waits for a permutation, and until the slot is back in its place
+    //! Stop. Waits for a permutation, and until the slot is back in its place
     input  wire           s_stop_valid,
     output wire           s_stop_ready,
 
-    // Data bits
+    //! Data bits
     input  wire           s_data_bit,
-    input  wire           s_data_end,       // Closes the part, carries no bit
-    input  wire           s_data_look,      // Only while can_look
-    input  wire           s_data_key,       // XOF: bits from the slot
+    input  wire           s_data_end,       //! Closes the part, carries no bit
+    input  wire           s_data_look,      //! Only while can_look
+    input  wire           s_data_key,       //! XOF: bits from the slot
     input  wire           s_data_valid,
     output wire           s_data_ready,
 
-    // Text, keystream, tag or XOF, never bits for the slot. Valid lasts one
-    // clock. Ready asks for a bit, and may only fall after one
+    //! Text, keystream, tag or XOF, never bits for the slot. Valid lasts one
+    //! clock. Ready asks for a bit, and may only fall after one
     output wire           m_data_bit,
     output wire           m_data_valid,
     input  wire           m_data_ready,
 
-    // Key slot, straight to a latch_shift
+    //! Key slot, straight to a [latch_shift]
     output wire           slot_copy,
     output wire [GROUP:1] slot_move,
     output wire           slot_d,
@@ -72,15 +73,15 @@ module pd_ascon #(
     input  wire           slot_old,
     /* verilator lint_on UNOPTFLAT */
 
-    // State, levels
-    output wire [    1:0] op,               // CMD_FILL after a stop
-    output wire           need_data,        // Waits for data, or next
-    output wire           in_part,          // Data that an end beat closes
+    //! State, levels
+    output wire [    1:0] op,               //! CMD_FILL after a stop
+    output wire           need_data,        //! Waits for data, or next
+    output wire           in_part,          //! Data that an end beat closes
     output wire           can_look,
-    output wire           filling,          // New bits go into the slot
-    output wire           busy,             // A permutation runs or comes next
-    output wire           turn,             // 1 for one clock after each block
-    output wire           tag_ok            // Idle after a tag that was right
+    output wire           filling,          //! New bits go into the slot
+    output wire           busy,             //! A permutation runs or comes next
+    output wire           turn,             //! 1 for one clock after each block
+    output wire           tag_ok            //! Idle after a tag that was right
 );
 
 localparam [1:0]
@@ -120,10 +121,10 @@ localparam [63:0]
 reg [3:0]   state_reg;
 reg [1:0]   op_reg;
 reg [2:0]   row_reg;
-reg         perm_reg;       // A permutation comes before the next bit
-reg         fill_reg;       // The part is closed, zeros fill the block
-reg         look_reg;       // This turn over the block is a look
-reg         wrong_reg;      // A bit of the tag was wrong
+reg         perm_reg;       //! A permutation comes before the next bit
+reg         fill_reg;       //! The part is closed, zeros fill the block
+reg         look_reg;       //! This turn over the block is a look
+reg         wrong_reg;      //! A bit of the tag was wrong
 
 wire xof = op_reg == CMD_XOF;
 wire dec = op_reg == CMD_DEC;
@@ -135,7 +136,7 @@ wire in_tag     = state_reg == STATE_TAG;
 wire in_squeeze = state_reg == STATE_SQUEEZE;
 wire in_erase   = state_reg == STATE_ERASE;
 
-wire [5:0] index;       // Position in the row, counted by the core
+wire [5:0] index;       //! Position in the row, counted by the core
 
 wire stop = s_stop_valid;
 
@@ -185,7 +186,7 @@ wire word_valid = stop ? use_key :
 wire            perm_ready;
 wire            perm_busy;
 wire            word_ready;
-wire            mixed;      // Old bit of the row XOR the new one
+wire            mixed;      //! Old bit of the row XOR the new one
 wire [GROUP:1]  word_move;
 
 wire skip_ad = no_ad && s_data_valid && !stop;

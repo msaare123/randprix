@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Randprix
  * Top level: the pins, the shared I2C slave, the random number generator and
  * the crypto device Paddock.
  *
@@ -25,24 +26,25 @@
 `default_nettype none
 
 module tt_um_msaare123_randprix #(
-    parameter N_RACERS = 2      // 1 to 4
+    parameter N_RACERS = 2      //! 1 to 4
 )(
     input  wire       clk,
     input  wire       rst_n,
-    input  wire       ena,      // Always 1 while the design is powered
+    input  wire       ena,      //! Always 1 while the design is powered
 
-    // Dedicated pins
+    //! Dedicated pins
     input  wire [7:0] ui_in,
     output wire [7:0] uo_out,
 
-    // Bidirectional pins
+    //! Bidirectional pins
     input  wire [7:0] uio_in,
     output wire [7:0] uio_out,
-    output wire [7:0] uio_oe    // 1 drives the pin
+    output wire [7:0] uio_oe    //! 1 drives the pin
 );
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * sync_2ff: reset starts at once, and ends on clk
+ * @title Reset synchroniser
  * ************************************************************************* */
 wire rst_sync_n;
 
@@ -58,8 +60,9 @@ sync_rst_inst (
     .q      (rst_sync_n)
 );
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * sync_2ff: inhibit pin to clk
+ * @title Inhibit synchroniser
  * ************************************************************************* */
 wire inhibit;
 
@@ -75,7 +78,7 @@ sync_inhibit_inst (
     .q      (inhibit)
 );
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * i2c_slave: the bus, shared by all devices on the chip
  * ************************************************************************* */
 localparam N_DEV = 2;
@@ -84,7 +87,7 @@ localparam [9:0] ADDR_HIGH = 10'b01011_01010;
 
 wire sda_low;
 
-// Device 0 is the generator, device 1 is Paddock
+//! Device 0 is the generator, device 1 is Paddock
 wire [  N_DEV-1:0]  active;
 wire [N_DEV*8-1:0]  wr_data;
 wire [  N_DEV-1:0]  wr_valid;
@@ -124,7 +127,7 @@ i2c_slave #(
     .m_axis_tready  (wr_ready)
 );
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * gp_trng_core: the random number generator
  * ************************************************************************* */
 wire                irq_low;
@@ -175,7 +178,7 @@ gp_trng_core #(
     .mon                (mon)
 );
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * pd_core: Paddock, the crypto device
  * ************************************************************************* */
 wire crypto_irq_low;

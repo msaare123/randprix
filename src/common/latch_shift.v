@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Latch shift register
  * Shift register made of latches, a third smaller than one of flip-flops. It
  * needs no delay cells for hold time, because a latch only opens when the one
  * before it has closed.
@@ -28,21 +29,21 @@
 
 module latch_shift #(
     parameter WIDTH = 64,
-    parameter GROUP = 4         // Bits per spare latch
+    parameter GROUP = 4         //! Bits per spare latch
 )(
     input  wire             clk,
     input  wire             rst_n,
 
-    // Phases. copy is phase 0, a gated clock that all registers share. It
-    // does no harm to one that stands still. move asks for phases 1 to GROUP
+    //! Phases. copy is phase 0, a gated clock that all registers share. It
+    //! does no harm to one that stands still. move asks for phases 1 to GROUP
     input  wire             copy,
     input  wire [  GROUP:1] move,
 
-    // New highest bit, still while the last phase happens
+    //! New highest bit, still while the last phase happens
     input  wire             d,
 
-    // All bits as they were before the shift, only while the last phase
-    // happens. Bit 0 already from phase 1 on
+    //! All bits as they were before the shift, only while the last phase
+    //! happens. Bit 0 already from phase 1 on
     /* verilator lint_off UNOPTFLAT */  // Neighbours never open together
     output wire [WIDTH-1:0] old
     /* verilator lint_on UNOPTFLAT */

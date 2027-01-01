@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Clock gate
  * Clock gate: the one place where a gated clock is made.
  *
  *   en     in one clock, taken while clk is low
@@ -19,10 +20,10 @@
 module clock_gate (
     input  wire clk,
 
-    // A level, may change after every rising edge
+    //! A level, may change after every rising edge
     input  wire en,
 
-    // Gated clock
+    //! Gated clock
     output wire gclk
 );
 
@@ -41,7 +42,7 @@ module clock_gate (
 
 `else
 
-reg en_held;    // Holds still while clk is high
+reg en_held;    //! Holds still while clk is high
 
 /* verilator lint_off LATCH */  // The library cell holds this latch as well
 always @* begin

@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Raw sampler
  * Sends samples without gaps to the shift register, for RAW and LAP mode.
  *
  *   RAW    laps[1] of every race, and nothing for a timeout
@@ -23,24 +24,24 @@ module gp_sampler (
     input  wire        clk,
     input  wire        rst_n,
 
-    // Control, levels
-    input  wire        clear,       // 1 drops results, restarts the record
-    input  wire        sel_lap,     // 1 = LAP. Change only with clear
-    input  wire        hold,        // 1 while a byte waits for I2C
+    //! Control, levels
+    input  wire        clear,       //! 1 drops results, restarts the record
+    input  wire        sel_lap,     //! 1 = LAP. Change only with clear
+    input  wire        hold,        //! 1 while a byte waits for I2C
 
-    // Race result input, one beat per race
+    //! Race result input, one beat per race
     input  wire [13:0] s_laps,
     input  wire        s_winner,
     input  wire        s_timeout,
     input  wire        s_valid,
     output wire        s_ready,
 
-    // Random bits AXIS output, 1 bit per beat. The receiver takes every bit
+    //! Random bits AXIS output, 1 bit per beat. The receiver takes every bit
     output wire        m_axis_tdata,
     output wire        m_axis_tvalid
 );
 
-reg [3:0] index_reg;    // Bits of the record already sent
+reg [3:0] index_reg;    //! Bits of the record already sent
 
 wire [15:0] record = {s_timeout, s_winner, s_laps};
 wire        send   = !clear && !hold;

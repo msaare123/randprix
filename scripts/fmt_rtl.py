@@ -360,7 +360,7 @@ def capitalise(text):
     out, prev = [], False
     for l in text.split('\n'):
         whole = l.lstrip().startswith('//')
-        out.append(l if whole and prev else re.sub(r'(//\s*)([a-z]\w*)(.?.?.?)', cap, l))
+        out.append(l if whole and prev else re.sub(r'(//!?\s*)([a-z]\w*)(.?.?.?)', cap, l))
         prev = whole
     text = '\n'.join(out)
     return re.sub(r'(?m)^( \* - )([a-z]\w*)(.?.?.?)', cap, text)

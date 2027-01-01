@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Random byte
  * Holds the 8 newest random bits for I2C. No bit is ever read twice.
  *
  *   bits    always flow: a new one pushes out the oldest, read or not
@@ -21,22 +22,22 @@ module gp_shift_reg (
     input  wire       clk,
     input  wire       rst_n,
 
-    // Control, a level
-    input  wire       clear,            // 1 holds the count at 0
+    //! Control, a level
+    input  wire       clear,            //! 1 holds the count at 0
 
-    // Random bits AXIS input, 1 bit per beat. Always taken, so no tready
+    //! Random bits AXIS input, 1 bit per beat. Always taken, so no tready
     input  wire       s_axis_tdata,
     input  wire       s_axis_tvalid,
 
-    // Random byte AXIS output, oldest bit on top. It follows the newest
-    // bits until it is taken, and is withdrawn by clear
+    //! Random byte AXIS output, oldest bit on top. It follows the newest
+    //! bits until it is taken, and is withdrawn by clear
     output wire [7:0] m_axis_tdata,
-    output wire       m_axis_tvalid,    // Also the data valid flag
+    output wire       m_axis_tvalid,    //! Also the data valid flag
     input  wire       m_axis_tready
 );
 
 reg [7:0]   data_reg;
-reg [3:0]   count_reg;      // Bits since the last read. Stops at 8: bit 3
+reg [3:0]   count_reg;      //! Bits since the last read. Stops at 8: bit 3
 
 wire take = m_axis_tvalid && m_axis_tready;
 

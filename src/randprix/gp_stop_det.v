@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Stop detector
  * Finds out when the ring has stopped, from the lowest bits of its lap count.
  *
  *   sample    they pass through two registers, together with start
@@ -28,19 +29,19 @@ module gp_stop_det (
     input  wire       clk,
     input  wire       rst_n,
 
-    // Control, a level: 1 during a race
+    //! Control, a level: 1 during a race
     input  wire       start,
 
-    // Lowest bits of the lap count, not synchronous to clk
+    //! Lowest bits of the lap count, not synchronous to clk
     input  wire [4:0] laps_async,
 
-    // Level. Goes back to 0 two clocks after start
+    //! Level. Goes back to 0 two clocks after start
     output wire       stopped
 );
 
-reg [5:0]   a_reg;          // Newest sample: start, laps
-reg [5:0]   b_reg;          // The one before
-reg [1:0]   equal_reg;      // Equal neighbours in a row, stops at 3
+reg [5:0]   a_reg;          //! Newest sample: start, laps
+reg [5:0]   b_reg;          //! The one before
+reg [1:0]   equal_reg;      //! Equal neighbours in a row, stops at 3
 
 always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin

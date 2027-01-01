@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Ascon permutation
  * Ascon state and permutation of NIST SP 800-232, made as small as possible:
  * everything moves one bit at a time.
  *
@@ -36,33 +37,33 @@
 `default_nettype none
 
 module pd_ascon_perm #(
-    parameter GROUP = 4     // Bits per spare latch, see latch_shift
+    parameter GROUP = 4     //! Bits per spare latch, see [latch_shift]
 )(
     input  wire           clk,
     input  wire           rst_n,
 
-    // Permutation command. Ready again means that it has finished
-    input  wire           s_perm_long,      // 1 = 12 rounds, 0 = 8 rounds
+    //! Permutation command. Ready again means that it has finished
+    input  wire           s_perm_long,      //! 1 = 12 rounds, 0 = 8 rounds
     input  wire           s_perm_valid,
     output wire           s_perm_ready,
 
-    // Word bits, one per beat. A permutation goes first
-    input  wire [    2:0] s_word_row,       // 0 to 4. 5 to 7: delay lines
-    input  wire           s_word_load,      // 1 = replace the bit, 0 = XOR
+    //! Word bits, one per beat. A permutation goes first
+    input  wire [    2:0] s_word_row,       //! 0 to 4. 5 to 7: delay lines
+    input  wire           s_word_load,      //! 1 = replace the bit, 0 = XOR
     input  wire           s_word_bit,
     input  wire           s_word_valid,
     output wire           s_word_ready,
 
-    // Old bit of the row XOR the new one, while s_word_ready is 1, and its
-    // position
+    //! Old bit of the row XOR the new one, while s_word_ready is 1, and its
+    //! position
     output wire           m_word_mixed,
     output wire [    5:0] m_word_index,
 
-    // Phases of the word beats for more registers of latch_shift outside
+    //! Phases of the word beats for more registers of [latch_shift] outside
     output wire           copy,
     output wire [GROUP:1] m_word_move,
 
-    // Level: a permutation runs
+    //! Level: a permutation runs
     output wire           busy
 );
 
@@ -85,10 +86,10 @@ localparam [2:0]
 localparam [3:0] ROUND_LAST = 4'd11;
 
 reg [PHASE_BITS-1:0]    phase_reg;
-reg                     busy_reg;       // A permutation runs
+reg                     busy_reg;       //! A permutation runs
 reg [           2:0]    pass_reg;
-reg [           7:0]    shift_reg;      // Shifts of this pass or word so far
-reg [           3:0]    round_reg;      // 0 to 11, eight rounds start at 4
+reg [           7:0]    shift_reg;      //! Shifts of this pass or word so far
+reg [           3:0]    round_reg;      //! 0 to 11, eight rounds start at 4
 
 wire word_start = s_word_valid && !s_perm_valid;
 
@@ -118,11 +119,11 @@ clock_gate copy_gate_inst (
     .gclk   (copy)
 );
 
-wire [GROUP:1] move;    // Phase 1 to GROUP
+wire [GROUP:1] move;    //! Phase 1 to GROUP
 
-wire [ 4:0] row_in;     // New bit 63 of each row
+wire [ 4:0] row_in;     //! New bit 63 of each row
 wire [ 4:0] row_moves;
-wire [63:0] x[0:4];     // The rows as they were before the shift
+wire [63:0] x[0:4];     //! The rows as they were before the shift
 
 genvar i;
 

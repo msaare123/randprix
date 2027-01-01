@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title I2C bus
  * I2C slave: the bus protocol only. It knows nothing about registers.
  *
  * One bus can serve several devices, each with its own address and its own byte
@@ -32,45 +33,46 @@
 module i2c_slave #(
     parameter N_DEV     = 1,
 
-    // Upper five address bits of each device, device 0 lowest. All different
+    //! Upper five address bits of each device, device 0 lowest. All different
     parameter ADDR_HIGH = 5'b01010
 )(
     input  wire               clk,
     input  wire               rst_n,
 
-    // Lower address bits of all devices, a level. May change only while the bus
-    // is idle
+    //! Lower address bits of all devices, a level. May change only while the
+    //! bus is idle
     input  wire [        1:0] addr_low,
 
-    // Bus pins, not synchronous to clk
+    //! Bus pins, not synchronous to clk
     input  wire               scl,
     input  wire               sda,
 
-    // Bytes to send AXIS inputs, one per device, 1 byte per beat. Taken after
-    // each ACK
+    //! Bytes to send AXIS inputs, one per device, 1 byte per beat. Taken after
+    //! each ACK
     input  wire [N_DEV*8-1:0] s_axis_tdata,
     input  wire [  N_DEV-1:0] s_axis_tvalid,
     output wire [  N_DEV-1:0] s_axis_tready,
 
-    // SDA, open drain: 1 pulls it low
+    //! SDA, open drain: 1 pulls it low
     output wire               sda_low,
 
-    // One level per device: 1 from its address to the end of the transfer. It
-    // is 0 before every address, also after a repeated START
+    //! One level per device: 1 from its address to the end of the transfer. It
+    //! is 0 before every address, also after a repeated START
     output wire [  N_DEV-1:0] active,
 
-    // Written bytes AXIS outputs, one per device, 1 byte per beat
+    //! Written bytes AXIS outputs, one per device, 1 byte per beat
     output wire [N_DEV*8-1:0] m_axis_tdata,
     output wire [  N_DEV-1:0] m_axis_tvalid,
     input  wire [  N_DEV-1:0] m_axis_tready
 );
 
-/* ****************************************************************************
+/*! ***************************************************************************
  * sync_2ff: SCL and SDA to clk. An idle bus is 1
  * ************************************************************************* */
 wire scl_sync;
 wire sda_sync;
 
+//! @title SCL synchroniser
 sync_2ff #(
     .RESET_VALUE    (1'b1)
 ) sync_scl_inst (
@@ -84,6 +86,7 @@ sync_2ff #(
     .q              (scl_sync)
 );
 
+//! @title SDA synchroniser
 sync_2ff #(
     .RESET_VALUE    (1'b1)
 ) sync_sda_inst (
@@ -105,23 +108,23 @@ localparam [2:0] STATE_LOAD     = 3'd4;     // ACK seen, the next byte is due
 localparam [2:0] STATE_READ     = 3'd5;     // A byte goes out
 localparam [2:0] STATE_HOST_ACK = 3'd6;     // The host answers
 
-reg [2:0]   scl_old_reg;        // Last three samples
+reg [2:0]   scl_old_reg;        //! Last three samples
 reg [2:0]   sda_old_reg;
-reg         scl_reg;            // After the filter
+reg         scl_reg;            //! After the filter
 reg         sda_reg;
 reg         scl_last_reg;
-reg [3:0]   hold_reg;           // Clocks since SCL fell, stops at 15
-reg [2:0]   sda_late_reg;       // Two clocks later, and one more to see edges
+reg [3:0]   hold_reg;           //! Clocks since SCL fell, stops at 15
+reg [2:0]   sda_late_reg;       //! Two clocks later, and one more to see edges
 
 reg [      2:0] state_reg;
-reg [      3:0] cnt_reg;        // Bits of this byte, 0 to 8
-reg [      7:0] shift_reg;      // Byte coming in or going out
-reg             read_reg;       // Direction bit: 1 = the host reads
-reg             load_reg;       // Next byte to send is still missing
+reg [      3:0] cnt_reg;        //! Bits of this byte, 0 to 8
+reg [      7:0] shift_reg;      //! Byte coming in or going out
+reg             read_reg;       //! Direction bit: 1 = the host reads
+reg             load_reg;       //! Next byte to send is still missing
 reg             valid_reg;
 reg             low_reg;
 reg             active_reg;
-reg [N_DEV-1:0] dev_reg;        // Device of this transfer, one-hot
+reg [N_DEV-1:0] dev_reg;        //! Device of this transfer, one-hot
 
 // A level counts after 80 ns, so spikes up to 50 ns are ignored
 wire scl_high = &{scl_old_reg, scl_sync};
@@ -130,13 +133,13 @@ wire sda_high = &{sda_old_reg, sda_sync};
 wire sda_zero = ~|{sda_old_reg, sda_sync};
 
 wire scl_rise = scl_reg && !scl_last_reg;
-wire scl_fall = hold_reg == 4'd10;      // After the hold time
+wire scl_fall = hold_reg == 4'd10;      //! After the hold time
 wire sda_bit  = sda_late_reg[1];
 wire start    = scl_reg && scl_last_reg && sda_late_reg[2] && !sda_bit;
 wire stop     = scl_reg && scl_last_reg && !sda_late_reg[2] && sda_bit;
 wire byte_end = cnt_reg == 4'd8;
 
-wire [N_DEV-1:0] match;     // The address that has come in
+wire [N_DEV-1:0] match;     //! The address that has come in
 
 genvar d;
 
@@ -146,7 +149,7 @@ for (d = 0; d < N_DEV; d = d + 1) begin : g_dev
 end
 endgenerate
 
-reg [7:0] send_data;    // From the device of this transfer
+reg [7:0] send_data;    //! From the device of this transfer
 integer i;
 
 always @* begin

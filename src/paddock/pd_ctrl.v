@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
+/*!
+ * @title Registers and control
  * Registers and control of the crypto device, between the byte streams of
- * i2c_slave and pd_ascon.
+ * [i2c_slave] and [pd_ascon].
  *
  *   written   the first byte of a transfer is the pointer, the rest are data
  *   pointer   two bits, and it stays where it is
@@ -43,52 +44,52 @@ module pd_ctrl (
     input  wire       clk,
     input  wire       rst_n,
 
-    // Transfer in progress, a level from i2c_slave
+    //! Transfer in progress, a level from [i2c_slave]
     input  wire       active,
 
-    // Written bytes AXIS input. Always taken, so no tready
+    //! Written bytes AXIS input. Always taken, so no tready
     input  wire [7:0] s_wr_axis_tdata,
     input  wire       s_wr_axis_tvalid,
 
-    // Bytes to send AXIS output. Always the present value of the register
+    //! Bytes to send AXIS output. Always the present value of the register
     output wire [7:0] m_rd_axis_tdata,
     output wire       m_rd_axis_tvalid,
     input  wire       m_rd_axis_tready,
 
-    // Random bits AXIS input, 1 bit per beat
+    //! Random bits AXIS input, 1 bit per beat
     input  wire       s_rand_axis_tdata,
     input  wire       s_rand_axis_tvalid,
     output wire       s_rand_axis_tready,
-    input  wire       alarm,            // Level: too few healthy racers
+    input  wire       alarm,            //! Level: too few healthy racers
 
-    // IRQ pin, open drain: 1 pulls it low
+    //! IRQ pin, open drain: 1 pulls it low
     output wire       irq_low,
 
-    // Start and stop of pd_ascon
+    //! Start and stop of [pd_ascon]
     output wire [1:0] m_cmd_op,
     output wire       m_cmd_valid,
-    input  wire       m_cmd_ready,      // Also its idle flag
-    output wire       m_xof_out,        // Level: the XOF is for the host
+    input  wire       m_cmd_ready,      //! Also its idle flag
+    output wire       m_xof_out,        //! Level: the XOF is for the host
     output wire       m_stop_valid,
     input  wire       m_stop_ready,
 
-    // Data bits to pd_ascon
+    //! Data bits to [pd_ascon]
     output wire       m_data_bit,
     output wire       m_data_end,
     output wire       m_data_look,
-    output wire       m_data_key,       // The bits come from the slot
+    output wire       m_data_key,       //! The bits come from the slot
     output wire       m_data_valid,
     input  wire       m_data_ready,
 
-    // Text, keystream or tag from pd_ascon
+    //! Text, keystream or tag from [pd_ascon]
     input  wire       s_data_bit,
     input  wire       s_data_valid,
     output wire       s_data_ready,
 
-    // Slot in use, a level
+    //! Slot in use, a level
     output wire       slot,
 
-    // State of pd_ascon, see there
+    //! State of [pd_ascon], see there
     input  wire [1:0] op,
     input  wire       need_data,
     input  wire       in_part,
@@ -140,20 +141,20 @@ localparam [4:0]
     TURN_STREAM      = 5'd30;
 
 reg [1:0]   ptr_reg;
-reg         first_reg;      // The next written byte is the pointer
+reg         first_reg;      //! The next written byte is the pointer
 reg [7:0]   byte_reg;
-reg [2:0]   cnt_reg;        // Bits of byte_reg fed or collected so far
+reg [2:0]   cnt_reg;        //! Bits of byte_reg fed or collected so far
 reg [1:0]   state_reg;
 reg [4:0]   turn_reg;
-reg         end_reg;        // An end beat waits
-reg         stop_reg;       // A stop waits
-reg         other_reg;      // The fill is ZERO, or the XOF is DERIVE
-reg         stream_reg;     // The XOF is for the host, block after block
-reg         slot_reg;       // Slot of the operation, the new one in DERIVE
-reg [1:0]   full_reg;       // The slot holds a key
-reg [1:0]   parent_reg;     // The key is, or will be, a parent
-reg         refused_reg;    // The last start was not allowed
-reg         irq_en_reg;     // The operation uses the IRQ
+reg         end_reg;        //! An end beat waits
+reg         stop_reg;       //! A stop waits
+reg         other_reg;      //! The fill is ZERO, or the XOF is DERIVE
+reg         stream_reg;     //! The XOF is for the host, block after block
+reg         slot_reg;       //! Slot of the operation, the new one in DERIVE
+reg [1:0]   full_reg;       //! The slot holds a key
+reg [1:0]   parent_reg;     //! The key is, or will be, a parent
+reg         refused_reg;    //! The last start was not allowed
+reg         irq_en_reg;     //! The operation uses the IRQ
 reg         irq_reg;
 
 // Between two blocks of the stream only the core is idle
