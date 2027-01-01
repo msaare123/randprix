@@ -28,9 +28,6 @@ jobs:
       - name: Run tests
         run: make test top
 
-      - name: Test all official Ascon vectors
-        run: make test vectors
-
       - name: Test Summary
         uses: test-summary/action@v2.6
         with:

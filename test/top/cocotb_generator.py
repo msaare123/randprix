@@ -4,7 +4,7 @@
 import cocotb
 from cocotb.triggers import FallingEdge, Timer
 
-from chip import ALARM_PIN, DEBUG_PINS, INHIBIT, READY_PIN, Chip, irq_pins, quick_racer
+from chip import ALARM_PIN, DEBUG_PINS, INHIBIT, READY_PIN, Chip, irq_low, quick_racer
 from i2c_host import Nack
 from model.mock_ring import Racer
 from trng_regs import ADDRESS, ID_VALUE, TMAX_RESET, Ctrl, Irq, Mode, Reg, Status, select, usable
@@ -114,7 +114,7 @@ async def health(dut):
         await Timer(20, "us")
     status = (await chip.read(Reg.STATUS))[0]
     assert await chip.read(Reg.TRIM_STEP, 3) == [0, 0, 0]
-    assert status & ~int(Status.VALID) == usable(1 << racer) and irq_pins(dut) == 0 and dut.uo_out.value[ALARM_PIN] == 0
+    assert status & ~int(Status.VALID) == usable(1 << racer) and irq_low(dut) == 0 and dut.uo_out.value[ALARM_PIN] == 0
     # Random bytes at 400 kHz, one per 8 races
     data = await chip.read(Reg.DATA, 24)
     assert len(set(data)) > 12 and (await chip.read(Reg.STATUS))[0] == usable(1 << racer) | Status.VALID

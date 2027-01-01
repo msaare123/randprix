@@ -31,7 +31,7 @@ class Bench:
     async def start(self, *racers):
         dut = self.dut
         dut.rst_n.value = 0
-        for name in ("inhibit", "active", "s_wr_axis_tvalid", "m_rd_axis_tready", "m_rand_axis_tready"):
+        for name in ("inhibit", "active", "s_wr_axis_tvalid", "m_rd_axis_tready"):
             getattr(dut, name).value = 0
         cocotb.start_soon(Clock(dut.clk, 20, "ns").start())
         for i, channel in enumerate(self.channels):

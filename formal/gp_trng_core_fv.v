@@ -22,8 +22,7 @@ module gp_trng_core_fv #
     input wire          active,
     input wire [   7:0] s_wr_axis_tdata,
     input wire          s_wr_axis_tvalid,
-    input wire          m_rd_axis_tready,
-    input wire          m_rand_axis_tready
+    input wire          m_rd_axis_tready
 );
 
 reg rst_n = 1'b0;
@@ -39,8 +38,7 @@ gp_trng_core #(
     .active             (active),
     .s_wr_axis_tdata    (s_wr_axis_tdata),
     .s_wr_axis_tvalid   (s_wr_axis_tvalid),
-    .m_rd_axis_tready   (m_rd_axis_tready),
-    .m_rand_axis_tready (m_rand_axis_tready)
+    .m_rd_axis_tready   (m_rd_axis_tready)
 );
 
 localparam [1:0] SEARCH = 2'd2;

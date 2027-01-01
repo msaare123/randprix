@@ -1,15 +1,8 @@
 {
   "//": "Settings of this chip. scripts/config.py puts them on top of config_tt.json, the template of Tiny Tapeout, and writes config.json. Paths are relative to src/.",
 
-  "//": "Paddock fills the chip to about 84%, too much for the 60 of the template. With 86 the cells stand so close that the delay cells, which come later, find no place",
-  "PL_TARGET_DENSITY_PCT": 78,
-
   "//": "Every gated clock gets its own clock tree. The default root, a buf_16, would make these many small trees much larger",
   "CTS_ROOT_BUFFER": "sg13cmos5l_buf_4",
-
-  "//": "The latches of Paddock need their own timing rules, for the layout and for the final check",
-  "PNR_SDC_FILE": "dir::latches.sdc",
-  "SIGNOFF_SDC_FILE": "dir::latches.sdc",
 
   "//": "Small instead of fast: at 50 MHz there is time to spare. Registers of 8 bits or more that share an enable get one clock gate instead of a mux per bit.",
   "SYNTH_STRATEGY": "AREA 0",

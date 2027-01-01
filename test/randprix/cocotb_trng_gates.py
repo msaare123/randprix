@@ -36,7 +36,6 @@ class Shadow:
         self.gates = [HealthGate() for _ in range(bench.n)]
         self.blocks = [self.dut.g_gate[i].health_gate_inst for i in range(bench.n)]
         self.reg, self.mixed = ShiftReg(), []       # Bits that the combiner must send
-        self.taken = []             # Those that another device took
         self.min_usable = int(self.dut.MIN_USABLE.value)
         self.results = []           # (racer, for the tuner, result)
         self.tuner, self.searches = Tuner(), []     # (racer, full, measurements, verdict)
@@ -78,12 +77,7 @@ class Shadow:
             assert valid and dut.mix_data.value == data
             await Timer(1, "ns")            # A read in the same clock comes first
             self.mixed.append(data)
-            # Another device takes a bit, or DATA gets it, never both
-            assert dut.m_rand_axis_tvalid.value and dut.m_rand_axis_tdata.value == data
-            if dut.m_rand_axis_tready.value:
-                self.taken.append(data)
-            else:
-                self.reg.push(data)
+            self.reg.push(data)
 
     async def _closes(self, i):
         while True:
@@ -385,36 +379,6 @@ async def output_of_run(dut):
     await bench.write(Reg.CTRL, LAP)
     await ClockCycles(dut.clk, 1000)
     assert len(shadow.mixed) == sent and dut.ready.value == 1
-
-
-@cocotb.test(timeout_time=10, timeout_unit="ms")
-async def output_shared_with_another_device(dut):
-    """DATA is right although bits are taken away, and it gets none of them."""
-    bench, rng = Quick(dut), random.Random(2)
-    await bench.start(1100)
-    shadow = Shadow(bench)
-    await bench.write(Reg.CTRL, RUN)
-    for racer in range(bench.n):
-        await shadow.open(racer)
-
-    async def device():
-        while True:
-            for _ in range(rng.randrange(1, 3000)):
-                await RisingEdge(dut.clk)
-            dut.m_rand_axis_tready.value = rng.getrandbits(1)
-
-    task = cocotb.start_soon(device())
-    await read_random(bench, shadow, 40, rng)
-    assert 50 < len(shadow.taken) < len(shadow.mixed) - 50
-    # A device that takes everything leaves nothing
-    task.cancel()
-    dut.m_rand_axis_tready.value = 1
-    await FallingEdge(dut.clk)
-    if dut.ready.value:
-        await bench.peek(Reg.DATA)
-    sent = len(shadow.taken)
-    await shadow.until(lambda: len(shadow.taken) > sent + 20)
-    assert not dut.ready.value and await bench.peek(Reg.DATA) == [0]
 
 
 @cocotb.test(timeout_time=10, timeout_unit="ms")

@@ -5,7 +5,7 @@ takes the netlist of `make chip` instead of the RTL.
 
 With WAVES=yes, each test leaves a waveform tb.fst in its folder in test/out/waves:
 
-    WAVES=yes make test top K="2-racers and ds_timing"
+    WAVES=yes make test top K="2-racers and startup"
 """
 import os
 import re

@@ -17,7 +17,6 @@ ROOT = Path(__file__).resolve().parents[1]
 CELL = "sg13cmos5l_"
 # Block: (colour, label, pattern of the net names it drives)
 BLOCKS = {
-    "paddock": ("#4353c4", "Paddock", r"paddock"),
     "i2c": ("#4c9be8", "I2C and registers", r"i2c_"),
     "stats": ("#f2a541", "Statistics (gp_stats)", r"stats_inst"),
     "health": ("#e4572e", "Health tests and limits", r"health_gate|limits_inst"),

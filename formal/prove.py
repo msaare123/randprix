@@ -27,7 +27,6 @@ HERE = Path(__file__).resolve().parent
 SRC = HERE.parent / "src"
 MAX_STEPS = 4       # Longest induction that is tried
 
-PADDOCK = ["paddock/pd_core.v", "paddock/pd_ctrl.v", "paddock/pd_ascon.v", "paddock/pd_ascon_perm.v"]
 GENERATOR = ["common/sync_2ff.v", *(f"randprix/{path.name}" for path in sorted((SRC / "randprix").glob("*.v")))]
 
 
@@ -38,7 +37,6 @@ class Proof(NamedTuple):
 
 
 PROOFS = {
-    "pd_core": Proof("pd_core_fv", PADDOCK),
     "gp_race_ctrl": Proof("gp_race_ctrl_fv", ["randprix/gp_race_ctrl.v"]),
     "gp_health_gate": Proof("gp_health_gate_fv", ["randprix/gp_health_gate.v"]),
     "gp_trng_core:1": Proof("gp_trng_core_fv", GENERATOR, racers=1),

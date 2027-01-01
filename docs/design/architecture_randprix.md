@@ -2,7 +2,7 @@
 
 Randprix is a true random number generator for Tiny Tapeout TTIHP27a. Two self-calibrating edge-racing rings turn thermal noise into random bits, read over I2C.
 
-This document decides the behaviour of the generator. The same chip holds a small crypto device, Paddock, on the same I2C bus. It is described in [architecture_paddock.md](architecture_paddock.md).
+This document decides the behaviour of the generator.
 
 ## Basis: the edge-racing paper
 
@@ -37,7 +37,7 @@ Quality comes before speed. The design therefore uses 1 bit per race, XORs all h
 | Failure behaviour | No output unless at least one racer is healthy |
 | Observability | Raw bits and full lap counts readable |
 
-Out of scope: certified use for real keys, and cryptographic conditioning (hashing) of DATA. The host does the hashing, or reads conditioned bytes from Paddock instead.
+Out of scope: certified use for real keys, and cryptographic conditioning (hashing) of DATA. The host does the hashing.
 
 ## How a race works
 
@@ -119,7 +119,6 @@ flowchart TB
     RS -- result --> HG["gp_health_gate: tests every bit"]
   end
   HG -- AXI-Stream --> CO["gp_combiner: XOR of all open channels"]
-  CO -- AXI-Stream --> PD["Paddock, when it asks for bits"]
   CO -- AXI-Stream --> SR["gp_shift_reg: valid after 8 new bits"]
   SR -- unread bits --> X[dropped]
   RS -- result --> ST["gp_stats: spread, average, wins, timeouts"]
@@ -134,9 +133,7 @@ flowchart TB
 
 The racer is a hardened macro, laid out once and placed once per channel. Every other block is ordinary synchronous Verilog on `clk`.
 
-The top module is `tt_um_msaare123_randprix`. SDA is open drain: the output value is always 0, and only the output enable switches. Debug pins stay low in RUN mode, so random bits never leak. The I2C address is `{5'b01010, ui_in[1:0]}`, and that of Paddock `{5'b01011, ui_in[1:0]}`.
-
-Each random bit goes either to the shift register or to Paddock, never to both. Paddock goes first when it needs bits.
+The top module is `tt_um_msaare123_randprix`. SDA is open drain: the output value is always 0, and only the output enable switches. Debug pins stay low in RUN mode, so random bits never leak. The I2C address is `{5'b01010, ui_in[1:0]}`.
 
 | Pin | Function |
 | --- | --- |
@@ -147,7 +144,6 @@ Each random bit goes either to the shift register or to Paddock, never to both. 
 | `uo_out[4]`, `uo_out[5]` | Ready, alarm |
 | `uo_out[6]`, `uo_out[7]` | Raw bit, raw valid, debug modes only |
 | `uio[0]` | IRQ to the host: open drain, active low, external pull-up |
-| `uio[3]` | IRQ of Paddock, the same kind of pin |
 
 ## Stream interface
 
@@ -677,9 +673,8 @@ The project follows [ttihp-verilog-template](https://github.com/TinyTapeout/ttih
 info.yaml              tiles, top module, sources, pinout
 docs/info.md           text for the Tiny Tapeout page
 src/project.v          tt_um_msaare123_randprix
-src/common/            I2C slave, synchroniser, clock gate, latches
+src/common/            I2C slave, synchroniser
 src/randprix/          generator, modules gp_*
-src/paddock/           crypto device, modules pd_*
 src/config.json        LibreLane settings, made from config_tt.json and config_randprix.json
 macro/racer/           racer with real cells, and its finished layout
 model/                 Python models, and params.toml with all ring values
@@ -687,23 +682,21 @@ spice/                 ring netlist, simulations and limits
 test/                  cocotb tests, racer_model.v
 ```
 
-Randprix and Paddock never use each other's modules. They meet only in the top level.
-
 `info.yaml` sets the clock to 50 MHz, the size to 2x2 and the top module to `tt_um_msaare123_randprix`.
 
 ### Area
 
-A tile is about 202 × 155 µm, so 2x2 gives about 125,000 µm². The generator with two racers alone fills 54% of the area that cells can use, and the chip with Paddock 84%. Both are real layouts, with clean design rules, netlist check and timing. The settings for the second are in [architecture_paddock.md](architecture_paddock.md).
+A tile is about 202 × 155 µm, so 2x2 gives about 125,000 µm². The chip with its two racers fills 52.3% of the area inside the edge, 126,700 µm², and about 60,000 µm² are free. This is a real layout, with clean design rules, netlist check and timing.
 
-Standard cells of the generator after layout, without the racers and without Paddock:
+Standard cells after layout, without the racers:
 
 | Part | Area, µm² | Cells |
 | --- | --- | --- |
 | Flip-flops | 22,100 | 452 |
-| Logic and buffers | 23,400 | |
-| Delay cells that the tools add for hold time | 11,900 | 727 |
-| Clock tree, with clock gates | 3,900 | |
-| Total | 61,400 | |
+| Logic and buffers | 21,300 | |
+| Buffers that the tools add for timing, 707 of them for hold time | 13,200 | 938 |
+| Clock tree, with clock gates | 2,300 | |
+| Total | 59,000 | |
 
 Three choices keep it small:
 

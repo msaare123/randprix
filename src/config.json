@@ -1,6 +1,6 @@
 {
   "//": "Made by scripts/config.py from config_tt.json and config_randprix.json. Edit config_randprix.json instead.",
-  "PL_TARGET_DENSITY_PCT": 78,
+  "PL_TARGET_DENSITY_PCT": 60,
   "CLOCK_PERIOD": 20,
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
@@ -25,8 +25,6 @@
   "MAGIC_DEF_LABELS": 0,
   "MAGIC_WRITE_LEF_PINONLY": 1,
   "CTS_ROOT_BUFFER": "sg13cmos5l_buf_4",
-  "PNR_SDC_FILE": "dir::latches.sdc",
-  "SIGNOFF_SDC_FILE": "dir::latches.sdc",
   "SYNTH_STRATEGY": "AREA 0",
   "SYNTH_CLOCKGATE_POSEDGE_ICG": "sg13cmos5l_lgcp_1/GATE/CLK/GCLK",
   "SYNTH_CLOCKGATE_MIN_WIDTH": 8,

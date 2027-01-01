@@ -5,7 +5,7 @@
 #
 #   make test                               all of them
 #   make test top                           one suite, or several
-#   make test top K="2-racers and ds_timing"    only the tests that K chooses
+#   make test top K="2-racers and startup"    only the tests that K chooses
 #   WAVES=yes make test top K=...       with waves, in test/out/waves; also for spice, in spice/.out/waves
 
 # Verilator needs lz4 from Homebrew to write waves, and does not look there itself
@@ -28,9 +28,7 @@ RUN_top = $(PYTEST) test/test_top.py --junitxml=test/out/results_top.xml
 # Quick SPICE set, about a minute; run spice/setup.sh once before. Each file stays in
 # one process, else several of them repeat the same simulations
 RUN_spice = $(PYTEST) --dist loadfile spice/tests
-# All official Ascon vectors through the RTL, about 10 minutes
-RUN_vectors = $(PYTEST) test/vectors.py --junitxml=test/out/results_vectors.xml
-ALL = model spice formal blocks top vectors
+ALL = model spice formal blocks top
 
 # Not in `make test`, because of what they need or how long they take.
 # The racer netlist against the simulated ring, a part of spice without ngspice

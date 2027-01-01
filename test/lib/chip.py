@@ -10,7 +10,6 @@ from cocotb.triggers import FallingEdge, First, Timer
 
 from i2c_host import Host
 from model.mock_ring import Racer
-from paddock_host import ADDRESS as PADDOCK_ADDRESS
 from racer_mock import load
 from trng_regs import ADDRESS, Mode, Reg, Status, usable
 
@@ -18,7 +17,6 @@ GATES = os.environ.get("GATES") == "yes"
 INHIBIT = 0x04                  # ui_in
 READY_PIN, ALARM_PIN = 4, 5     # Positions in uo_out
 DEBUG_PINS = 0xCF               # uo_out, only used in RAW and LAP
-IRQ_G, IRQ_P = 1, 8             # Bits of uio_oe
 
 
 def find_racers(dut):
@@ -37,7 +35,6 @@ class Chip:
 
     async def start(self, *racers, khz=400, address=0):
         dut = self.dut
-        self.low_address = address
         self.address = ADDRESS | address
         dut.clk.value = 0
         dut.rst_n.value = 0
@@ -57,7 +54,7 @@ class Chip:
         dut = self.dut
         while True:
             assert int(dut.uo_out.value) & 0x0C == 0
-            assert int(dut.uio_oe.value) & 0xF4 == 0
+            assert int(dut.uio_oe.value) & 0xFC == 0
             assert dut.uio_out.value == 0
             await First(dut.uo_out.value_change, dut.uio_oe.value_change, dut.uio_out.value_change)
 
@@ -96,32 +93,11 @@ class Chip:
         return not any(int(r.running.value) for r in self.racers)
 
 
-class CryptoBus:
-    """The second device, on the same bus."""
-
-    def __init__(self, chip):
-        self.host, self.address = chip.host, PADDOCK_ADDRESS | chip.low_address
-
-    async def write(self, register, data):
-        await self.host.write(self.address, [register, *data])
-
-    async def read(self, register, n):
-        await self.host.write(self.address, [register], stop=False)
-        return await self.host.read(self.address, n)
-
-
 def quick_racer(slower=1):
     """Good without a trim: 1100 laps on average. `slower` stretches every time alike."""
     return Racer(offset_ps=0.364 * slower, noise_ps=0.12 * slower, lap_ps=1000.0 * slower,
                  close_ps=100.0 * slower)
 
 
-def irq_pins(dut):
-    return int(dut.uio_oe.value) & (IRQ_G | IRQ_P)
-
-
-def irq_wait(dut, pins=IRQ_P):
-    async def wait():
-        while not irq_pins(dut) & pins:
-            await dut.uio_oe.value_change
-    return wait
+def irq_low(dut):
+    return int(dut.uio_oe.value) & 1

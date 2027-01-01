@@ -22,12 +22,10 @@ CORE = ["randprix/gp_trng_core.v", "randprix/gp_sampler.v", "randprix/gp_shift_r
         "randprix/gp_stats.v", "randprix/gp_limits.v", "randprix/gp_health_gate.v",
         "randprix/gp_combiner.v", "randprix/gp_tuner.v", "randprix/gp_cal_ctrl.v",
         "common/sync_2ff.v", *CHANNEL]
-PERM = ["paddock/pd_ascon_perm.v", "common/latch_shift.v", "common/clock_gate.v"]
-LATCH = HERE / "common/latch_model.v"
 QUICK_CORE = [*CORE[:-1], QUICK]
 
 # The runner hands this path on to the simulation
-sys.path[:0] = [str(HERE / folder) for folder in ("lib", "common", "randprix", "paddock")] + [str(ROOT)]
+sys.path[:0] = [str(HERE / folder) for folder in ("lib", "common", "randprix")] + [str(ROOT)]
 
 import simulator  # noqa: E402
 
@@ -59,10 +57,6 @@ BLOCKS = {
     "randprix/racer_ch": ("gp_racer_ch", CHANNEL),
     "randprix/trng_core": ("gp_trng_core", CORE),
     "randprix/trng_core:1": ("gp_trng_core", CORE, {"N_RACERS": 1}),
-    "paddock/ascon_perm": ("pd_ascon_perm", [*PERM, LATCH]),
-    "paddock/ascon": ("ascon_slot", [HERE / "paddock/ascon_slot.v", "paddock/pd_ascon.v", *PERM, LATCH]),
-    "paddock/core": ("pd_core", ["paddock/pd_core.v", "paddock/pd_ctrl.v", "paddock/pd_ascon.v", *PERM, LATCH]),
-    "paddock/ascon_perm:8": ("pd_ascon_perm", [*PERM, LATCH], {"GROUP": 8}),
     "randprix/trng_gates": ("gp_trng_core", QUICK_CORE),
     "randprix/trng_gates:1": ("gp_trng_core", QUICK_CORE, {"N_RACERS": 1}),
     "randprix/trng_gates:2of2": ("gp_trng_core", QUICK_CORE, {"MIN_USABLE": 2}),
@@ -75,10 +69,8 @@ for name, (top, sources, *parameters) in [*BLOCKS.items()]:
 del BLOCKS["randprix/trng_cal:2of2"]
 
 # Some builds run only the tests that match this. What they leave out does not
-# depend on the parameters, or is in vectors.py
-ONLY = {"paddock/ascon_perm:8": "^(?!.*official)",
-        "paddock/ascon": "lengths=0|lengths=2|wrong_tag|ascon.xof/length=11|stop.*=(900|34000)$|official",
-        "randprix/trng_gates:2of2": "output|alarm",
+# depend on the parameters
+ONLY = {"randprix/trng_gates:2of2": "output|alarm",
         "randprix/trng_core": "^(?!.*balance)",
         "randprix/trng_core:1": "^(?!.*balance)",       # In test_balance
         "common/i2c_slave:1": "^(?!.*(khz=100|stuck))"}

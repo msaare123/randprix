@@ -101,7 +101,7 @@ endmodule
 | No. | Rule | Check |
 | --- | --- | --- |
 | F1 | Order: licence comment, header comment, `// Language: Verilog 2001`, `` `resetall ``, `` `timescale 1ns / 1ps ``, `` `default_nettype none ``, module, `` `resetall `` | script |
-| F2 | One module per file, with the same name. Exception: `project.v` holds `tt_um_msaare123_randprix`. Modules in `src/randprix/` start with `gp_`, and those in `src/paddock/` with `pd_` | lint |
+| F2 | One module per file, with the same name. Exception: `project.v` holds `tt_um_msaare123_randprix`. Modules in `src/randprix/` start with `gp_` | lint |
 | F3 | Verilog-2001 only, no SystemVerilog | lint |
 | F4 | At most 80 columns | script |
 | F5 | The file starts with a `/* */` comment of two lines, as in the example: `Copyright <year> msaare123`, with the year the file was made, and `SPDX-License-Identifier: Apache-2.0`. No other licence text | script |
@@ -151,7 +151,7 @@ endmodule
 | --- | --- | --- |
 | R1 | One clocked block per module, assigning with `<=`. No `_next` pairs | person |
 | R2 | Combinational logic only where the same clock needs it, with a comment if the reason is not obvious | person |
-| R3 | No latches, except inside `latch` and `clock_gate` in `src/common/`. `always @*` sets defaults first, and every `case` has a `default` | lint, script |
+| R3 | No latches. `always @*` sets defaults first, and every `case` has a `default` | lint, script |
 | R4 | Widths match, and constants are sized. Indices, shift amounts, replication counts and `for` headers may stay unsized | lint, script |
 | R5 | Per-racer blocks are generated from `N_RACERS`. No fixed racer count | person |
 | R6 | Numbers that could be tuned, such as limits and times, are module parameters with a default. `localparam` is for states, register addresses and derived values | person |
@@ -166,8 +166,8 @@ These differ from common FPGA rules.
 | A1 | No initial values and no `initial` blocks. Flip-flops on a chip power up in an unknown state | script |
 | A2 | Every register has a reset value, datapath included. Exceptions carry a waiver | script |
 | A3 | Reset is `rst_n`: asynchronous, active low, first in the clocked block. The top level synchronises its release to `clk` | script, the release by person |
-| A4 | Everything uses the rising edge of `clk`. Exceptions: the racer and clock gates | script |
-| A5 | No logic on a clock or reset. A gated clock comes only from `clock_gate` in `src/common/`. For registers with an enable, write the enable: synthesis adds the clock gates itself | person |
+| A4 | Everything uses the rising edge of `clk`. Exception: the racer | script |
+| A5 | No logic on a clock or reset, and no gated clocks. For registers with an enable, write the enable: synthesis adds the clock gates itself | person |
 | A6 | A signal from outside `clk` passes a shared two-flop synchroniser first. Exception: the lap count and winner of a racer, which are read once `gp_stop_det` has proven that they are still | person |
 | A7 | Library cells are instantiated only in `macro/` and small wrappers in `src/common/` | script |
 | A8 | No tri-state inside the chip. Open-drain pins switch only `uio_oe` | script |

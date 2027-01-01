@@ -1,6 +1,6 @@
 # Randprix
 
-A true random number generator chip for Tiny Tapeout TTIHP27a: IHP SG13CMOS5L, 2x2 tiles, 50 MHz. Two edge-racing ring oscillators make the randomness, and I2C is the only interface. Paddock, an Ascon crypto device, is a second I2C device on the same bus.
+A true random number generator chip for Tiny Tapeout TTIHP27a: IHP SG13CMOS5L, 2x2 tiles, 50 MHz. Two edge-racing ring oscillators make the randomness, and I2C is the only interface.
 
 ## Documents
 
@@ -9,10 +9,9 @@ All in `docs/`. Read the relevant section before working on a block.
 | Document | Content |
 | --- | --- |
 | `design/architecture_randprix.md` | **Decides behaviour of the generator.** Blocks: "Top level", "Race control", "Self-calibration", "Health tests and output" |
-| `datasheet.md` | For users of the chip: pins, sequences. **Decides the registers and commands of both devices.** Keep it in step with the RTL |
+| `datasheet.md` | For users of the chip: pins, sequences. **Decides the registers.** Keep it in step with the RTL |
 | `verilog-style.md` | Style rules and waivers |
 | `design/racer-spice-results.md` | Ring numbers from SPICE |
-| `design/architecture_paddock.md` | **Decides behaviour of Paddock**, and the layout settings it needs |
 
 ## Commands
 
@@ -34,30 +33,27 @@ Set up once: `brew install ngspice && spice/setup.sh` for SPICE, and `python3.11
 | Picture of the chip, after `make chip` and `make racer-gds` | `python3 scripts/draw_chip.py` |
 | Block tests, about two minutes | `. .venv/bin/activate && make test blocks` |
 | Formal proofs of the control logic, a few seconds, needs yosys | `. .venv/bin/activate && make test formal` |
-| All official Ascon vectors and the slower tests of `pd_ascon` | `. .venv/bin/activate && make test vectors` |
-| Top-level tests | `. .venv/bin/activate && make test top`, and `make test top K="2-racers and ds_timing"` for one part |
+| Top-level tests | `. .venv/bin/activate && make test top`, and `make test top K="2-racers and startup"` for one part |
 | Chip layout, about 5 minutes, needs Docker | `make chip` |
 | Gate-level test of that chip, needs `PDK_ROOT` | `. .venv/bin/activate && make test netlist` |
 | GDS, precheck, gate-level test in CI | GitHub Actions, `.github/workflows/gds.yaml` |
 
 ## Layout
 
-- `src/config.json`: layout settings, made by `python3 scripts/config.py`. Never edit it: our settings are in `src/config_randprix.json`, the template of Tiny Tapeout in `src/config_tt.json`. `src/latches.sdc`: timing rules for the latches of Paddock
-- `src/project.v`: top level. `src/common/`, `src/randprix/`, `src/paddock/`: one folder per core. Modules and files in `src/randprix/` start with `gp_`, for example `gp_stats`, and those in `src/paddock/` with `pd_`
+- `src/config.json`: layout settings, made by `python3 scripts/config.py`. Never edit it: our settings are in `src/config_randprix.json`, the template of Tiny Tapeout in `src/config_tt.json`.
+- `src/project.v`: top level. `src/common/`: shared blocks. `src/randprix/`: the generator. Modules and files in `src/randprix/` start with `gp_`, for example `gp_stats`
 - `macro/racer/`: the racer macro, with its finished layout in `layout/`. `make racer-gds` replaces that layout, and `make test racer` fails if a source has changed since. `layout_place.py` and `layout_route.py` make half B an exact copy of half A, turned by 180 degrees. `src/config_randprix.json` places it in the chip. `macro/power/`: the build step that runs the power stripes across the racers
 - `model/`: Python models, with tests in `model/tests/`. `model/params.toml` holds all ring values and limits
   - `mock_ring.py` is a **mock ring**: it replaces the analog ring with realistic statistics
-  - The other models, such as `stats.py`, are **bit-exact references** for the RTL block of the same name with `gp_` or `pd_` in front
+  - The other models, such as `stats.py`, are **bit-exact references** for the RTL block of the same name with `gp_` in front
 - `spice/`: ring netlist and simulations. `wires.py` puts the wires of a finished layout into them. `spice/limits.toml` holds the pass limits, `spice/.tools/` the PDK and OpenVAF
-- `test/top/`: whole chip, also run on the gate-level netlist. `test/common/`, `test/randprix/`, `test/paddock/`: block tests. `test/lib/`: what they share
+- `test/top/`: whole chip, also run on the gate-level netlist. `test/common/`, `test/randprix/`: block tests. `test/lib/`: what they share
   - `test/lib/simulator.py` builds with Verilator, which has no X: registers start with random values instead. `test/test_blocks.py` makes one pytest test of every cocotb test in `cocotb_<block>.py`, and `test/test_top.py` does the same for the chip, so new ones are found without a list. The targets of the `Makefile` only start pytest, which runs the tests on all cores. Tests can write only the inputs of the top module and the racer settings named in `simulator.py`
-  - `trng_regs.py` holds the I2C address, registers and bits of the generator, `paddock_host.py` those of Paddock and its driver. Tests use these names, not numbers. `chip.py` is the whole chip on its bus, `i2c_host.py` a modelled I2C host.
-  - `racer_model.v` replaces the racer macro, with values from `mock_ring.Racer`. `latch_model.v` replaces the latch, and stops the test if a latch input changes while it is open. `racer_quick.v` gives ready-made lap counts instead, for tests with many thousands of races
-- `formal/`: proofs of `pd_core`, `gp_health_gate` and `gp_race_ctrl`. Its `README.md` says what is proven, and what to do when a proof fails
+  - `trng_regs.py` holds the I2C address, registers and bits. Tests use these names, not numbers. `chip.py` is the whole chip on its bus, `i2c_host.py` a modelled I2C host.
+  - `racer_model.v` replaces the racer macro, with values from `mock_ring.Racer`. `racer_quick.v` gives ready-made lap counts instead, for tests with many thousands of races
+- `formal/`: proofs of `gp_health_gate`, `gp_race_ctrl` and `gp_trng_core`. Its `README.md` says what is proven, and what to do when a proof fails
 - `test/lint/`: a good and a bad example for each lint rule
 - A new source file goes into `info.yaml`. The top-level test and `make chip` read the list there
-
-Randprix and Paddock never use each other's modules. They meet only in the top level.
 
 ## Rules
 

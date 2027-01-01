@@ -59,12 +59,6 @@ module gp_trng_core #(
     output wire                m_rd_axis_tvalid,
     input  wire                m_rd_axis_tready,
 
-    //! Random bits of RUN for another device AXIS output, 1 bit per beat. A bit
-    //! that it takes never gets into DATA
-    output wire                m_rand_axis_tdata,
-    output wire                m_rand_axis_tvalid,
-    input  wire                m_rand_axis_tready,
-
     //! Status, levels
     output wire                ready,           //! A random byte can be read
     output wire                alarm,           //! Too few healthy racers
@@ -332,8 +326,7 @@ shift_reg_inst (
 
     // Random bits, from the combiner or straight from one racer
     .s_axis_tdata   (sampling ? bit_data : mix_data),
-    .s_axis_tvalid  (sampling ? bit_valid
-                              : mix_valid && !m_rand_axis_tready),
+    .s_axis_tvalid  (sampling ? bit_valid : mix_valid),
 
     // Random byte
     .m_axis_tdata   (rand_data),
@@ -607,9 +600,6 @@ gp_combiner #(
     .m_axis_tdata   (mix_data),
     .m_axis_tvalid  (mix_valid)
 );
-
-assign m_rand_axis_tdata    = mix_data;
-assign m_rand_axis_tvalid   = mix_valid;
 
 /*! ***************************************************************************
  * gp_i2c_regs: the register map

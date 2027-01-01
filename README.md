@@ -4,24 +4,21 @@
 
 **A chip that races two signals around a ring until noise picks the winner.**
 
-True random numbers and Ascon encryption over I2C, for Tiny Tapeout TTIHP27a
+True random numbers over I2C, for Tiny Tapeout TTIHP27a
 
-[Datasheet](docs/datasheet.md) · [How it works](docs/design/architecture_randprix.md) · [Paddock](docs/design/architecture_paddock.md) · [Run the tests](#run-the-tests)
+[Datasheet](docs/datasheet.md) · [How it works](docs/design/architecture_randprix.md) · [Run the tests](#run-the-tests)
 
 <img src="docs/design/drawings/chip-layout.svg" alt="Layout of the chip: two racers among the coloured logic blocks, and one racer enlarged" width="100%">
 
 </div>
 
-## Two devices on one bus
+## What it does
 
-| | Generator, 0x28 | Paddock, 0x2C |
-| --- | --- | --- |
-| **Job** | Makes true random bytes | Conditions them with Ascon, for the host or as keys. Encrypts and decrypts |
-| **Built from** | Two racers, combined with XOR | One Ascon core and two key slots |
-| **Looks after itself** | Calibrates its racers, tests them all the time and repairs them after a failure | Makes a fresh nonce for every encryption |
-| **Keeps safe** | Gives no output unless a racer is healthy | Keys can never be read by the host |
+- **Makes true random bytes** with two racers, combined with XOR
+- **Looks after itself:** calibrates its racers, tests them all the time and repairs them after a failure
+- **Gives no output** unless a racer is healthy
 
-The host chooses its random bytes by the device it reads. The generator gives them as the racers make them, tested but not hashed. Paddock hashes 640 of these bits with Ascon-XOF128 into every 32 bytes, slower but ready to use. Its keys come from the generator in the same way, from the host, or from another key.
+The bytes are tested but not hashed. Use them to seed a cryptographic generator on the host.
 
 ## How a race makes a random bit
 
@@ -37,9 +34,8 @@ The chip trims each ring until the two edges are nearly equal. Races are then lo
 | --- | --- |
 | Process | IHP SG13CMOS5L, 130 nm, 2x2 tiles |
 | Clock | 50 MHz |
-| Interface | I2C, 100 and 400 kHz, and one interrupt pin per device |
-| Random bits | At least 100 kbit/s on a typical chip, or about 19 kbit/s conditioned |
-| Encryption | About 100 kbit/s at 400 kHz |
+| Interface | I2C, 100 and 400 kHz, and an interrupt pin |
+| Random bits | At least 100 kbit/s on a typical chip |
 | Status | Simulated and laid out. No silicon has been measured yet |
 
 ## Hook it up
@@ -48,10 +44,9 @@ On the Tiny Tapeout demo board with the RP2350, the I2C lines already reach the 
 
 | Pmod pin | Signal | RP2350 | Add |
 | --- | --- | --- | --- |
-| 1 | `uio[0]`, interrupt of the generator | GPIO 25 | |
+| 1 | `uio[0]`, interrupt | GPIO 25 | |
 | 2 | `uio[1]`, SDA | GPIO 26 | 4.7 kΩ to pin 6 |
 | 3 | `uio[2]`, SCL | GPIO 27 | 4.7 kΩ to pin 6 |
-| 4 | `uio[3]`, interrupt of Paddock | GPIO 28 | |
 | 5 | GND | | |
 | 6 | 3.3 V | | |
 
@@ -71,7 +66,7 @@ With a 50 MHz clock and `ui_in` at 0, talk to address 0x28:
 | 4 | Write 0x01 to 0x00 | Starts the output |
 | 5 | Read 0x02 when `uo_out[4]` is 1 | A random byte |
 
-The [datasheet](docs/datasheet.md) has all registers, and the sequences for encryption.
+The [datasheet](docs/datasheet.md) has all registers.
 
 ## Documents
 
@@ -79,7 +74,6 @@ The [datasheet](docs/datasheet.md) has all registers, and the sequences for encr
 | --- | --- |
 | [Datasheet](docs/datasheet.md) | Pins, registers and how to use the chip |
 | [Architecture](docs/design/architecture_randprix.md) | How the generator works, and why |
-| [Paddock](docs/design/architecture_paddock.md) | The crypto device and its security rules |
 | [SPICE results](docs/design/racer-spice-results.md) | What the ring does in simulation |
 | [Tests](test/README.md) and [proofs](formal/README.md) | How the design is checked |
 | [Verilog style](docs/verilog-style.md) | Rules for the code |
@@ -105,7 +99,6 @@ This runs everything but the gate-level test and the long SPICE runs. For one su
 | `make test formal` | Proofs of the control logic |
 | `make test blocks` | Each Verilog block |
 | `make test top` | The whole chip |
-| `make test vectors` | All official Ascon vectors |
 
 `make lint` checks the Verilog style, and `make fmt` aligns the code.
 
