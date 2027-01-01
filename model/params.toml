@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # Ring values and limits, shared by the Python models, racer_model.v and the RTL.
-# Sources: docs/design/edge-racing-trng-architecture.md and racer-spice-results.md.
+# Sources: docs/design/architecture_randprix.md and racer-spice-results.md.
 
 clock_ns = 20.0
 

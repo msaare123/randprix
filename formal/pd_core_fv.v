@@ -161,7 +161,7 @@ always @(posedge clk) begin
 end
 
 /* ****************************************************************************
- * Properties. The numbers are the rules in docs/design/paddock.md
+ * Properties. The numbers are the rules in docs/design/architecture_paddock.md
  * ************************************************************************* */
 // A full slot is exactly back in its place when the core is idle, whenever a
 // stop came

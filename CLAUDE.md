@@ -8,11 +8,11 @@ All in `docs/`. Read the relevant section before working on a block.
 
 | Document | Content |
 | --- | --- |
-| `design/edge-racing-trng-architecture.md` | **Decides behaviour of the generator.** Blocks: "Top level", "Race control", "Self-calibration", "Health tests and output" |
+| `design/architecture_randprix.md` | **Decides behaviour of the generator.** Blocks: "Top level", "Race control", "Self-calibration", "Health tests and output" |
 | `datasheet.md` | For users of the chip: pins, sequences. **Decides the registers and commands of both devices.** Keep it in step with the RTL |
 | `verilog-style.md` | Style rules and waivers |
 | `design/racer-spice-results.md` | Ring numbers from SPICE |
-| `design/paddock.md` | **Decides behaviour of Paddock**, and the layout settings it needs |
+| `design/architecture_paddock.md` | **Decides behaviour of Paddock**, and the layout settings it needs |
 
 ## Commands
 
@@ -66,7 +66,7 @@ Randprix and Paddock never use each other's modules. They meet only in the top l
 - **Before calling a task done, run `make lint` and only the tests of what you changed,** for example `make test blocks K=stats`, plus the part of `make test top` it reaches. Do not run the full `make test`, `make chip` or `make racer-gds` unless asked: on every push CI builds the chip and runs all suites but SPICE. Say which checks were not run.
 - **Never edit the ring cells, `gp_trim_dec` or `macro/racer/` without new SPICE checks.** Run `make test spice`, and `make test spice-full` and `make test spice-layout` before the final build. The stage order, select pin, dummy flip-flop and dummy inverter all matter, even where they look redundant.
 - **The random bit is `laps[1]`, never `laps[0]`.** The lowest bit is biased, because the last lap is not always counted.
-- **Python models come before RTL.** They are written from the architecture alone, and RTL is checked against them, never the other way round.
+- **Python models come before RTL.** They are written from the architecture documents and the registers in the datasheet alone, and RTL is checked against them, never the other way round.
 - **Write the test in the same task as the block,** and check that it fails on a broken block.
 - **Build and test for `N_RACERS` 1 and 2.** No block may assume a fixed number.
 - **Every cocotb test has a timeout,** so a hang fails fast: `@cocotb.test(timeout_time=..., timeout_unit=...)`.

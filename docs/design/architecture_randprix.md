@@ -1,8 +1,8 @@
-# Edge-racing TRNG architecture
+# Randprix architecture: the generator
 
 Randprix is a true random number generator for Tiny Tapeout TTIHP27a. Two self-calibrating edge-racing rings turn thermal noise into random bits, read over I2C.
 
-This document decides the behaviour of the generator. The same chip holds a small crypto device, Paddock, on the same I2C bus. It is described in [paddock.md](paddock.md).
+This document decides the behaviour of the generator. The same chip holds a small crypto device, Paddock, on the same I2C bus. It is described in [architecture_paddock.md](architecture_paddock.md).
 
 ## Basis: the edge-racing paper
 
@@ -693,7 +693,7 @@ Randprix and Paddock never use each other's modules. They meet only in the top l
 
 ### Area
 
-A tile is about 202 × 155 µm, so 2x2 gives about 125,000 µm². The generator with two racers alone fills 54% of the area that cells can use, and the chip with Paddock 84%. Both are real layouts, with clean design rules, netlist check and timing. The settings for the second are in [paddock.md](paddock.md).
+A tile is about 202 × 155 µm, so 2x2 gives about 125,000 µm². The generator with two racers alone fills 54% of the area that cells can use, and the chip with Paddock 84%. Both are real layouts, with clean design rules, netlist check and timing. The settings for the second are in [architecture_paddock.md](architecture_paddock.md).
 
 Standard cells of the generator after layout, without the racers and without Paddock:
 

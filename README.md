@@ -6,7 +6,7 @@
 
 True random numbers and Ascon encryption over I2C, for Tiny Tapeout TTIHP27a
 
-[Datasheet](docs/datasheet.md) · [How it works](docs/design/edge-racing-trng-architecture.md) · [Paddock](docs/design/paddock.md) · [Run the tests](#run-the-tests)
+[Datasheet](docs/datasheet.md) · [How it works](docs/design/architecture_randprix.md) · [Paddock](docs/design/architecture_paddock.md) · [Run the tests](#run-the-tests)
 
 <img src="docs/design/drawings/chip-layout.svg" alt="Layout of the chip: two racers among the coloured logic blocks, and one racer enlarged" width="100%">
 
@@ -78,8 +78,8 @@ The [datasheet](docs/datasheet.md) has all registers, and the sequences for encr
 | | |
 | --- | --- |
 | [Datasheet](docs/datasheet.md) | Pins, registers and how to use the chip |
-| [Architecture](docs/design/edge-racing-trng-architecture.md) | How the generator works, and why |
-| [Paddock](docs/design/paddock.md) | The crypto device and its security rules |
+| [Architecture](docs/design/architecture_randprix.md) | How the generator works, and why |
+| [Paddock](docs/design/architecture_paddock.md) | The crypto device and its security rules |
 | [SPICE results](docs/design/racer-spice-results.md) | What the ring does in simulation |
 | [Tests](test/README.md) and [proofs](formal/README.md) | How the design is checked |
 | [Verilog style](docs/verilog-style.md) | Rules for the code |

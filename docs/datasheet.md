@@ -417,6 +417,6 @@ Each 32 bytes come from 640 new random bits. Key slots are neither used nor chan
 
 | Document | Content |
 | --- | --- |
-| [Architecture](design/edge-racing-trng-architecture.md) | Behaviour of the generator |
-| [Paddock](design/paddock.md) | Design of the crypto device, layout settings |
+| [Architecture](design/architecture_randprix.md) | Behaviour of the generator |
+| [Paddock](design/architecture_paddock.md) | Design of the crypto device, layout settings |
 | `test/lib/paddock_host.py` | Example driver of Paddock |

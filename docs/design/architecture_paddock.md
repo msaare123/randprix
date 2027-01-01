@@ -1,4 +1,4 @@
-# Paddock: Ascon core and key slots
+# Paddock architecture: Ascon core and key slots
 
 Paddock conditions the random bits of the generator with Ascon: into bytes for the host, or into keys that never leave the chip. It also encrypts with these keys. It has one Ascon core and two equal key slots. At a race, the paddock is the closed area where the teams keep their cars, and the word sounds like "padlock". The top module is `tt_um_msaare123_randprix`.
 
@@ -6,7 +6,7 @@ The host sees two separate I2C devices that share one I2C core:
 
 | Device | Address | Job |
 | --- | --- | --- |
-| Generator | `{5'b01010, ui_in[1:0]}`, 0x28 to 0x2B | Random numbers as they come from the racers, see the [architecture](edge-racing-trng-architecture.md) |
+| Generator | `{5'b01010, ui_in[1:0]}`, 0x28 to 0x2B | Random numbers as they come from the racers, see the [architecture](architecture_randprix.md) |
 | Paddock | `{5'b01011, ui_in[1:0]}`, 0x2C to 0x2F | Conditioned random numbers, keys, encryption, MAC |
 
 **Priorities:** security first, then size, then speed.
