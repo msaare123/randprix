@@ -21,8 +21,8 @@ BLOCKS = {
     "stats": ("#f2a541", "Statistics (gp_stats)", r"stats_inst"),
     "health": ("#e4572e", "Health tests and limits", r"health_gate|limits_inst"),
     "cal": ("#9b6bdf", "Tuner and calibration", r"tuner_inst|cal_ctrl"),
-    "channel": ("#35b88a", "Racer control", r"racer_ch_inst"),
-    "out": ("#f06ca8", "Sampling and output", r"shift_reg|sampler|combiner"),
+    "channel": ("#35b88a", "Racer control", r"racer_ch_inst|lap_timer"),
+    "out": ("#f06ca8", "Sampling and output", r"shift_reg|sampler|combiner|byte_fifo"),
 }
 EXTRA = {
     "hold": ("#5b6472", "Hold delay cells"),

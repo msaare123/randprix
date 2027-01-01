@@ -33,7 +33,7 @@
 `default_nettype none
 
 module gp_cal_ctrl #(
-    parameter N_RACERS = 2,         //! 1 to 4
+    parameter N_RACERS = 3,         //! 1 to 4
     parameter ATTEMPTS = 2'd3       //! Automatic calibrations per racer
 )(
     input  wire                clk,

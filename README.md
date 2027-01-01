@@ -8,13 +8,13 @@ True random numbers over I2C, for Tiny Tapeout TTIHP27a
 
 [Datasheet](docs/datasheet.md) · [How it works](docs/design/architecture_randprix.md) · [Run the tests](#run-the-tests)
 
-<img src="docs/design/drawings/chip-layout.svg" alt="Layout of the chip: two racers among the coloured logic blocks, and one racer enlarged" width="100%">
+<img src="docs/design/drawings/chip-layout.svg" alt="Layout of the chip: three racers among the coloured logic blocks, and one racer enlarged" width="100%">
 
 </div>
 
 ## What it does
 
-- **Makes true random bytes** with two racers, combined with XOR
+- **Makes true random bytes** with three racers, combined with XOR
 - **Looks after itself:** calibrates its racers, tests them all the time and repairs them after a failure
 - **Gives no output** unless a racer is healthy
 

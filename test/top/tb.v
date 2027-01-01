@@ -13,7 +13,7 @@
 `timescale 1ns / 1ps
 
 module tb #(
-    parameter N_RACERS  = 2     // RTL only
+    parameter N_RACERS  = 3     // RTL only
 )();
 
 reg         clk;

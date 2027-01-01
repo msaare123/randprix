@@ -14,7 +14,7 @@
 
 module gp_trng_core_fv #
 (
-    parameter N_RACERS  = 2
+    parameter N_RACERS  = 3
 )
 (
     input wire          clk,

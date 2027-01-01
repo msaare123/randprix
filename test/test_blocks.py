@@ -18,7 +18,8 @@ MODEL = HERE / "randprix/racer_model.v"
 QUICK = HERE / "randprix/racer_quick.v"
 CHANNEL = ["randprix/gp_racer_ch.v", "randprix/gp_trim_dec.v", "randprix/gp_stop_det.v",
            "randprix/gp_race_ctrl.v", MODEL]
-CORE = ["randprix/gp_trng_core.v", "randprix/gp_sampler.v", "randprix/gp_shift_reg.v", "randprix/gp_i2c_regs.v",
+CORE = ["randprix/gp_trng_core.v", "randprix/gp_sampler.v", "randprix/gp_shift_reg.v", "randprix/gp_byte_fifo.v",
+        "randprix/gp_lap_timer.v", "randprix/gp_i2c_regs.v",
         "randprix/gp_stats.v", "randprix/gp_limits.v", "randprix/gp_health_gate.v",
         "randprix/gp_combiner.v", "randprix/gp_tuner.v", "randprix/gp_cal_ctrl.v",
         "common/sync_2ff.v", *CHANNEL]
@@ -40,39 +41,53 @@ BLOCKS = {
     "randprix/stop_det": ("gp_stop_det", ["randprix/gp_stop_det.v"]),
     "randprix/race_ctrl": ("gp_race_ctrl", ["randprix/gp_race_ctrl.v"]),
     "randprix/shift_reg": ("gp_shift_reg", ["randprix/gp_shift_reg.v"]),
+    "randprix/byte_fifo": ("gp_byte_fifo", ["randprix/gp_byte_fifo.v"]),
+    "randprix/lap_timer": ("gp_lap_timer", ["randprix/gp_lap_timer.v", "common/sync_2ff.v"]),
     "randprix/stats": ("gp_stats", ["randprix/gp_stats.v"]),
     "randprix/limits": ("gp_limits", ["randprix/gp_limits.v"]),
     "randprix/health_gate": ("gp_health_gate", ["randprix/gp_health_gate.v"]),
     "randprix/combiner": ("gp_combiner", ["randprix/gp_combiner.v"]),
     "randprix/combiner:1": ("gp_combiner", ["randprix/gp_combiner.v"], {"N_RACERS": 1}),
-    "randprix/combiner:2of2": ("gp_combiner", ["randprix/gp_combiner.v"], {"MIN_USABLE": 2}),
+    "randprix/combiner:2": ("gp_combiner", ["randprix/gp_combiner.v"], {"N_RACERS": 2}),
+    "randprix/combiner:4": ("gp_combiner", ["randprix/gp_combiner.v"], {"N_RACERS": 4}),
+    "randprix/combiner:2of2": ("gp_combiner", ["randprix/gp_combiner.v"], {"N_RACERS": 2, "MIN_USABLE": 2}),
     "randprix/tuner": ("gp_tuner", ["randprix/gp_tuner.v"]),
     "randprix/cal_ctrl": ("gp_cal_ctrl", ["randprix/gp_cal_ctrl.v"]),
     "randprix/cal_ctrl:1": ("gp_cal_ctrl", ["randprix/gp_cal_ctrl.v"], {"N_RACERS": 1}),
+    "randprix/cal_ctrl:2": ("gp_cal_ctrl", ["randprix/gp_cal_ctrl.v"], {"N_RACERS": 2}),
+    "randprix/cal_ctrl:4": ("gp_cal_ctrl", ["randprix/gp_cal_ctrl.v"], {"N_RACERS": 4}),
     "randprix/i2c_regs": ("gp_i2c_regs", ["randprix/gp_i2c_regs.v"]),
     "randprix/i2c_regs:1": ("gp_i2c_regs", ["randprix/gp_i2c_regs.v"], {"N_RACERS": 1}),
+    "randprix/i2c_regs:2": ("gp_i2c_regs", ["randprix/gp_i2c_regs.v"], {"N_RACERS": 2}),
+    "randprix/i2c_regs:4": ("gp_i2c_regs", ["randprix/gp_i2c_regs.v"], {"N_RACERS": 4}),
     "randprix/i2c_chain": ("i2c_chain", [HERE / "randprix/i2c_chain.v", "common/i2c_slave.v",
                                          "common/sync_2ff.v", "randprix/gp_i2c_regs.v",
-                                         "randprix/gp_shift_reg.v"]),
+                                         "randprix/gp_shift_reg.v", "randprix/gp_byte_fifo.v"]),
     "randprix/racer_ch": ("gp_racer_ch", CHANNEL),
     "randprix/trng_core": ("gp_trng_core", CORE),
     "randprix/trng_core:1": ("gp_trng_core", CORE, {"N_RACERS": 1}),
+    "randprix/trng_core:2": ("gp_trng_core", CORE, {"N_RACERS": 2}),
+    "randprix/trng_core:4": ("gp_trng_core", CORE, {"N_RACERS": 4}),
     "randprix/trng_gates": ("gp_trng_core", QUICK_CORE),
     "randprix/trng_gates:1": ("gp_trng_core", QUICK_CORE, {"N_RACERS": 1}),
-    "randprix/trng_gates:2of2": ("gp_trng_core", QUICK_CORE, {"MIN_USABLE": 2}),
+    "randprix/trng_gates:2": ("gp_trng_core", QUICK_CORE, {"N_RACERS": 2}),
+    "randprix/trng_gates:4": ("gp_trng_core", QUICK_CORE, {"N_RACERS": 4}),
+    "randprix/trng_gates:2of3": ("gp_trng_core", QUICK_CORE, {"MIN_USABLE": 2}),
 }
 
 # These import their helpers from the tests of another block
 for name, (top, sources, *parameters) in [*BLOCKS.items()]:
     if name.startswith("randprix/trng_gates"):
         BLOCKS[name.replace("gates", "cal")] = (top, sources, *parameters)
-del BLOCKS["randprix/trng_cal:2of2"]
+del BLOCKS["randprix/trng_cal:2of3"]
 
 # Some builds run only the tests that match this. What they leave out does not
 # depend on the parameters
-ONLY = {"randprix/trng_gates:2of2": "output|alarm",
+ONLY = {"randprix/trng_gates:2of3": "output|alarm",
         "randprix/trng_core": "^(?!.*balance)",
         "randprix/trng_core:1": "^(?!.*balance)",       # In test_balance
+        "randprix/trng_core:2": "^(?!.*balance)",
+        "randprix/trng_core:4": "^(?!.*balance)",
         "common/i2c_slave:1": "^(?!.*(khz=100|stuck))"}
 
 

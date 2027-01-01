@@ -27,6 +27,8 @@ class Reg(IntEnum):
     SPREAD = 0x19
     IRQ = 0x1A
     IRQ_EN = 0x1B
+    LEVEL = 0x1C
+    LAPTIME = 0x1D
 
 
 class Mode(IntEnum):

@@ -33,7 +33,7 @@ Set up once: `brew install ngspice && spice/setup.sh` for SPICE, and `python3.11
 | Picture of the chip, after `make chip` and `make racer-gds` | `python3 scripts/draw_chip.py` |
 | Block tests, about two minutes | `. .venv/bin/activate && make test blocks` |
 | Formal proofs of the control logic, a few seconds, needs yosys | `. .venv/bin/activate && make test formal` |
-| Top-level tests | `. .venv/bin/activate && make test top`, and `make test top K="2-racers and startup"` for one part |
+| Top-level tests | `. .venv/bin/activate && make test top`, and `make test top K="3-racers and startup"` for one part |
 | Chip layout, about 5 minutes, needs Docker | `make chip` |
 | Gate-level test of that chip, needs `PDK_ROOT` | `. .venv/bin/activate && make test netlist` |
 | GDS, precheck, gate-level test in CI | GitHub Actions, `.github/workflows/gds.yaml` |
@@ -64,6 +64,6 @@ Set up once: `brew install ngspice && spice/setup.sh` for SPICE, and `python3.11
 - **The random bit is `laps[1]`, never `laps[0]`.** The lowest bit is biased, because the last lap is not always counted.
 - **Python models come before RTL.** They are written from the architecture documents and the registers in the datasheet alone, and RTL is checked against them, never the other way round.
 - **Write the test in the same task as the block,** and check that it fails on a broken block.
-- **Build and test for `N_RACERS` 1 and 2.** No block may assume a fixed number.
+- **Build and test for `N_RACERS` 1 to 4.** No block may assume a fixed number.
 - **Every cocotb test has a timeout,** so a hang fails fast: `@cocotb.test(timeout_time=..., timeout_unit=...)`.
 - **Commit messages follow Conventional Commits:** `type(scope): description`, for example `fix(ci): repair the lint job`.

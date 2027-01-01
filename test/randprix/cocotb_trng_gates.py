@@ -11,6 +11,7 @@ import cocotb
 from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge, Timer
 
 from cocotb_trng_core import IDLE, LAP, RAW, RUN, Bench
+from model.byte_fifo import ByteFifo
 from model.combiner import alarm, combiner
 from model.health_gate import HealthGate
 from model.shift_reg import ShiftReg
@@ -20,6 +21,29 @@ from model.tuner import MEASURE, PASS, Trim, Tuner
 from stream_check import holds
 from trng_regs import Reg
 
+
+class Output:
+    """The shift register and the buffer behind it."""
+
+    def __init__(self):
+        self.reg, self.fifo = ShiftReg(), ByteFifo()
+
+    def _move(self):
+        if self.reg.valid and not self.fifo.full:
+            self.fifo.push(int("".join(map(str, self.reg.read())), 2))
+
+    def push(self, bit):
+        self.reg.push(bit)
+        self._move()
+
+    def read(self):
+        byte = self.fifo.read()
+        self._move()
+        return byte
+
+    def clear(self):
+        self.reg.clear()
+        self.fifo.clear()
 
 
 class Quick(Bench):
@@ -35,7 +59,7 @@ class Shadow:
         self.bench, self.dut, self.stats, self.waiting = bench, bench.dut, Stats(), None
         self.gates = [HealthGate() for _ in range(bench.n)]
         self.blocks = [self.dut.g_gate[i].health_gate_inst for i in range(bench.n)]
-        self.reg, self.mixed = ShiftReg(), []       # Bits that the combiner must send
+        self.out, self.mixed = Output(), []       # Bits that the combiner must send
         self.min_usable = int(self.dut.MIN_USABLE.value)
         self.results = []           # (racer, for the tuner, result)
         self.tuner, self.searches = Tuner(), []     # (racer, full, measurements, verdict)
@@ -67,17 +91,19 @@ class Shadow:
         dut = self.dut
         while True:
             await RisingEdge(dut.mix_valid)
+            await Timer(1, "ns")
+            part = self.taking_part()       # Before a gate that opens in this clock
             await FallingEdge(dut.clk)
             if not dut.mix_valid.value:
                 continue
             assert int(dut.mode.value) == RUN
             offers = [c.m_valid.value and not c.m_timeout.value for c in self.bench.channels]
             bits = [int(c.m_laps.value) >> 1 & 1 for c in self.bench.channels]
-            _, valid, data = combiner(self.taking_part(), offers, bits, self.min_usable)
+            _, valid, data = combiner(part, offers, bits, self.min_usable)
             assert valid and dut.mix_data.value == data
             await Timer(1, "ns")            # A read in the same clock comes first
             self.mixed.append(data)
-            self.reg.push(data)
+            self.out.push(data)
 
     async def _closes(self, i):
         while True:
@@ -172,7 +198,8 @@ class Shadow:
             for flag in ("health_fail", "tune_fail", "spread_warning", "spread_fail"):
                 assert getattr(block, flag).value == getattr(gate, flag)
             assert block.healthy.value == gate.healthy
-            if not any(b.close.value for b in self.blocks):
+            # Nor if the model is one clock ahead, because another result is taken now
+            if not any(b.close.value for b in self.blocks) and not int(dut.take.value) & int(dut.valid.value):
                 assert dut.alarm.value == self.alarm()
 
     async def until(self, condition):
@@ -189,7 +216,7 @@ class Shadow:
 
 @cocotb.test(timeout_time=10, timeout_unit="ms")
 async def gates_and_spread_check(dut):
-    """Both gates open, and each racer is checked in turn. One drifts away: first the
+    """All gates open, and each racer is checked in turn. One drifts away: first the
     warning, then the failure, and a new measurement repairs it."""
     bench = Quick(dut)
     await bench.start(1100)
@@ -226,7 +253,7 @@ async def gates_and_spread_check(dut):
 
 @cocotb.test(timeout_time=10, timeout_unit="ms")
 async def stuck_racer(dut):
-    """A ring that repeats itself is stopped after 61 bits, and the other one goes on."""
+    """A ring that repeats itself is stopped after 61 bits, and the others go on."""
     bench = Quick(dut)
     await bench.start(1100)
     shadow, last = Shadow(bench), bench.n - 1
@@ -239,20 +266,18 @@ async def stuck_racer(dut):
     assert 50 < shadow.sent[last] - sent < 80
     assert await bench.peek(Reg.FAIL) == [1 << last]
     assert dut.usable.value == (1 << bench.n) - 1 - (1 << last) and dut.irq_low.value == 1
-    # Its check was dropped, so the other one is still checked
+    # Its check was dropped, so the others are still checked
     shadow.results.clear()
     if bench.n > 1:
-        await shadow.until(lambda: len(shadow.results) >= 2)
-        assert {r[0] for r in shadow.results} == {0}
+        await shadow.until(lambda: len(shadow.results) >= 2 * last)
+        assert {r[0] for r in shadow.results} == set(range(last))
     else:
         await ClockCycles(dut.clk, 3000)
         assert not shadow.results and dut.stats_inst.busy_reg.value == 0
 
 
-
-
 @cocotb.test(timeout_time=20, timeout_unit="ms")
-@cocotb.parametrize(measured=[0, 1])
+@cocotb.parametrize(measured=[0, 1, 2])
 async def only_timeouts(dut, measured):
     """A racer that gives no bits fails, and nobody waits for it for ever."""
     bench = Quick(dut)
@@ -271,8 +296,8 @@ async def only_timeouts(dut, measured):
         return
     sent = len(shadow.mixed)
     shadow.results.clear()
-    await shadow.until(lambda: len(shadow.mixed) > sent + 100 and len(shadow.results) >= 2)
-    assert dut.alarm.value == 0 and {r[0] for r in shadow.results} == {0}
+    await shadow.until(lambda: len(shadow.mixed) > sent + 100 and len(shadow.results) >= 2 * last)
+    assert dut.alarm.value == 0 and {r[0] for r in shadow.results} == set(range(last))
 
 
 @cocotb.test(timeout_time=20, timeout_unit="ms")
@@ -286,20 +311,20 @@ async def only_timeouts_after_the_search(dut):
     bench.channels[0].racer_inst.max_laps.value = 0
     await shadow.until(lambda: not int(dut.cal_busy.value))
     assert await bench.peek(Reg.FAIL) == [1]
-    assert int(dut.usable.value) == (1 << last if last else 0)
+    assert int(dut.usable.value) == (1 << bench.n) - 2
 
 
 @cocotb.test(timeout_time=20, timeout_unit="ms")
 @cocotb.parametrize(inhibit=[0, 1])
 async def trim_while_the_result_waits(dut, inhibit):
-    """The result of racer 0 waits for a bit of the other one. A new trim drops it, so
+    """The result of racer 0 waits for a bit of another one. A new trim drops it, so
     the next byte from the host is taken, although that bit never comes."""
     bench = Quick(dut)
     await bench.start(1100)
     if bench.n == 1:
         return
-    shadow, (first, other) = Shadow(bench), bench.channels
-    for racer in (1, 0):
+    shadow, first, other = Shadow(bench), bench.channels[0], bench.channels[-1]
+    for racer in reversed(range(bench.n)):
         await shadow.open(racer)
     other.racer_inst.max_laps.value = 0
     while not (first.m_valid.value and not first.m_ready.value and other.racer_inst.running.value):
@@ -313,7 +338,7 @@ async def trim_while_the_result_waits(dut, inhibit):
 
 
 async def read_random(bench, shadow, n, rng):
-    """n valid bytes, each one the 8 newest bits that the model has, read once."""
+    """n valid bytes, each one the oldest that the model has, read once."""
     dut = bench.dut
     await bench.write(Reg.DATA)
     for _ in range(n):
@@ -321,8 +346,8 @@ async def read_random(bench, shadow, n, rng):
             await FallingEdge(dut.clk)
         await ClockCycles(dut.clk, rng.choice([1, 9, 40, 300]))
         await FallingEdge(dut.clk)
-        want = shadow.reg.read()
-        assert await bench.read() == int("".join(map(str, want)), 2)
+        want = shadow.out.read()            # Before a bit that comes in the same clock
+        assert await bench.read() == want
 
 
 @cocotb.test(timeout_time=10, timeout_unit="ms")
@@ -353,7 +378,7 @@ async def output_of_run(dut):
             await read_random(bench, shadow, 40, rng)
             continue
         assert dut.alarm.value == 1 and dut.ready.value == 0
-        shadow.reg.clear()
+        shadow.out.clear()
         sent = len(shadow.mixed)
         await ClockCycles(dut.clk, 3000)
         await FallingEdge(dut.clk)
@@ -485,7 +510,7 @@ async def min_laps_decides(dut):
     assert dut.usable.value == 0
 
 
-@cocotb.test(timeout_time=30, timeout_unit="ms")
+@cocotb.test(timeout_time=60, timeout_unit="ms")
 async def alarm_rules(dut):
     """A calibration alone is no alarm. A failed one and a disabled racer are."""
     bench = Quick(dut)

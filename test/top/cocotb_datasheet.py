@@ -5,7 +5,8 @@ import cocotb
 from cocotb.triggers import Timer
 
 from chip import ALARM_PIN, Chip, irq_low, quick_racer
-from trng_regs import ID_VALUE, IRQ_EN_RESET, TMAX_RESET, Ctrl, Irq, Mode, Reg, Status, usable
+from model.lap_timer import lap_ps
+from trng_regs import ID_VALUE, IRQ_EN_RESET, TMAX_RESET, Ctrl, Irq, Mode, Reg, Status, select, usable
 
 
 @cocotb.test(timeout_time=20, timeout_unit="ms")
@@ -79,3 +80,31 @@ async def ds_startup_repair(dut):
     assert (await chip.read(Reg.STATUS))[0] & ~int(Status.VALID) == usable(everything)
     await Timer(50, "us")
     assert len(set(await chip.read(Reg.DATA, 16))) > 8
+
+
+@cocotb.test(timeout_time=60, timeout_unit="ms")
+async def ds_seed(dut):
+    """6.8 and 6.9: a 256-bit seed at 400 kHz in two reads of 16 bytes, without an empty one.
+    The lap time of every racer. Then an alarm, which empties the full buffer."""
+    chip = Chip(dut)
+    await chip.start(quick_racer())                 # Laps of 1 ns
+    await chip.calibrate()
+    await chip.read(Reg.STATUS)
+    seed = []
+    for _ in range(2):
+        while (await chip.read(Reg.LEVEL))[0] < 16:
+            await Timer(50, "us")
+        seed += await chip.read(Reg.DATA, 16)
+    assert not (await chip.read(Reg.STATUS))[0] & Status.UNDERFLOW and len(set(seed)) > 20
+    for racer in range(len(chip.racers)):
+        await chip.write(Reg.CTRL, Mode.RUN | select(racer))
+        await Timer(20, "us")
+        assert abs(lap_ps((await chip.read(Reg.LAPTIME))[0]) - 1000) < 40
+    while (await chip.read(Reg.LEVEL))[0] < 16:
+        await Timer(50, "us")
+    for ring in chip.racers:
+        ring.noise_ps.value = ring.miss_laps.value = 0.0
+    while not dut.uo_out.value[ALARM_PIN]:
+        await Timer(20, "us")
+    await Timer(1, "us")
+    assert await chip.read(Reg.LEVEL) == [0] and await chip.read(Reg.DATA, 2) == [0, 0]

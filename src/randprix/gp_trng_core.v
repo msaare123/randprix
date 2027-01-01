@@ -7,13 +7,16 @@
  * @title Random number generator
  * The random number generator without its I2C slave and pins.
  *
- *   gp_racer_ch x N_RACERS --> gp_sampler --> gp_shift_reg --> gp_i2c_regs
- *         ^            |--> gp_stats                              |
+ *   gp_racer_ch x N_RACERS --> gp_sampler --> output -------> gp_i2c_regs
+ *         ^            |--> gp_lap_timer -----------------------> |
+ *         |            |--> gp_stats                              |
  *         |            |      | gp_limits                         |
  *         |            \--> gp_health_gate --- flags -----------> |
- *         |                      | gp_combiner --> gp_shift_reg   |
+ *         |                      | gp_combiner --> output ------> |
  *         +------------------- settings, trim --------------------+
  *         \--- gp_tuner <--- gp_cal_ctrl <------ requests --------/
+ *
+ *   output   gp_shift_reg, then gp_byte_fifo
  *
  *   IDLE     all rings stopped, except during a calibration
  *   RUN      enabled racers race, and the XOR of all usable ones is sent
@@ -37,7 +40,7 @@
 `default_nettype none
 
 module gp_trng_core #(
-    parameter N_RACERS   = 2,       //! 1 to 4
+    parameter N_RACERS   = 3,       //! 1 to 4
     parameter MIN_USABLE = 3'd1     //! 1 to N_RACERS
 )(
     input  wire                clk,
@@ -140,6 +143,8 @@ wire [   N_RACERS-1:0]  timeout;
 wire [   N_RACERS-1:0]  valid;
 wire [   N_RACERS-1:0]  take;
 wire [   N_RACERS-1:0]  lap_clk;
+wire [   N_RACERS-1:0]  in_race;
+wire [   N_RACERS-1:0]  lap_512;
 
 genvar g;
 
@@ -173,6 +178,10 @@ for (g = 0; g < N_RACERS; g = g + 1) begin : g_racer
         .m_valid        (valid[g]),
         .m_ready        (take[g]),
 
+        // For the lap timer
+        .racing         (in_race[g]),
+        .lap_512        (lap_512[g]),
+
         // Debug
         .mon            (lap_clk[g])
     );
@@ -193,6 +202,8 @@ reg                 sel_winner;
 reg                 sel_timeout;
 reg                 sel_valid;
 reg                 sel_new_trim;
+reg                 sel_racing;
+reg                 sel_lap_512;
 wire                sel_take;
 reg [N_RACERS-1:0]  sampler_ok;     //! Not the selected racer, or it is taken
 
@@ -235,6 +246,8 @@ always @* begin
     sel_valid    = 1'b0;
     sampler_ok   = {N_RACERS{1'b1}};
     sel_new_trim = 1'b0;
+    sel_racing   = 1'b0;
+    sel_lap_512  = 1'b0;
 
     cal_hot    = {N_RACERS{1'b0}};
     cal_coarse = 4'd0;
@@ -259,6 +272,8 @@ always @* begin
                           && (meas_racer != i[1:0] || meas_ready);
             sampler_ok[i] = sel_take;
             sel_new_trim  = new_valid[i];
+            sel_racing    = in_race[i];
+            sel_lap_512   = lap_512[i];
         end
         if (cal_racer == i[1:0]) begin
             cal_hot[i] = 1'b1;
@@ -286,6 +301,10 @@ assign take = sampler_ok & stats_ok & gate_ok;
 
 assign alarm = n_healthy < MIN_USABLE;
 
+wire [7:0]  byte_data;
+wire        byte_valid;
+wire        byte_ready;
+
 gp_sampler
 sampler_inst (
     .clk            (clk),
@@ -294,7 +313,7 @@ sampler_inst (
     // Control
     .clear          (restart || !sampling),
     .sel_lap        (mode == MODE_LAP),
-    .hold           (ready),
+    .hold           (byte_valid),
 
     // Race result
     .s_laps         (sel_laps),
@@ -309,12 +328,32 @@ sampler_inst (
 );
 
 /*! ***************************************************************************
+ * gp_lap_timer: lap time of the selected racer
+ * ************************************************************************* */
+wire [7:0] lap_time;
+
+gp_lap_timer
+lap_timer_inst (
+    .clk            (clk),
+    .rst_n          (rst_n),
+
+    // Control
+    .clear          (racer_sel != sel_last_reg),
+
+    // Selected racer
+    .start          (sel_racing),
+    .mark_async     (sel_lap_512),
+
+    // Result
+    .clocks         (lap_time)
+);
+
+/*! ***************************************************************************
  * gp_shift_reg: the 8 newest bits
  * ************************************************************************* */
-wire [7:0]  rand_data;
-wire        rand_ready;
-wire        mix_data;
-wire        mix_valid;
+wire mix_data;
+wire mix_valid;
+wire empty     = restart || (mode == MODE_RUN && alarm);
 
 gp_shift_reg
 shift_reg_inst (
@@ -322,16 +361,45 @@ shift_reg_inst (
     .rst_n          (rst_n),
 
     // Control
-    .clear          (restart || (mode == MODE_RUN && alarm)),
+    .clear          (empty),
 
     // Random bits, from the combiner or straight from one racer
     .s_axis_tdata   (sampling ? bit_data : mix_data),
     .s_axis_tvalid  (sampling ? bit_valid : mix_valid),
 
     // Random byte
+    .m_axis_tdata   (byte_data),
+    .m_axis_tvalid  (byte_valid),
+    .m_axis_tready  (byte_ready)
+);
+
+/*! ***************************************************************************
+ * gp_byte_fifo: bytes that wait for I2C
+ * ************************************************************************* */
+wire [7:0]  rand_data;
+wire        rand_ready;
+wire [4:0]  level;
+
+gp_byte_fifo
+byte_fifo_inst (
+    .clk            (clk),
+    .rst_n          (rst_n),
+
+    // Control
+    .clear          (empty),
+
+    // From the shift register
+    .s_axis_tdata   (byte_data),
+    .s_axis_tvalid  (byte_valid),
+    .s_axis_tready  (byte_ready),
+
+    // Random byte
     .m_axis_tdata   (rand_data),
     .m_axis_tvalid  (ready),
-    .m_axis_tready  (rand_ready)
+    .m_axis_tready  (rand_ready),
+
+    // Bytes in it
+    .level          (level)
 );
 
 /*! ***************************************************************************
@@ -634,6 +702,10 @@ gp_i2c_regs #(
 
     // Flags
     .alarm              (alarm),
+
+    // Only to be read
+    .level              (level),
+    .lap_time           (lap_time),
 
     // Trim codes in use
     .trim_coarse        (trim_coarse),

@@ -48,6 +48,10 @@ module gp_racer_ch (
     output wire               m_valid,
     input  wire               m_ready,
 
+    //! For the lap timer
+    output wire               racing,       //! Start of the ring, a level
+    output wire               lap_512,      //! Lap 512, not synchronous to clk
+
     //! Debug: lap clock / 256, not synchronous to clk
     output wire               mon
 );
@@ -114,6 +118,9 @@ racer_inst (
     .mon    (mon)
 );
 /* verilator lint_on PINMISSING */
+
+assign racing   = start;
+assign lap_512  = laps[9];
 
 /*! ***************************************************************************
  * gp_stop_det: tells when the ring has stopped

@@ -1,6 +1,6 @@
 {
   "//": "Made by scripts/config.py from config_tt.json and config_randprix.json. Edit config_randprix.json instead.",
-  "PL_TARGET_DENSITY_PCT": 60,
+  "PL_TARGET_DENSITY_PCT": 78,
   "CLOCK_PERIOD": 20,
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
@@ -47,7 +47,14 @@
         },
         "trng_core_inst.g_racer[1].racer_ch_inst.racer_inst": {
           "location": [
-            134.88,
+            184.8,
+            124.74
+          ],
+          "orientation": "N"
+        },
+        "trng_core_inst.g_racer[2].racer_ch_inst.racer_inst": {
+          "location": [
+            334.56,
             124.74
           ],
           "orientation": "N"
@@ -88,7 +95,9 @@
   "ROUTING_OBSTRUCTIONS": [
     "Metal4 35.04 124.74 61.32 185.22",
     "Metal4 68.52 124.74 95.52 185.22",
-    "Metal4 134.88 124.74 161.16 185.22",
-    "Metal4 168.36 124.74 195.36 185.22"
+    "Metal4 184.8 124.74 211.08 185.22",
+    "Metal4 218.28 124.74 245.28 185.22",
+    "Metal4 334.56 124.74 360.84 185.22",
+    "Metal4 368.04 124.74 395.04 185.22"
   ]
 }

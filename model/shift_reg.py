@@ -1,6 +1,6 @@
 # Copyright 2026 msaare123
 # SPDX-License-Identifier: Apache-2.0
-"""Bit-exact reference for the RTL block `gp_shift_reg`: the 8 newest bits for I2C.
+"""Bit-exact reference for the RTL block `gp_shift_reg`: the 8 newest bits.
 
   push    every new bit goes in and pushes out the oldest one, always
   valid   8 bits have arrived since the last read
@@ -25,8 +25,7 @@ class ShiftReg:
         self.count = min(self.count + 1, 8)
 
     def read(self):
-        """The 8 bits, oldest first. None if no byte is valid: I2C then sends
-        0x00 and sets underflow."""
+        """The 8 bits, oldest first. None if no byte is valid."""
         if not self.valid:
             return None
         self.count = 0

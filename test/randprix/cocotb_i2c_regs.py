@@ -10,7 +10,8 @@ from cocotb.triggers import FallingEdge, ReadOnly
 from model.i2c_regs import Regs, State
 
 FLAGS = "usable", "health_fail", "tune_fail", "spread_warning", "spread_fail", "cal_busy"
-LEVELS = *FLAGS, "alarm"
+LEVELS = *FLAGS, "alarm", "level", "lap_time"
+BITS = {"alarm": 1, "level": 5, "lap_time": 8}
 SETTINGS = {"mode": "mode", "racer_sel": "sel", "auto_cal": "auto_cal", "trim_dir": "pol",
             "enable": "enable", "tmax": "tmax", "min_laps": "min_laps",
             "manual": "manual", "lock": "lock", "irq_low": "irq_pin"}
@@ -132,7 +133,7 @@ class Bench:
     async def change_flags(self):
         rng, s = self.rng, self.model.state
         for name in rng.sample(LEVELS, rng.randrange(1, 4)):
-            setattr(s, name, rng.getrandbits(self.n if name in FLAGS else 1))
+            setattr(s, name, rng.getrandbits(BITS.get(name, self.n)))
         self.drive()
         self.model.update()
         await FallingEdge(self.dut.clk)

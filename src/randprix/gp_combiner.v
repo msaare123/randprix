@@ -22,7 +22,7 @@
 `default_nettype none
 
 module gp_combiner #(
-    parameter N_RACERS   = 2,       //! 1 to 4
+    parameter N_RACERS   = 3,       //! 1 to 4
     parameter MIN_USABLE = 3'd1     //! 1 to N_RACERS
 )(
     //! Racers that take part, a level per racer

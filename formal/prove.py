@@ -41,6 +41,8 @@ PROOFS = {
     "gp_health_gate": Proof("gp_health_gate_fv", ["randprix/gp_health_gate.v"]),
     "gp_trng_core:1": Proof("gp_trng_core_fv", GENERATOR, racers=1),
     "gp_trng_core:2": Proof("gp_trng_core_fv", GENERATOR, racers=2),
+    "gp_trng_core:3": Proof("gp_trng_core_fv", GENERATOR, racers=3),
+    "gp_trng_core:4": Proof("gp_trng_core_fv", GENERATOR, racers=4),
 }
 
 

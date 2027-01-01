@@ -1,6 +1,6 @@
 ## How it works
 
-Randprix is a true random number generator. In each racer, two edges chase each other around a ring oscillator until noise lets one catch the other. The number of laps gives a random bit. The bits of two racers are combined with XOR. The chip calibrates its racers itself and tests them all the time. It is an I2C device at address 0x28.
+Randprix is a true random number generator. In each racer, two edges chase each other around a ring oscillator until noise lets one catch the other. The number of laps gives a random bit. The bits of three racers are combined with XOR. The chip calibrates its racers itself and tests them all the time. It is an I2C device at address 0x28.
 
 `docs/datasheet.md` in the project repository describes all pins and registers.
 

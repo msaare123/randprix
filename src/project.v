@@ -24,7 +24,7 @@
 `default_nettype none
 
 module tt_um_msaare123_randprix #(
-    parameter N_RACERS = 2      //! 1 to 4
+    parameter N_RACERS = 3      //! 1 to 4
 )(
     input  wire       clk,
     input  wire       rst_n,

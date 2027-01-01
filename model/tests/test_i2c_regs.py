@@ -19,7 +19,7 @@ def read(regs, address, n=1, random=None):
     return data if n > 1 else data[0]
 
 
-@pytest.mark.parametrize("n", [1, 2, 4])
+@pytest.mark.parametrize("n", [1, 2, 3, 4])
 def test_reset_values(n):
     regs = Regs(n)
     want = {0x04: (1 << n) - 1, 0x0B: 200, 0x0F: 0xE7, 0x18: n | 1 << 3, 0x1B: 0x05}
@@ -31,7 +31,7 @@ def test_reset_values(n):
 
 
 def test_pointer():
-    regs = Regs()
+    regs = Regs(2)
     assert read(regs, 0x0A, 6) == [0, 200, 0, 0, 0, 0xE7]
     assert read(regs, 0x02, 3, random=0x5A) == [0x5A] * 3       # DATA streams
     assert read(regs, 0x4F) == 0 and read(regs, 0xFF, 3) == [0] * 3
@@ -40,7 +40,7 @@ def test_pointer():
 
 
 def test_underflow_stays_until_status_is_read():
-    regs = Regs()
+    regs = Regs(2)
     assert read(regs, 0x02) == 0
     assert read(regs, 0x02, random=0x11) == 0x11
     assert read(regs, 0x01) == 0x08 and read(regs, 0x01) == 0x00
@@ -48,14 +48,14 @@ def test_underflow_stays_until_status_is_read():
 
 
 def test_no_register_shows_a_measurement():
-    regs = Regs()
+    regs = Regs(2)
     assert read(regs, 0x05, 5) == [0] * 5 and read(regs, 0x0C) == 0 and read(regs, 0x14, 3) == [0] * 3
     write(regs, 0x13, 0x03)                         # Only bit 0 exists
     assert read(regs, 0x13) == 1 and regs.commands == []
 
 
 def test_manual_trim():
-    regs = Regs()
+    regs = Regs(2)
     write(regs, 0x10, 0x21, 1, 2)
     assert regs.commands == []                      # Not in manual mode
     write(regs, 0x00, 0x04)                         # Racer 1
@@ -72,7 +72,7 @@ def test_manual_trim():
 
 
 def test_interrupts():
-    regs = Regs()
+    regs = Regs(2)
     s = regs.state
     s.health_fail = 1
     regs.update()
@@ -105,14 +105,14 @@ def test_interrupts():
 
 
 def test_alarm_during_reset_is_no_event():
-    regs = Regs()
+    regs = Regs(2)
     regs.state.alarm = 1
     regs.update()
     assert regs.irq == 0 and read(regs, 0x01) == 4
 
 
 def test_lock():
-    regs = Regs()
+    regs = Regs(2)
     write(regs, 0x00, 0xC2)
     write(regs, 0x04, 1)
     write(regs, 0x0B, 9)
@@ -137,3 +137,11 @@ def test_lock():
     assert regs.commands[1:] == [("cal", 2, 1)]
     write(regs, 0x1B, 0x0F)
     assert read(regs, 0x1B) == 0x0F
+
+
+def test_level_and_lap_time():
+    regs = Regs(4)
+    regs.state.level, regs.state.lap_time = 16, 104
+    assert read(regs, 0x1C, 2) == [16, 104]
+    write(regs, 0x1C, 0, 0)                         # Read only
+    assert read(regs, 0x1C, 2) == [16, 104]

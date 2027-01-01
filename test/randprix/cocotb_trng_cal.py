@@ -73,15 +73,11 @@ def factory(seed, n=2):
     return [Racer.sample(rng) for _ in range(n)]
 
 
-def running(bench):
-    return [int(c.start.value) for c in bench.channels]
-
-
 async def stay_stopped(bench):
     await ClockCycles(bench.dut.clk, 1000)
     for _ in range(100):
         await FallingEdge(bench.dut.clk)
-        assert not any(running(bench))
+        assert not any(bench.running())
 
 
 @cocotb.test(timeout_time=12, timeout_unit="ms")
@@ -95,7 +91,7 @@ async def cal_in_idle(dut):
     ran = set()
     await bench.write(Reg.CAL)
     while dut.cal_busy.value:
-        ran |= {i for i, r in enumerate(running(bench)) if r}
+        ran |= {i for i, r in enumerate(bench.running()) if r}
         assert int(dut.cal_busy.value) == 1
         await ClockCycles(dut.clk, 7)
         await FallingEdge(dut.clk)
@@ -121,7 +117,7 @@ async def cal_in_idle(dut):
 
 @cocotb.test(timeout_time=12, timeout_unit="ms")
 async def cal_in_run(dut):
-    """The other racer keeps the output going. Random byte values go on after it."""
+    """The other racers keep the output going. Random byte values go on after it."""
     bench = Trimmed(dut)
     await bench.start(*factory(2))
     shadow, everything = Shadow(bench), (1 << bench.n) - 1
@@ -239,7 +235,7 @@ async def auto_cal(dut):
     assert dut.usable.value == everything
 
 
-@cocotb.test(timeout_time=12, timeout_unit="ms")
+@cocotb.test(timeout_time=24, timeout_unit="ms")
 async def inhibit_and_auto_cal(dut):
     """After the pause no bit leaves before a quick calibration has passed."""
     bench = Trimmed(dut)
@@ -258,7 +254,7 @@ async def inhibit_and_auto_cal(dut):
         assert dut.usable.value == (0 if auto else everything)
         await ClockCycles(dut.clk, 20_000)
         await FallingEdge(dut.clk)
-        assert not any(running(bench))
+        assert not any(bench.running())
         before = len(shadow.mixed)
         dut.inhibit.value = 0
         if not auto:
@@ -366,7 +362,7 @@ async def manual_and_tuner(dut):
         await bench.write(Reg.TRIM_CHOICE_A, 0x77)
         await bench.finished()
         assert int(dut.usable.value) == 1 and {r[0] for r in shadow.results if r[1]} == {0}
-        assert shadow.trim(1) == (1, 2, 0x1277)
+        assert shadow.trim(last) == (1, 2, 0x1277)
 
 
 @cocotb.test(timeout_time=20, timeout_unit="ms")

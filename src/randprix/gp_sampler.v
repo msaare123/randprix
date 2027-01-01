@@ -10,7 +10,7 @@
  *   RAW    laps[1] of every race, and nothing for a timeout
  *   LAP    16 bits for every race: timeout, winner, laps, highest bit first
  *
- * It sends only while no byte waits for I2C. The race result waits as well,
+ * It sends only while no byte waits for the buffer. The race result waits too,
  * and so does the racer, which starts no new race.
  */
 
@@ -27,7 +27,7 @@ module gp_sampler (
     //! Control, levels
     input  wire        clear,       //! 1 drops results, restarts the record
     input  wire        sel_lap,     //! 1 = LAP. Change only with clear
-    input  wire        hold,        //! 1 while a byte waits for I2C
+    input  wire        hold,        //! 1 while a byte waits
 
     //! Race result input, one beat per race
     input  wire [13:0] s_laps,

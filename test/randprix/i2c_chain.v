@@ -4,7 +4,8 @@
  */
 
 /*
- * i2c_slave, gp_i2c_regs and gp_shift_reg joined as in the chip, for simulation.
+ * i2c_slave, gp_i2c_regs, gp_byte_fifo and gp_shift_reg joined as in the chip,
+ * with two racers, for simulation.
  */
 
 // Language: Verilog 2001
@@ -32,7 +33,9 @@ module i2c_chain (
 );
 
 wire active, wr_valid, wr_ready, rd_valid, rd_ready, rand_valid, rand_ready;
-wire [7:0] wr_data, rd_data, rand_data;
+wire byte_valid, byte_ready;
+wire [7:0] wr_data, rd_data, rand_data, byte_data;
+wire [4:0] level;
 
 i2c_slave slave_inst (
     .clk(clk), .rst_n(rst_n), .addr_low(2'd0), .scl(scl), .sda(sda),
@@ -44,15 +47,23 @@ i2c_slave slave_inst (
 gp_shift_reg shift_reg_inst (
     .clk(clk), .rst_n(rst_n), .clear(1'b0),
     .s_axis_tdata(bit_data), .s_axis_tvalid(bit_valid),
-    .m_axis_tdata(rand_data), .m_axis_tvalid(rand_valid), .m_axis_tready(rand_ready)
+    .m_axis_tdata(byte_data), .m_axis_tvalid(byte_valid), .m_axis_tready(byte_ready)
 );
 
-gp_i2c_regs regs_inst (
+gp_byte_fifo byte_fifo_inst (
+    .clk(clk), .rst_n(rst_n), .clear(1'b0),
+    .s_axis_tdata(byte_data), .s_axis_tvalid(byte_valid), .s_axis_tready(byte_ready),
+    .m_axis_tdata(rand_data), .m_axis_tvalid(rand_valid), .m_axis_tready(rand_ready),
+    .level(level)
+);
+
+gp_i2c_regs #(.N_RACERS(2)) regs_inst (
     .clk(clk), .rst_n(rst_n), .active(active),
     .s_wr_axis_tdata(wr_data), .s_wr_axis_tvalid(wr_valid), .s_wr_axis_tready(wr_ready),
     .s_rand_axis_tdata(rand_data), .s_rand_axis_tvalid(rand_valid), .s_rand_axis_tready(rand_ready),
     .usable(2'b11), .health_fail(2'b0), .tune_fail(2'b0), .spread_warning(2'b0),
     .spread_fail(2'b0), .cal_busy(2'b0), .alarm(1'b0),
+    .level(level), .lap_time(8'h5A),
     .trim_coarse(trim_coarse), .trim_medium(trim_medium), .trim_choice(trim_choice),
     .m_rd_axis_tdata(rd_data), .m_rd_axis_tvalid(rd_valid), .m_rd_axis_tready(rd_ready),
     .mode(), .racer_sel(), .auto_cal(), .trim_dir(), .enable(), .tmax(),

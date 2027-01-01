@@ -1,6 +1,6 @@
 # Copyright 2026 msaare123
 # SPDX-License-Identifier: Apache-2.0
-"""The host reads and writes the registers through i2c_slave, i2c_regs and shift_reg."""
+"""The host reads and writes the registers through i2c_slave, i2c_regs, byte_fifo and shift_reg."""
 import random
 
 import cocotb
@@ -75,9 +75,10 @@ async def whole_map(dut, khz):
     host = await setup(dut, khz)
     # Everything but DATA after reset, in two long reads
     assert await read(host, 0x00, 2) == [0x00, 0x30]
-    assert await read(host, 0x03, 0x19) == [
+    assert await read(host, 0x03, 0x1B) == [
         0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 200, 0x00, 0x00, 0x00, 0xE7,
-        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0A, 0x00, 0x00, 0x05]
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0A, 0x00, 0x00, 0x05,
+        0x00, 0x5A]
     # Write in one go, read back. The trim registers only in manual mode
     await host.write(ADDRESS, [Reg.TMAX, 77, 0xFF, 2])
     assert await read(host, 0x0B, 3) == [77, 0x00, 2]
@@ -118,3 +119,18 @@ async def underflow(dut):
     assert 0 in await read(host, 0x02, 16)
     assert (await read(host, 0x01))[0] & 0x08
     assert (await read(host, 0x01))[0] & 0x08 == 0
+
+
+@cocotb.test(timeout_time=100, timeout_unit="ms")
+async def full_buffer(dut):
+    """LEVEL goes up to 16. Then 16 bytes at 400 kHz have no gap, are the oldest ones, and
+    none of them is lost or comes twice."""
+    host, sent = await setup(dut, 400), []
+    cocotb.start_soon(random_bits(dut, 5, sent))
+    while (await read(host, Reg.LEVEL))[0] < 16:
+        await Timer(20, "us")
+    await Timer(500, "us")
+    assert await read(host, Reg.LEVEL) == [16]
+    data = await read(host, Reg.DATA, 16)
+    assert "".join(f"{byte:08b}" for byte in data) == "".join(map(str, sent[:128]))
+    assert (await read(host, Reg.STATUS))[0] & 0x08 == 0

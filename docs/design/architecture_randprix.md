@@ -33,7 +33,7 @@ Quality comes before speed. The design therefore uses 1 bit per race, XORs all h
 | Clock | 50 MHz |
 | Output rate | At least 0.1 Mbit/s from the combiner on a typical chip, enough for I2C at 100 kHz. About 70 kbit/s on the slowest chips |
 | Lap spread | σ ≥ 5 to accept a trim setting, close the gate below σ = 3 |
-| Calibration time, once started by the driver | Under 200 ms for both racers |
+| Calibration time, once started by the driver | Under 300 ms for all three racers |
 | Failure behaviour | No output unless at least one racer is healthy |
 | Observability | Raw bits and full lap counts readable |
 
@@ -107,7 +107,7 @@ Trim makes the edges nearly equal, so that races are long enough. It adds no ran
 
 ## Top level
 
-Each racer is an independent channel that races continuously and hands over one result per race. Once it is healthy, its health gate sends random bits on an AXI-Stream. The combiner XORs the streams, and whatever I2C does not read is dropped.
+Each racer is an independent channel that races continuously and hands over one result per race. Once it is healthy, its health gate sends random bits on an AXI-Stream. The combiner XORs the streams. Up to 16 bytes wait for I2C, and what comes while there is no room is dropped.
 
 ```mermaid
 flowchart TB
@@ -120,12 +120,15 @@ flowchart TB
   end
   HG -- AXI-Stream --> CO["gp_combiner: XOR of all open channels"]
   CO -- AXI-Stream --> SR["gp_shift_reg: valid after 8 new bits"]
-  SR -- unread bits --> X[dropped]
+  SR -- bits without room --> X[dropped]
+  SR -- bytes --> BF["gp_byte_fifo: 16 bytes"]
+  R -- lap 512 --> LT["gp_lap_timer: selected racer"]
+  LT --> I2C
   RS -- result --> ST["gp_stats: spread, average, wins, timeouts"]
   ST --> TU["gp_tuner: one racer at a time"]
   CC["gp_cal_ctrl: which racer, and when"] --> TU
   TU -- trim --> R
-  SR --> I2C["gp_i2c_regs: data, status, settings"]
+  BF --> I2C["gp_i2c_regs: data, status, settings"]
   I2C -- calibrate --> CC
   I2C -- manual trim --> R
   I2C <--> BUS["SCL uio[2], SDA uio[1], IRQ uio[0]"]
@@ -155,7 +158,7 @@ The blocks are connected with valid/ready handshakes on `clk`. No block needs to
 | Trim code | Tuner or I2C to channel | `coarse`, `medium`, `choice` |
 | Calibration request | I2C to tuner | `racers`, `full` |
 | Random bits | Health gate to combiner to shift register | AXI-Stream, below |
-| Random byte | Shift register to I2C | AXI-Stream with 8-bit `tdata` |
+| Random byte | Shift register to buffer to I2C | AXI-Stream with 8-bit `tdata` |
 | Register bytes | `i2c_slave` to and from `gp_i2c_regs` | AXI-Stream with 8-bit `tdata` |
 
 The first four have one port per field, such as `m_laps`, with `m_valid` and `m_ready`. A calibration request is taken in the same clock, so it has no `m_ready`. The receiver has the same names with `s_`. They follow the AXI-Stream handshake rules but are not AXI-Stream, so their names have no `_axis_`. The random bits use this stream:
@@ -171,11 +174,12 @@ The 1-bit `tdata` is a deliberate departure from the AXI-Stream standard, which 
 1. **Channel:** sends one result per race, also after a timeout. The next race starts only when the result has been taken. The health gate and, when it listens to this racer, `gp_stats` both get every result: it counts as taken when both have it.
 2. **Health gate:** takes laps[1] of each result as the random bit. A timeout gives no bit. It passes a bit only if the channel is tuned and the health tests are clean. While the gate is closed, the channel keeps racing for tuning and tests, but sends nothing.
 3. **Combiner:** waits for one bit from every open channel and XORs them. A channel that closes leaves the set at once, and any bit it still offers is taken and discarded.
-4. **Output shift register:** holds the 8 newest bits and never makes the stream wait, so it has no `tready`. Every new bit goes in and pushes out the oldest one, whether or not anyone reads. I2C takes the whole byte at once.
+4. **Output shift register:** holds the 8 newest bits and never makes the stream wait, so it has no `tready`. Every new bit goes in and pushes out the oldest one, whether or not anyone reads. The buffer takes the whole byte at once.
+5. **Output buffer:** keeps up to 16 bytes in order. While it is full it takes no more, so the shift register drops bits again.
 
 AXI-Stream does not allow a sender to withdraw a bit once `tvalid` is high. Dropping therefore happens only in the receiver.
 
-Two bytes are exceptions to the rule that offered data stays the same. Until I2C takes it, the random byte is always the newest 8 bits, and a register byte is always the present value.
+Two bytes are exceptions to the rule that offered data stays the same. Until the buffer takes it, the byte of the shift register is always the newest 8 bits, and a register byte is always the present value.
 
 A `valid` flag tells whether the register may be read:
 
@@ -189,11 +193,11 @@ Every valid byte therefore holds 8 bits that have never been sent before.
 
 ## Parameters
 
-The design scales with build-time parameters, kept in one shared file. The chip has two racers in 2x2 tiles.
+The design scales with build-time parameters, kept in one shared file. The chip has three racers in 2x2 tiles.
 
 | Parameter | Default | Allowed | Effect |
 | --- | --- | --- | --- |
-| `N_RACERS` | 2 | 1–4 | Racers, each with its own stop detection and health tests |
+| `N_RACERS` | 3 | 1–4 | Racers, each with its own stop detection and health tests |
 | `MIN_USABLE` | 1 | 1 to `N_RACERS` | Healthy racers needed for output; must be 1 with a single racer |
 | `N_COARSE` | 4 | 3 or 4 | Coarse stages per ring half |
 | `K_INV` | 8 | Even | Plain inverters per ring half, sets the lap time |
@@ -509,7 +513,7 @@ A failure closes the channel’s gate at once, without waiting for software, and
 
 Both tests run only after a calibration has passed, and start from zero then. During the search a badly trimmed racer repeats its bits, which must not count as a failure. The 1024 clean bits are the first window.
 
-Timeouts count because a racer that only times out gives no bits to test. The combiner would wait for it for ever, and so would the spread check of the other racer, which gives no more results. With this rule its gate closes after 61 races, about 1 ms, and the output goes on without it. Up to the fail limit of 16 timeouts in 256 races, the false alarm rate stays below 2⁻²⁷. A timeout does not count in the proportion window.
+Timeouts count because a racer that only times out gives no bits to test. The combiner would wait for it for ever, and so would the spread check of the others, which gives no more results. With this rule its gate closes after 61 races, about 1 ms, and the output goes on without it. Up to the fail limit of 16 timeouts in 256 races, the false alarm rate stays below 2⁻²⁷. A timeout does not count in the proportion window.
 
 ### Spread check while running
 
@@ -557,7 +561,7 @@ The gate never waits for the tuner or the driver. A failure starts a calibration
 
 While `gp_stats` measures a racer for the tuner, the spread check of the other racers pauses, typically for about 10 ms per calibration. Their health tests still run on every bit.
 
-The combiner output is the XOR of the bits from all open channels. It produces a bit only when at least `MIN_USABLE` gates are open. By default one is enough: with both racers healthy the output is their XOR, and with one it is that racer’s bits alone. STATUS shows which racers are usable, so a host can refuse output from a single one. While too few gates are open, the combiner takes and discards the bits of the open ones, so those racers keep running.
+The combiner output is the XOR of the bits from all open channels. It produces a bit only when at least `MIN_USABLE` gates are open. By default one is enough: the output is the XOR of all healthy racers, and with one left it is that racer’s bits alone. Up to three racers can therefore fail before the output stops. STATUS shows which racers are usable, so a host can refuse output from a single one. While too few gates are open, the combiner takes and discards the bits of the open ones, so those racers keep running.
 
 `alarm` goes high when fewer than `MIN_USABLE` enabled racers are healthy, and the output stops until enough recover. A racer becomes healthy when its gate opens. It stays healthy while it is only being calibrated, so that alone raises no alarm. It stops being healthy when:
 
@@ -583,9 +587,27 @@ In every mode but IDLE all enabled racers run, so the supply load is the same as
 
 The [datasheet](../datasheet.md) decides the addresses, the registers with their bits and reset values, and the transfers. This section has the rules behind them.
 
-SCL and SDA are sampled by `clk` through two flops and a short glitch filter. No logic is clocked by SCL. The register pointer stays at 0x02, so a long read of DATA streams random bytes. That runs at line speed only at 100 kHz; at 400 kHz, or with slow racers, some bytes come back empty.
+SCL and SDA are sampled by `clk` through two flops and a short glitch filter. No logic is clocked by SCL. The register pointer stays at 0x02, so a long read of DATA streams random bytes. The 16 bytes of the buffer can be read at any speed. Longer reads run at line speed only at 100 kHz; at 400 kHz, or with slow racers, some bytes come back empty. LEVEL tells how many bytes wait, so a host that reads no more than that never meets an empty one.
 
-STATUS bit 0 and the ready pin both show the `valid` flag. Reading DATA while it is 0 returns 0x00 and sets `underflow`. The flag stays set until STATUS is read, so one STATUS read after a block covers every byte in it. The host reads STATUS once before the block, to clear an old underflow. A new byte is taken from the register only after the host has acknowledged the previous one, so ending a read never causes an underflow.
+STATUS bit 0 and the ready pin are 1 while the buffer holds a byte. Reading DATA while it is 0 returns 0x00 and sets `underflow`. The flag stays set until STATUS is read, so one STATUS read after a block covers every byte in it. The host reads STATUS once before the block, to clear an old underflow. A new byte is taken from the buffer only after the host has acknowledged the previous one, so ending a read never causes an underflow.
+
+### Output buffer
+
+`gp_byte_fifo` holds up to 16 bytes between the shift register and I2C, in every mode. Two reads of 16 bytes give a 256-bit seed.
+
+- It fills in about 1.2 ms on a typical chip. While it is full, new bits are dropped and the bytes in it stay, so they can be old. That does not make them less random, because no bit is given out twice.
+- An alarm, a change of mode, a new racer in RAW or LAP and a new trim of that racer empty it together with the shift register. No byte from before a failure of the whole source can be read after the alarm.
+- When one racer of several fails, the bytes stay: they are the XOR with at least one healthy racer.
+- In RAW and LAP the selected racer waits for the host only when buffer and shift register are full. Samples stay without gaps.
+
+### Lap timer
+
+`gp_lap_timer` counts the clocks from the start of a race until the racer chosen by `SEL` has run 512 laps. It shows changes of temperature and supply, which change the lap time and call for a new calibration. LAPTIME holds the newest result, in every mode in which the racer runs.
+
+- **It tells nothing about the random bit.** Every healthy race is longer than 512 laps, and the noise that decides the result only adds up until its end. The time to lap 512 is almost the same in every race.
+- Lap time = (LAPTIME − 1.5) × 20 ns / 512: 104 is 4 ns, 168 is the slowest chip and 71 the fastest. The step is 1 to 1.5%. The host can add up the values of all racers for a finer one.
+- A race that ends before 512 laps changes nothing. Another racer in `SEL` sets LAPTIME to 0 until it has a result.
+- Only bit 9 of the running lap counter is used, through two flops. A single bit needs no check against samples that never were.
 
 The FAIL and SPREAD bits of a racer clear only when it passes a calibration, or at reset. Clearing IRQ does not clear them.
 
@@ -617,14 +639,14 @@ The driver decides when to calibrate, and whether the chip may also do it after 
 
 **While running**
 
-1. Read STATUS, then a block of data, for example 32 bytes, then STATUS again. Keep the block only if `underflow` is 0. If blocks keep failing, wait for the ready flag and read one byte at a time.
+1. Read LEVEL, then at most that many bytes from DATA. For a long block at 100 kHz, read STATUS, the block, then STATUS again, and keep the block only if `underflow` is 0.
 2. On an interrupt, read IRQ and clear the bits that were set. Then read FAIL and SPREAD to find the racer.
 3. Write CAL for that racer only, with quick search. The others keep the output going.
 4. If quick search fails, try full search. If that fails too, leave its gate closed and report a fault.
 
 If `alarm` is set, output has stopped. The driver calibrates all failed racers and reports a fault if the alarm stays.
 
-A system without the IRQ wire polls STATUS instead, at least once per second. The driver should also start a quick calibration after a temperature change of about 20 °C or any change of supply voltage.
+A system without the IRQ wire polls STATUS instead, at least once per second. The driver should also start a quick calibration after a temperature change of about 20 °C or any change of supply voltage. LAPTIME shows both: store it after a calibration, and compare it from time to time.
 
 ### Automatic recalibration
 
@@ -656,7 +678,7 @@ The design assumes that an attacker has no physical access, or that the product 
 
 Setting LOCK does the following:
 
-1. Goes to IDLE, empties the shift register and restores ENABLE and TMAX to their reset values.
+1. Goes to IDLE, empties the shift register and the buffer, and restores ENABLE and TMAX to their reset values.
 2. Closes all gates, ends manual mode, turns AUTO_CAL on, and freezes the trim direction and MINLAPS at their present values.
 3. Starts a full calibration of all racers. There is no output until enough of them have passed.
 4. Ignores later writes to the trim registers, MANUAL, ENABLE, TMAX, MINLAPS and those CTRL bits. IDLE, RUN, racer select, CAL and the interrupt registers still work.
@@ -686,17 +708,17 @@ test/                  cocotb tests, racer_model.v
 
 ### Area
 
-A tile is about 202 × 155 µm, so 2x2 gives about 125,000 µm². The chip with its two racers fills 52.3% of the area inside the edge, 126,700 µm², and about 60,000 µm² are free. This is a real layout, with clean design rules, netlist check and timing.
+A tile is about 202 × 155 µm, so 2x2 gives about 125,000 µm². The chip with its three racers fills 76.4% of the area inside the edge, 126,700 µm², and about 30,000 µm² are free. This is a real layout, with clean design rules, netlist check and timing.
 
 Standard cells after layout, without the racers:
 
 | Part | Area, µm² | Cells |
 | --- | --- | --- |
-| Flip-flops | 22,100 | 452 |
-| Logic and buffers | 21,300 | |
-| Buffers that the tools add for timing, 707 of them for hold time | 13,200 | 938 |
-| Clock tree, with clock gates | 2,300 | |
-| Total | 59,000 | |
+| Flip-flops | 35,200 | 718 |
+| Logic and buffers | 28,700 | |
+| Buffers that the tools add for timing, 921 of them for hold time | 17,600 | 1,272 |
+| Clock tree, with clock gates | 4,400 | |
+| Total | 85,900 | |
 
 Three choices keep it small:
 
@@ -708,18 +730,20 @@ Before layout and with a simple synthesis, the blocks take:
 
 | Block | Cell area, µm² | Flip-flops |
 | --- | --- | --- |
-| `gp_stats` | 9,500 | 88 |
-| `gp_i2c_regs` | 6,900 | 64 |
-| 2 × `gp_racer_ch` with `gp_race_ctrl`, `gp_stop_det` and `gp_trim_dec` | 8,800 | 108 |
-| 2 × `gp_health_gate` | 6,800 | 74 |
+| 3 × `gp_racer_ch` with `gp_race_ctrl`, `gp_stop_det` and `gp_trim_dec` | 13,100 | 162 |
+| 3 × `gp_health_gate` | 10,500 | 111 |
+| `gp_byte_fifo` | 11,700 | 141 |
+| `gp_stats` | 9,900 | 88 |
+| `gp_i2c_regs` | 8,900 | 82 |
+| Glue in `gp_trng_core` | 5,200 | 9 |
+| `i2c_slave` | 3,600 | 40 |
 | `gp_tuner` | 3,300 | 29 |
-| `i2c_slave` | 3,900 |  |
-| Glue in `gp_trng_core` | 3,000 | 9 |
-| `gp_cal_ctrl` | 1,800 | 16 |
+| `gp_cal_ctrl` | 3,200 | 27 |
+| `gp_shift_reg`, `gp_sampler` and `gp_combiner` | 1,700 | 16 |
+| `gp_lap_timer` | 1,300 | 17 |
 | `gp_limits` | 1,100 | 0 |
-| `gp_shift_reg`, `gp_sampler` and `gp_combiner` | 1,600 | 16 |
 
-`gp_stats` is the largest. Its running sums alone take 49 flip-flops.
+The memory of the output buffer takes 128 flip-flops, and the running sums of `gp_stats` take 49.
 
 ### Special handling for the rings
 
@@ -757,7 +781,7 @@ The racer has been simulated in SPICE: neutrality at all corners, trim steps, mi
 | Noise | ngspice with injected noise | Noise per lap s | At least 0.2 ps. All limits are recalculated from the result |
 | Statistics | Python race model | σ, bias, timeouts | σ ≥ 5 on at least 95% of racers, false warnings rarer than one per day |
 | RTL | cocotb + Verilator, behavioural racer | Every mode, tuning, faults, I2C | All tests pass |
-| Proofs | yosys, see [formal/README.md](../../formal/README.md) | Rules of the control logic, for every input: key slots, health gate, race control | All proven, and every property fails on a broken design |
+| Proofs | yosys, see [formal/README.md](../../formal/README.md) | Rules of the control logic, for every input: health gate, race control, calibration | All proven, and every property fails on a broken design |
 | Gate level | Tiny Tapeout CI | I2C, registers, reset, one calibration, output | Passes with the behavioural racer in place of the macro |
 | Layout | ngspice with extracted wiring | Repeats the ring and trim checks | Same limits |
 | Temperature | ngspice | Change of drift at a fixed trim setting over temperature and supply | Known drift per 10 °C, and how often a product must recalibrate |
@@ -779,9 +803,9 @@ In the gate-level netlist each racer macro is still a separate module, so the be
 
 ### Fault tests
 
-- One racer stuck: it leaves the XOR and the output continues from the other racer.
-- Both racers stuck: `alarm` rises and the output stops.
-- One racer only times out, while open or just after its search: it fails after 61 races, the output continues from the other racer, and other calibrations go on.
+- One racer stuck: it leaves the XOR and the output continues from the others.
+- All racers stuck: `alarm` rises and the output stops.
+- One racer only times out, while open or just after its search: it fails after 61 races, the output continues from the others, and other calibrations go on.
 - A trim written while the racer's result waits, also during inhibit: it is taken, and the bus stays free.
 - Perfectly matched ring: the timeout fires and the tuner steps away.
 - Offset that drifts during RUN: the warning flag rises first, the gate closes if nothing is done, and a calibration restores it.
@@ -789,9 +813,10 @@ In the gate-level netlist each racer macro is still a separate module, so the be
 - Large spread with short races: the racer is rejected on its average.
 - After LOCK: every blocked write is ignored, and RAW and LAP cannot be entered.
 - Stream rules: tvalid and tdata hold until tready on every AXI-Stream link, checked by assertions.
-- No I2C reads for a long time: racers keep running, and a later read returns only the newest bits.
+- No I2C reads for a long time: racers keep running, the buffer keeps its 16 bytes, and newer bits are dropped.
+- Alarm with a full buffer: no byte of it can be read.
 - A gate closes while its bit is waiting: that bit never reaches the output.
-- Two reads close together: the second is invalid until 8 new bits have arrived, and no bit appears in both.
+- Two reads close together from an empty buffer: the second is invalid until 8 new bits have arrived, and no bit appears in both.
 - I2C at 400 kHz: registers read and write correctly, and every byte marked valid holds 8 new bits.
 - IRQ: each event pulls the pin low if enabled, clearing releases it, and a second failure during handling is not lost.
 - AUTO_CAL on: a failed racer recovers without the driver, and stops after 3 attempts. AUTO_CAL off: nothing happens until CAL is written.

@@ -25,6 +25,8 @@ project:
     - "randprix/gp_race_ctrl.v"
     - "randprix/gp_racer_ch.v"
     - "randprix/gp_shift_reg.v"
+    - "randprix/gp_byte_fifo.v"
+    - "randprix/gp_lap_timer.v"
     - "randprix/gp_i2c_regs.v"
     - "randprix/gp_sampler.v"
     - "randprix/gp_stats.v"
@@ -51,7 +53,7 @@ pinout:
   # Outputs
   uo[0]: "Racer 0 lap clock / 256 (debug)"
   uo[1]: "Racer 1 lap clock / 256 (debug)"
-  uo[2]: ""
+  uo[2]: "Racer 2 lap clock / 256 (debug)"
   uo[3]: ""
   uo[4]: "Ready"
   uo[5]: "Alarm"

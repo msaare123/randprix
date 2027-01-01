@@ -88,7 +88,7 @@ def test_no_gaps_if_the_source_waits_for_the_read():
     assert got == list(range(len(got))) and len(got) > 3900
 
 
-@pytest.mark.parametrize("n_racers", [1, 2])
+@pytest.mark.parametrize("n_racers", [1, 2, 3, 4])
 def test_chain_from_ring_to_bytes(n_racers):
     """Random timing, and racer 0 fails half way. Every bit sent is a new one
     that all gates open at that moment have passed."""

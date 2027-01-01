@@ -5,7 +5,7 @@
 #
 #   make test                               all of them
 #   make test top                           one suite, or several
-#   make test top K="2-racers and startup"    only the tests that K chooses
+#   make test top K="3-racers and startup"    only the tests that K chooses
 #   WAVES=yes make test top K=...       with waves, in test/out/waves; also for spice, in spice/.out/waves
 
 # Verilator needs lz4 from Homebrew to write waves, and does not look there itself
@@ -23,7 +23,7 @@ RUN_model = $(PYTEST)
 RUN_blocks = $(PYTEST) test/test_blocks.py --junitxml=test/out/results_blocks.xml
 # Proofs of the control logic, a few seconds; needs yosys
 RUN_formal = $(PYTEST) formal
-# The whole chip with one and with two racers
+# The whole chip with one to four racers
 RUN_top = $(PYTEST) test/test_top.py --junitxml=test/out/results_top.xml
 # Quick SPICE set, about a minute; run spice/setup.sh once before. Each file stays in
 # one process, else several of them repeat the same simulations

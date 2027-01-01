@@ -26,8 +26,8 @@ From the top folder:
 ```sh
 make test                                       # Everything but the gate-level test and the long SPICE runs
 make test blocks
-make test top                                   # One and two racers
-make test top K="2-racers and startup"          # One part
+make test top                                   # One to four racers
+make test top K="3-racers and startup"          # One part
 ```
 
 Each of these only starts pytest, which can also be called directly: `python -m pytest -n auto test/test_top.py`. Without `-n auto` the tests run one after another.
@@ -40,6 +40,6 @@ Verilator has no X. Registers start with random values instead, always the same 
 
 For a gate-level run, build the chip with `make chip`, set `PDK_ROOT` to the folder that holds `ihp-sg13cmos5l`, and run `make test netlist`.
 
-For a waveform of one test, run `WAVES=yes make test top K="2-racers and startup"`. It leaves `tb.fst` in `out/waves/2-racers-ds_startup_repair/`. Open it with `gtkwave` or `surfer`.
+For a waveform of one test, run `WAVES=yes make test top K="3-racers and startup"`. It leaves `tb.fst` in `out/waves/3-racers-ds_startup_repair/`. Open it with `gtkwave` or `surfer`.
 
 For the SPICE waves of the ring, run `WAVES=yes make test spice`. Every simulation then leaves a `.vcd` file in `spice/.out/waves`, named after the settings of its ring, such as `coarse=1.vcd`. It works for `spice-full` and `spice-layout` too, but these write hundreds of files.

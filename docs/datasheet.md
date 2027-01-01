@@ -6,8 +6,10 @@ Tiny Tapeout TTIHP27a, IHP SG13CMOS5L, 2x2 tiles, top module `tt_um_msaare123_ra
 
 ## 1. Features
 
-- True random number generator with two edge-racing ring oscillators
+- True random number generator with three edge-racing ring oscillators
 - Self-calibration, continuous health tests, automatic repair after a failure
+- Output buffer of 16 bytes
+- Lap timer, to notice changes of temperature and supply
 - I2C, 100 and 400 kHz, four selectable addresses, no clock stretching
 - Open-drain interrupt output
 - Single 50 MHz clock
@@ -33,7 +35,7 @@ Tiny Tapeout TTIHP27a, IHP SG13CMOS5L, 2x2 tiles, top module `tt_um_msaare123_ra
 | `uio[0]` | IRQ | OD | Interrupt, active low |
 | `uio[1]` | SDA | I/OD | I2C data |
 | `uio[2]` | SCL | I | I2C clock |
-| `uo_out[1:0]` | MON1, MON0 | O | Lap clock / 256 of racers 1 and 0. RAW and LAP modes only |
+| `uo_out[2:0]` | MON2 to MON0 | O | Lap clock / 256 of racers 2 to 0. RAW and LAP modes only |
 | `uo_out[4]` | READY | O | 1 = random byte available |
 | `uo_out[5]` | ALARM | O | 1 = too few healthy racers. 1 after reset |
 | `uo_out[6]` | RAW | O | Raw bit. RAW and LAP modes only |
@@ -83,9 +85,9 @@ Pin levels and currents: see the documentation of the Tiny Tapeout board.
 
 | Corner | Setup | Hold | Unit |
 | --- | --- | --- | --- |
-| Slow, 125 °C, 1.08 V | 7.9 | 0.60 | ns |
-| Typical, 25 °C, 1.20 V | 10.8 | 0.28 | ns |
-| Fast, −40 °C, 1.32 V | 12.5 | 0.10 | ns |
+| Slow, 125 °C, 1.08 V | 4.9 | 0.59 | ns |
+| Typical, 25 °C, 1.20 V | 9.7 | 0.26 | ns |
+| Fast, −40 °C, 1.32 V | 11.7 | 0.09 | ns |
 
 Includes 0.25 ns of clock uncertainty and 5% on delays.
 
@@ -95,7 +97,8 @@ Includes 0.25 ns of clock uncertainty and 5% on delays.
 | --- | --- | --- | --- |
 | Random bit rate | Typical chip | ≥ 100 | kbit/s |
 | | Slowest chip | about 70 | kbit/s |
-| Calibration, both racers | Design target | < 200 | ms |
+| Buffer full again after 16 bytes | Typical chip | ≤ 1.3 | ms |
+| Calibration, all racers | Design target | < 300 | ms |
 
 ## 5. I2C interface
 
@@ -131,7 +134,7 @@ Read    S | addr+W | register | Sr | addr+R | data | data | ... | P
 | 0x01 | STATUS | R | 0x04 | Status |
 | 0x02 | DATA | R | - | Random byte |
 | 0x03 | CAL | RW | 0x00 | Calibration |
-| 0x04 | ENABLE | RW | 0x03 | [n] racer n in use |
+| 0x04 | ENABLE | RW | 0x07 | [n] racer n in use |
 | 0x0A | FAIL | R | 0x00 | [3:0] health failure: weak bits, or 61 equal bits or timeouts in a row. [7:4] tuning failure |
 | 0x0B | TMAX | RW | 0xC8 | Race timeout, units of 4 clocks. If it is too short for the races, a racer in use fails after 61 timeouts in a row |
 | 0x0D | MINLAPS | RW | 0x00 | [1:0] minimum average laps: 960, 1,300, 1,700, 2,000 |
@@ -141,10 +144,12 @@ Read    S | addr+W | register | Sr | addr+R | data | data | ... | P
 | 0x12 | TRIM_CHOICE_B | RW | 0x00 | Choice bits, half B |
 | 0x13 | MANUAL | RW | 0x00 | [0] manual trim |
 | 0x17 | LOCK | RW | 0x00 | [0] write 1 to lock |
-| 0x18 | CONFIG | R | 0x0A | [2:0] racers built, [5:3] minimum usable racers |
+| 0x18 | CONFIG | R | 0x0B | [2:0] racers built, [5:3] minimum usable racers |
 | 0x19 | SPREAD | R | 0x00 | [3:0] warning, [7:4] failure |
 | 0x1A | IRQ | RW1C | 0x00 | Interrupt flags |
 | 0x1B | IRQ_EN | RW | 0x05 | Interrupt enable, bits as IRQ |
+| 0x1C | LEVEL | R | 0x00 | [4:0] random bytes that can be read, 0 to 16 |
+| 0x1D | LAPTIME | R | 0x00 | Time of 512 laps of the racer in CTRL.SEL, see 6.9. 0 = no result yet |
 
 Four-bit fields with one bit per racer: racer 0 is the lowest. TRIM_STEP, TRIM_CHOICE and MANUAL act on the racer in CTRL.SEL. Trim can be written only while MANUAL = 1. TRIM_STEP values outside the range are limited to its nearest end, and reading back shows the value used.
 
@@ -153,7 +158,7 @@ Four-bit fields with one bit per racer: racer 0 is the lowest. TRIM_STEP, TRIM_C
 | Bit | Name | Description |
 | --- | --- | --- |
 | 1:0 | MODE | 0 IDLE, 1 RUN, 2 RAW, 3 LAP |
-| 3:2 | SEL | Racer for RAW, LAP and trim |
+| 3:2 | SEL | Racer for RAW, LAP, trim and LAPTIME |
 | 4 | AUTO_CAL | 1 = recalibrate a failed racer automatically, at most 3 times. A write to CAL allows 3 more |
 | 5 | - | Reserved |
 | 6 | TRIM_DIR | Trim direction |
@@ -219,11 +224,31 @@ Cleared only by reset. Set TRIM_DIR and MINLAPS before, if needed.
 
 ### 6.8 Reading random data
 
+For up to 16 bytes, at 100 or 400 kHz:
+
+1. Read LEVEL until it is high enough.
+2. Read at most that many bytes from DATA.
+
+For longer blocks, at 100 kHz:
+
 1. Read STATUS to clear UNDERFLOW.
 2. Read a block from DATA.
 3. Read STATUS. UNDERFLOW = 1: discard the block.
 
-Use 100 kHz for long blocks. At 400 kHz, read a byte when READY or VALID is 1. The output is not hashed: use it to seed a cryptographic generator on the host.
+An alarm or a change of mode empties the buffer. Check STATUS after a read: with ALARM = 1, discard it. The output is not hashed: use it to seed a cryptographic generator on the host.
+
+### 6.9 Lap time
+
+LAPTIME is renewed in every race of the racer in CTRL.SEL that has 512 laps or more, in RUN, RAW and LAP.
+
+```text
+lap time = (LAPTIME - 1.5) x 20 ns / 512            104 = 4.0 ns
+```
+
+1. After a calibration, read LAPTIME for each racer and store it.
+2. Read it again from time to time. If it has changed by 2 or more, start a quick calibration.
+
+After a change of SEL, LAPTIME is 0 until the next result, at most about 20 µs.
 
 ## 7. Security notes
 
@@ -235,7 +260,7 @@ Use 100 kHz for long blocks. At 400 kHz, read a byte when READY or VALID is 1. T
 | Parameter | Value |
 | --- | --- |
 | Tiles | 2x2 |
-| Fill | 52.3% |
+| Fill | 76.4% |
 
 ## 9. Related documents
 

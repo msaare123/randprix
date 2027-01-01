@@ -10,6 +10,7 @@ from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, FallingEdge, ReadOnly, RisingEdge
 from cocotb.utils import get_sim_time
 
+from model.lap_timer import lap_ps
 from model.mock_ring import Racer
 from racer_mock import load
 from trng_regs import Reg
@@ -134,7 +135,7 @@ VARIED = Racer(offset_ps=0.0, noise_ps=60.0)
 
 
 @cocotb.test(timeout_time=8, timeout_unit="ms")
-@cocotb.parametrize(racer=[0, 1])
+@cocotb.parametrize(racer=[0, 1, 2])
 async def lap_records(dut, racer):
     """One record per race, without a gap, however slowly they are read."""
     bench, rng = Bench(dut), random.Random(racer)
@@ -145,13 +146,13 @@ async def lap_records(dut, racer):
     await bench.ctrl(LAP, racer)
     seen = words(await bench.data(400, rng))
     log = bench.log[racer]
-    assert seen == [word(r) for r in log[:200]] and len(log) <= 202
+    assert seen == [word(r) for r in log[:200]] and len(log) <= 210     # 8 more in the buffer
     assert bench.restarts == 1
     assert {r[0] for r in log} == {0, 1} == {r[1] for r in log}     # Both happened
 
 
 @cocotb.test(timeout_time=8, timeout_unit="ms")
-@cocotb.parametrize(racer=[0, 1])
+@cocotb.parametrize(racer=[0, 1, 2])
 async def raw_bits(dut, racer):
     """laps[1] of every race that did not time out, oldest bit on top."""
     bench, rng = Bench(dut), random.Random(racer)
@@ -171,7 +172,7 @@ async def raw_bits(dut, racer):
     await bench.ctrl(RAW, racer)
     seen = [int(b) for byte in await bench.data(50, rng) for b in f"{byte:08b}"]
     bits = [laps >> 1 & 1 for timeout, _, laps, _ in bench.log[racer] if not timeout]
-    assert seen == bits[:400] == pins[:400] and len(bits) <= 409
+    assert seen == bits[:400] == pins[:400] and len(bits) <= 537
     assert any(r[0] for r in bench.log[racer]) and bench.restarts == 1
 
 
@@ -222,7 +223,7 @@ async def changes_of_source(dut):
             await bench.ctrl(LAP, racer)
             seen = words(await bench.data(2 * rng.randrange(1, 4)))
             assert seen == [word(r) for r in bench.log[racer][:len(seen)]]
-            assert all(w >> 14 == racer for w in seen)
+            assert all(w >> 14 == racer % 2 for w in seen)
         await bench.data(rng.randrange(3) if sampled else 0)
         await ClockCycles(dut.clk, rng.choice([1, 30, 500]))
         await FallingEdge(dut.clk)
@@ -285,10 +286,25 @@ async def inhibit_keeps_the_records(dut):
     assert not any(w >> 14 for w in seen)       # No timeout, and nothing cut short
 
 
-
-
-
-
+@cocotb.test(timeout_time=8, timeout_unit="ms")
+async def lap_time(dut):
+    """LAPTIME of every racer, in RUN with a closed gate. 0 after a change of SEL, and with
+    races that are too short."""
+    bench, laps = Bench(dut), (4070.0, 2710.0, 6520.0, 3300.0)
+    await bench.start(*(Racer(offset_ps=1.5 * lap / 4070, noise_ps=0.5, lap_ps=lap) for lap in laps))
+    for racer in range(bench.n):
+        await bench.ctrl(RUN, racer)
+        assert await bench.peek(Reg.LAPTIME) == [0]
+        await ClockCycles(dut.clk, 1700)
+        await FallingEdge(dut.clk)
+        clocks = (await bench.peek(Reg.LAPTIME))[0]
+        assert abs(lap_ps(clocks) - laps[racer]) < 40, (racer, clocks)
+    bench.channels[0].racer_inst.offset_ps.value = 20.0
+    await ClockCycles(dut.clk, 1700)        # No old race is left
+    await bench.ctrl(RUN, 3)
+    await bench.ctrl(RUN, 0)
+    await ClockCycles(dut.clk, 3000)
+    assert await bench.peek(Reg.LAPTIME) == [0]
 
 
 @cocotb.test(timeout_time=30, timeout_unit="ms")

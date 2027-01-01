@@ -31,11 +31,13 @@ class State:
     spread_fail: int = 0    # Racers
     cal_busy: int = 0       # Racers
     alarm: int = 0
+    level: int = 0          # Bytes in the buffer
+    lap_time: int = 0       # Of the selected racer
     trim: list = field(default_factory=lambda: [(0, 0, 0)] * 4)
 
 
 class Regs:
-    def __init__(self, n_racers=2, min_usable=PARAMS["output"]["min_usable"]):
+    def __init__(self, n_racers=3, min_usable=PARAMS["output"]["min_usable"]):
         self.n, self.all = n_racers, (1 << n_racers) - 1
         self.config = n_racers | min_usable << 3
         self.state, self.old = State(), State(alarm=1)
@@ -74,7 +76,7 @@ class Regs:
             self.pointer += 1
 
     def read(self, random=None):
-        """The next byte. random is the byte of the shift register, if one is valid."""
+        """The next byte. random is the oldest byte of the buffer, if it has one."""
         address = self.pointer
         self._next()
         if address == 0x02:
@@ -100,7 +102,7 @@ class Regs:
             0x13: self.manual >> self.sel & 1,
             0x17: self.lock, 0x18: self.config,
             0x19: s.spread_warning | s.spread_fail << 4,
-            0x1A: self.irq, 0x1B: self.irq_en,
+            0x1A: self.irq, 0x1B: self.irq_en, 0x1C: s.level, 0x1D: s.lap_time,
         }.get(address, 0)
 
     def write(self, byte):

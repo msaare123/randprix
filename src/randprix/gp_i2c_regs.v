@@ -27,7 +27,7 @@
 `default_nettype none
 
 module gp_i2c_regs #(
-    parameter N_RACERS   = 2,           //! 1 to 4
+    parameter N_RACERS   = 3,           //! 1 to 4
     parameter MIN_USABLE = 3'd1,        //! Only shown in CONFIG
     parameter TMAX_RESET = 8'd200       //! After reset and LOCK, 4 clocks each
 )(
@@ -58,6 +58,10 @@ module gp_i2c_regs #(
     //! Flags, levels
     input  wire                          alarm,
 
+    //! Only to be read, levels
+    input  wire        [            4:0] level,         //! Bytes that wait
+    input  wire        [            7:0] lap_time,      //! Of racer_sel
+
     //! Trim codes in use, levels, one per racer
     input  wire        [ N_RACERS*4-1:0] trim_coarse,
     input  wire        [ N_RACERS*4-1:0] trim_medium,
@@ -70,7 +74,7 @@ module gp_i2c_regs #(
 
     //! Settings, levels that may change at any time
     output wire        [            1:0] mode,          //! IDLE, RUN, RAW, LAP
-    output wire        [            1:0] racer_sel,     //! For RAW and LAP
+    output wire        [            1:0] racer_sel,     //! RAW, LAP, lap time
     output wire                          auto_cal,
     output wire                          trim_dir,
     output wire        [   N_RACERS-1:0] enable,
@@ -113,6 +117,8 @@ localparam [4:0] REG_CONFIG   = 5'h18;
 localparam [4:0] REG_SPREAD   = 5'h19;
 localparam [4:0] REG_IRQ      = 5'h1A;
 localparam [4:0] REG_IRQ_EN   = 5'h1B;
+localparam [4:0] REG_LEVEL    = 5'h1C;
+localparam [4:0] REG_LAPTIME  = 5'h1D;
 localparam [4:0] REG_END      = 5'h1F;      // Nothing here, and above it
 
 // Fields of CONFIG
@@ -156,7 +162,7 @@ wire [7:0]  data      = s_wr_axis_tdata;
 wire        ptr_stays = ptr_reg == REG_DATA || ptr_reg == REG_END;
 
 /* ****************************************************************************
- * The selected racer, and the flags with one bit for each of four racers
+ * The selected racer, and the flags in fields of four bits, one per racer
  * ************************************************************************* */
 reg [N_RACERS-1:0]  sel_hot;    //! 0 if the selected racer is not built
 reg [         3:0]  now_coarse;
@@ -253,6 +259,8 @@ always @* begin
         REG_SPREAD:   value = {spread_4, warning_4};
         REG_IRQ:      value = {4'd0, irq_reg};
         REG_IRQ_EN:   value = {4'd0, irq_en_reg};
+        REG_LEVEL:    value = {3'd0, level};
+        REG_LAPTIME:  value = lap_time;
         default:      value = 8'd0;
     endcase
 end

@@ -53,7 +53,7 @@ class Chip:
         """Always true of the pins: nothing driven high, SCL and unused pins not driven."""
         dut = self.dut
         while True:
-            assert int(dut.uo_out.value) & 0x0C == 0
+            assert int(dut.uo_out.value) & 0x0F & ~self.all_racers == 0
             assert int(dut.uio_oe.value) & 0xFC == 0
             assert dut.uio_out.value == 0
             await First(dut.uo_out.value_change, dut.uio_oe.value_change, dut.uio_out.value_change)

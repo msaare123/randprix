@@ -121,6 +121,8 @@ The target window is 0.8 to 1.8 ps, so supply changes and larger temperature cha
 | Own supply network, realistic (5 ohm, 2 nH, 5 pF) | up to 0.18 ps |
 | Own supply network, poor (10 ohm, 5 nH, 2 pF) | up to 0.36 ps |
 | Second racer on the same supply, six phases | below 0.12 ps after the first lap |
+| Three other racers in step, on a shared supply network, realistic (5 ohm, 2 nH, 5 pF), six phases | below 0.06 ps after the first lap, up to 1.9 ps once in it |
+| The same, poor (10 ohm, 5 nH, 2 pF) | below 0.23 ps after the first lap, up to 6.1 ps once in it |
 | 5 fF extra on one node | about 5 ps |
 | 20% random wiring differences on all nodes | sigma 6 ps |
 

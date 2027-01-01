@@ -5,7 +5,7 @@
 
 /*!
  * @title Random byte
- * Holds the 8 newest random bits for I2C. No bit is ever read twice.
+ * Holds the 8 newest random bits for [gp_byte_fifo]. No bit is ever read twice.
  *
  *   bits    always flow: a new one pushes out the oldest, read or not
  *   count   bits since the last read. At 8 the byte may be read
@@ -23,7 +23,7 @@ module gp_shift_reg (
     input  wire       rst_n,
 
     //! Control, a level
-    input  wire       clear,            //! 1 holds the count at 0
+    input  wire       clear,    //! 1 holds the count at 0
 
     //! Random bits AXIS input, 1 bit per beat. Always taken, so no tready
     input  wire       s_axis_tdata,
@@ -32,7 +32,7 @@ module gp_shift_reg (
     //! Random byte AXIS output, oldest bit on top. It follows the newest
     //! bits until it is taken, and is withdrawn by clear
     output wire [7:0] m_axis_tdata,
-    output wire       m_axis_tvalid,    //! Also the data valid flag
+    output wire       m_axis_tvalid,
     input  wire       m_axis_tready
 );
 

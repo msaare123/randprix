@@ -5,7 +5,7 @@ takes the netlist of `make chip` instead of the RTL.
 
 With WAVES=yes, each test leaves a waveform tb.fst in its folder in test/out/waves:
 
-    WAVES=yes make test top K="2-racers and startup"
+    WAVES=yes make test top K="3-racers and startup"
 """
 import os
 import re
@@ -27,7 +27,7 @@ sys.path[:0] = [str(HERE / "lib"), str(HERE / "top"), str(ROOT)]
 
 import simulator  # noqa: E402
 
-BUILDS = ["netlist"] if GATES else ["1-racers", "2-racers"]
+BUILDS = ["netlist"] if GATES else ["1-racers", "2-racers", "3-racers", "4-racers"]
 
 
 # The flip-flops and latches of the library are primitives. Those flip-flops change at once, before
