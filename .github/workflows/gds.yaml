@@ -81,5 +81,24 @@ jobs:
     permissions:
       pages: write # to deploy to Pages
       id-token: write # to verify the deployment originates from an appropriate source
+      contents: read # to check out the repo
     steps:
+      - name: checkout repo
+        uses: actions/checkout@v7
+
+      # The viewer action publishes all of gh-pages, so the map of the design goes to
+      # /map/ there. A failure of these steps must not stop the viewer
+      - name: Install Yosys # That of Ubuntu is older than coreloupe is tested with
+        continue-on-error: true
+        uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ github.token }}
+
+      - name: Make the map
+        continue-on-error: true
+        run: |
+          sudo apt-get update && sudo apt-get install -y graphviz
+          cargo install --locked --root "$RUNNER_TEMP" --git https://github.com/msaare123/coreloupe
+          "$RUNNER_TEMP/bin/coreloupe" -o gh-pages/map src/project.v
+
       - uses: TinyTapeout/tt-gds-action/viewer@ttihp27a

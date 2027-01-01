@@ -6,7 +6,7 @@
 
 True random numbers over I2C, for Tiny Tapeout TTIHP27a
 
-[Datasheet](docs/datasheet.md) · [How it works](docs/design/architecture_randprix.md) · [Run the tests](#run-the-tests)
+[Datasheet](docs/datasheet.md) · [How it works](docs/design/architecture_randprix.md) · [Map of the design](https://msaare123.github.io/randprix/map/) · [Run the tests](#run-the-tests)
 
 <img src="docs/design/drawings/chip-layout.svg" alt="Layout of the chip: three racers among the coloured logic blocks, and one racer enlarged" width="100%">
 
