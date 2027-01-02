@@ -20,6 +20,7 @@
 `timescale 1ns / 1ps
 `default_nettype none
 
+/* verilator tracing_off */     // What changes in every lap makes the waves huge
 module racer (
     // Race control, levels
     input  wire        start,   // 0 = cleared, 1 = race
@@ -43,8 +44,10 @@ integer seed;
 integer choice_fs [0:15];     // In fs, because cocotb cannot write real arrays
 
 // For the tests
+/* verilator tracing_on */
 real    mismatch_ps;    // Of this race, without noise
 reg     running;        // The edges are still going round
+/* verilator tracing_off */
 
 real    gap, low, step;
 reg     ak, lost, ended, wide;
@@ -141,5 +144,6 @@ assign winner   = !ak;
 assign mon      = laps[7];
 
 endmodule
+/* verilator tracing_on */
 
 `resetall
