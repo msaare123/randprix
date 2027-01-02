@@ -41,7 +41,7 @@ RUN_spice-full = python -m spice.full corners mismatch tuning noise
 RUN_spice-layout = python -m spice.full layout corners mismatch tuning noise ending
 SUITES = $(ALL) racer netlist spice-full spice-layout
 
-.PHONY: test lint fmt racer-gds chip
+.PHONY: test lint fmt racer-gds chip ice40
 
 # The words behind `make test` are suites, not targets. All of them run, also
 # after a failure
@@ -82,3 +82,8 @@ racer-gds:
 # The chip with the racer macros, a few minutes; needs Docker
 chip:
 	scripts/build_chip.sh
+
+# Bitstream for the iCE40UP5K board of the Tiny Tapeout demo board, seconds; needs
+# yosys, nextpnr-ice40 and icepack
+ice40:
+	$(PYTHON) scripts/build_ice40.py

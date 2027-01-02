@@ -64,6 +64,8 @@ BLOCKS = {
                                          "common/sync_2ff.v", "randprix/gp_i2c_regs.v",
                                          "randprix/gp_shift_reg.v", "randprix/gp_byte_fifo.v"]),
     "randprix/racer_ch": ("gp_racer_ch", CHANNEL),
+    "randprix/racer_ice40": ("gp_racer_ch", [*CHANNEL[:-1], ROOT / "macro/racer_ice40/racer.v",
+                                             HERE / "randprix/ice40_cells.v"]),
     "randprix/trng_core": ("gp_trng_core", CORE),
     "randprix/trng_core:1": ("gp_trng_core", CORE, {"N_RACERS": 1}),
     "randprix/trng_core:2": ("gp_trng_core", CORE, {"N_RACERS": 2}),
@@ -127,4 +129,5 @@ def test_model_has_the_ports_of_the_racer():
     def ports(path):
         return re.findall(r"^\s*(input|output)\s+wire\s*(\[[^\]]*\])?\s*(\w+)", path.read_text(), re.M)
     assert len(ports(MODEL)) == 6
-    assert ports(MODEL) == ports(QUICK) == ports(ROOT / "macro/racer/racer.v")
+    assert ports(MODEL) == ports(QUICK) == ports(ROOT / "macro/racer/racer.v") \
+        == ports(ROOT / "macro/racer_ice40/racer.v")

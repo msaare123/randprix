@@ -35,6 +35,7 @@ Set up once: `brew install ngspice && spice/setup.sh` for SPICE, and `python3.11
 | Formal proofs of the control logic, a few seconds, needs yosys | `. .venv/bin/activate && make test formal` |
 | Top-level tests | `. .venv/bin/activate && make test top`, and `make test top K="3-racers and startup"` for one part |
 | Chip layout, about 5 minutes, needs Docker | `make chip` |
+| Bitstream for the iCE40UP5K, seconds, needs yosys, nextpnr-ice40 and icepack | `make ice40` |
 | Gate-level test of that chip, needs `PDK_ROOT` | `. .venv/bin/activate && make test netlist` |
 | GDS, precheck, gate-level test in CI | GitHub Actions, `.github/workflows/gds.yaml` |
 
@@ -43,6 +44,7 @@ Set up once: `brew install ngspice && spice/setup.sh` for SPICE, and `python3.11
 - `src/config.json`: layout settings, made by `python3 scripts/config.py`. Never edit it: our settings are in `src/config_randprix.json`, the template of Tiny Tapeout in `src/config_tt.json`.
 - `src/project.v`: top level. `src/common/`: shared blocks. `src/randprix/`: the generator. Modules and files in `src/randprix/` start with `gp_`, for example `gp_stats`
 - `macro/racer/`: the racer macro, with its finished layout in `layout/`. `make racer-gds` replaces that layout, and `make test racer` fails if a source has changed since. `layout_place.py` and `layout_route.py` make half B an exact copy of half A, turned by 180 degrees. `src/config_randprix.json` places it in the chip. `macro/power/`: the build step that runs the power stripes across the racers
+- `macro/racer_ice40/`: the racer for the iCE40UP5K, with the same ports. `scripts/build_ice40.py` places its cells. See "Racer for the iCE40UP5K" in the architecture
 - `model/`: Python models, with tests in `model/tests/`. `model/params.toml` holds all ring values and limits
   - `mock_ring.py` is a **mock ring**: it replaces the analog ring with realistic statistics
   - The other models, such as `stats.py`, are **bit-exact references** for the RTL block of the same name with `gp_` in front

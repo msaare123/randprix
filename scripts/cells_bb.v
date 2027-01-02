@@ -20,3 +20,7 @@
 (* blackbox *) module sg13cmos5l_fill_8 (); endmodule
 (* blackbox *) module sg13cmos5l_decap_4 (); endmodule
 (* blackbox *) module sg13cmos5l_decap_8 (); endmodule
+(* blackbox *) module SB_LUT4 (output O, input I0, input I1, input I2, input I3); parameter [15:0] LUT_INIT = 16'd0; endmodule
+(* blackbox *) module SB_DFFR (output Q, input C, input D, input R); endmodule
+(* blackbox *) module SB_DFFNR (output Q, input C, input D, input R); endmodule
+(* blackbox *) module SB_GB (output GLOBAL_BUFFER_OUTPUT, input USER_SIGNAL_TO_GLOBAL_BUFFER); endmodule

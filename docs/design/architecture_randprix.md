@@ -319,6 +319,27 @@ The numbers are in the [SPICE results](racer-spice-results.md). They show four t
 - **Every race ends cleanly,** and the ripple counter and `winner` are then right. Only whether the very last lap is counted can depend on bit 0 of the count.
 - **Racers hardly disturb each other through the supply.** No stable spacing was found that could keep the edges apart.
 
+## Racer for the iCE40UP5K
+
+`macro/racer_ice40/racer.v` replaces the macro on the iCE40UP5K board for the Tiny Tapeout demo board. It has the same ports, and every other block is unchanged. It is for trying the design, not for real keys, and has not run on hardware yet.
+
+An FPGA has no gates of different sizes, and the rise and fall delays of a LUT differ by only 10 to 35 ps from pin to pin. So the ring signal enters each LUT twice, on a slow and on a faster pin. The AND of the two delays only rising edges, the OR only falling ones, and `sel` swaps them. The direction of every step therefore follows from the logic, and only its size from the chip.
+
+| | iCE40UP5K, published typical delays | Macro |
+| --- | --- | --- |
+| Lap | about 57 ns | 4 ns |
+| Coarse step, pins I0 and I3 | 516 ps | 28 ps |
+| Medium step, pins I0 and I2 | 95 ps | 5 ps |
+| One choice bit, pins I0 and I1 | 78 ps, plus what manufacturing adds | about 3 ps, random |
+
+- **Clock:** 4 MHz. The steps have about the same size in relation to the lap as in the macro, so the tuner and its limits fit. But at 12 MHz or more, races longer than the accept limit run into the timeout.
+- **I2C:** at most 50 kHz, because the bus filter and hold time count clocks.
+- **Ring:** a NAND and 15 trim stages per half, without inverters. No stage inverts, so all steps of a kind add up.
+- **Placement:** each half fills two logic tiles, and half B is half A turned by 180 degrees. The build fails if the wires of the two halves differ in delay.
+- **Counter:** only bit 0 runs on `ak`. The others count together when it falls.
+
+In the race model, with 200 ps of assumed offset and 15 ps of noise per lap, the search tuned over 99% of 300 racers at 4 MHz and none at 12 MHz. Offset and noise are guesses until a board has been measured in LAP mode.
+
 ## Race control
 
 Every channel has its own state machine, so racers run independently and at their own speed. A timeout guarantees that a perfectly matched ring cannot hang its channel.
