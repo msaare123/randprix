@@ -29,7 +29,7 @@ class State:
     tune_fail: int = 0      # Racers
     spread_warning: int = 0     # Racers
     spread_fail: int = 0    # Racers
-    cal_busy: int = 0       # Racers
+    cal_pending: int = 0    # Racers
     alarm: int = 0
     level: int = 0          # Bytes in the buffer
     lap_time: int = 0       # Of the selected racer
@@ -59,14 +59,14 @@ class Regs:
         new, old = self.state, self.old
         flags = "health_fail", "tune_fail", "spread_fail"
         # A calibration that fails again has its flag set already
-        done = old.cal_busy & ~new.cal_busy
+        done = old.cal_pending & ~new.cal_pending
         if any(getattr(new, f) & ~getattr(old, f) for f in flags) or done & new.tune_fail:
             self.irq |= IRQ_FAIL
         if new.spread_warning & ~old.spread_warning:
             self.irq |= IRQ_WARNING
         if new.alarm and not old.alarm:
             self.irq |= IRQ_ALARM
-        if old.cal_busy and not new.cal_busy:
+        if old.cal_pending and not new.cal_pending:
             self.irq |= IRQ_DONE
         self.old = State(**vars(new))
 
@@ -94,7 +94,7 @@ class Regs:
         return {
             0x00: self.mode | self.sel << 2 | self.auto_cal << 4 | self.pol << 6,
             0x01: valid | bool(failed) << 1 | s.alarm << 2 | self.underflow << 3 | s.usable << 4,
-            0x03: s.cal_busy,
+            0x03: s.cal_pending,
             0x04: self.enable,
             0x0A: s.health_fail | s.tune_fail << 4,
             0x0B: self.tmax, 0x0D: self.min_laps, 0x0F: 0xE7,

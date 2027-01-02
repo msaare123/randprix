@@ -63,22 +63,21 @@ module gp_cal_ctrl #(
     input  wire                  m_ready,
 
     //! Verdict of the search input. Always taken, so no ready
-    input  wire                  s_verdict_pass,
-    input  wire                  s_verdict_valid,
+    input  wire                  s_search_res_pass,
+    input  wire                  s_search_res_valid,
 
     //! Verdict of the calibration output, always taken. A quick search that a
     //! full one follows gives none
-    output wire                  m_verdict_pass,
-    output wire                  m_verdict_valid,
+    output wire                  m_cal_res_pass,
+    output wire                  m_cal_res_valid,
 
     //! Control, levels
     output wire [           1:0] racer,     //! The one that is calibrated
-    output wire                  busy,      //! Its rings must run
     output wire                  cancel,    //! 1 ends the search
     output wire [  N_RACERS-1:0] close,     //! 1 closes a gate
 
     //! Racers not finished yet, a level
-    output wire [  N_RACERS-1:0] cal_busy
+    output wire [  N_RACERS-1:0] cal_pending
 );
 
 localparam [1:0] STATE_IDLE   = 2'd0;
@@ -173,8 +172,8 @@ wire [N_RACERS-1:0] started  = start ? pick : {N_RACERS{1'b0}};
 wire [N_RACERS-1:0] keep     = locking ? {N_RACERS{1'b0}}
                                        : ~started & ~manual;
 
-wire try_full = !s_verdict_pass && auto_reg && !full_reg;
-wire verdict  = state_reg == STATE_SEARCH && s_verdict_valid && !cancel;
+wire try_full = !s_search_res_pass && auto_reg && !full_reg;
+wire verdict  = state_reg == STATE_SEARCH && s_search_res_valid && !cancel;
 
 integer k;
 
@@ -232,21 +231,20 @@ always @(posedge clk or negedge rst_n) begin
 end
 
 assign racer    = racer_reg;
-assign busy     = working || tests;
 assign cancel   = working && (locking || pause || is_manual || is_off);
 
 assign close = {N_RACERS{locking}}
                | (pause ? ~manual : {N_RACERS{1'b0}})
                | (state_reg == STATE_ASK ? racer_hot : {N_RACERS{1'b0}});
 
-assign cal_busy = wanted_reg | again_reg | failed | testing
+assign cal_pending = wanted_reg | again_reg | failed | testing
                   | (working ? racer_hot : {N_RACERS{1'b0}});
 
 assign m_full   = full_reg;
 assign m_valid  = state_reg == STATE_ASK && !cancel;
 
-assign m_verdict_pass   = s_verdict_pass;
-assign m_verdict_valid  = verdict && !try_full;
+assign m_cal_res_pass   = s_search_res_pass;
+assign m_cal_res_valid  = verdict && !try_full;
 
 endmodule
 

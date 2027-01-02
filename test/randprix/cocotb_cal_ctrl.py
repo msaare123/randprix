@@ -26,7 +26,7 @@ async def same_as_the_model(dut, seed):
     dut.rst_n.value = 0
     cocotb.start_soon(Clock(dut.clk, 20, "ns").start())
     x = Inputs(enable=[1] * n, manual=[0] * n, gate=[CLOSED] * n)
-    for name in ("auto_cal", "lock", "inhibit", "manual", "gate_state", "s_valid", "m_ready", "s_verdict_valid"):
+    for name in ("auto_cal", "lock", "inhibit", "manual", "gate_state", "s_valid", "m_ready", "s_search_res_valid"):
         getattr(dut, name).value = 0
     dut.enable.value = (1 << n) - 1
     for _ in range(3):
@@ -62,19 +62,19 @@ async def same_as_the_model(dut, seed):
         dut.s_racers.value = sum(1 << r for r in x.request)
         dut.s_full.value, dut.s_valid.value = x.full, bool(x.request)
         dut.m_ready.value = x.taken
-        dut.s_verdict_valid.value, dut.s_verdict_pass.value = x.verdict is not None, x.verdict or 0
+        dut.s_search_res_valid.value, dut.s_search_res_pass.value = x.verdict is not None, x.verdict or 0
         await ReadOnly()
         out = model.step(x)
         attempts = max(attempts, *model.attempts)
-        assert dut.busy.value == out.run and dut.cancel.value == out.abort
-        assert dut.close.value == bits(out.close) and dut.cal_busy.value == bits(out.busy)
+        assert dut.cancel.value == out.abort
+        assert dut.close.value == bits(out.close) and dut.cal_pending.value == bits(out.pending)
         assert dut.m_valid.value == (out.state == ASK and not out.abort)
         if out.state != IDLE:
             assert int(dut.racer.value) == out.racer and dut.m_full.value == out.full
         verdicts = [a for a in out.accept if a is not None]
-        assert dut.m_verdict_valid.value == bool(verdicts)
+        assert dut.m_cal_res_valid.value == bool(verdicts)
         if verdicts:
-            assert dut.m_verdict_pass.value == verdicts[0]
+            assert dut.m_cal_res_pass.value == verdicts[0]
         seen.add((out.state, model.auto, out.full, out.abort))
         await FallingEdge(dut.clk)
         for r in range(n):

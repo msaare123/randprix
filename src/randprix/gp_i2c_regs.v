@@ -53,14 +53,14 @@ module gp_i2c_regs #(
     input  wire        [   N_RACERS-1:0] tune_fail,
     input  wire        [   N_RACERS-1:0] spread_warning,
     input  wire        [   N_RACERS-1:0] spread_fail,
-    input  wire        [   N_RACERS-1:0] cal_busy,      //! Not finished yet
+    input  wire        [   N_RACERS-1:0] cal_pending,       //! Not finished yet
 
     //! Flags, levels
     input  wire                          alarm,
 
     //! Only to be read, levels
-    input  wire        [            4:0] level,         //! Bytes that wait
-    input  wire        [            7:0] lap_time,      //! Of racer_sel
+    input  wire        [            4:0] level,             //! Bytes that wait
+    input  wire        [            7:0] lap_time,          //! Of racer_sel
 
     //! Trim codes in use, levels, one per racer
     input  wire        [ N_RACERS*4-1:0] trim_coarse,
@@ -73,8 +73,8 @@ module gp_i2c_regs #(
     input  wire                          m_rd_axis_tready,
 
     //! Settings, levels that may change at any time
-    output wire        [            1:0] mode,          //! IDLE, RUN, RAW, LAP
-    output wire        [            1:0] racer_sel,     //! RAW, LAP, lap time
+    output wire        [            1:0] mode,              //! As in CTRL
+    output wire        [            1:0] racer_sel,         //! CTRL.SEL
     output wire                          auto_cal,
     output wire                          trim_dir,
     output wire        [   N_RACERS-1:0] enable,
@@ -95,7 +95,7 @@ module gp_i2c_regs #(
 
     //! Calibration request output. Always taken, so no ready
     output wire        [   N_RACERS-1:0] m_cal_racers,
-    output wire                          m_cal_full,    //! 0 = quick search
+    output wire                          m_cal_full,        //! 0 = quick search
     output wire                          m_cal_valid
 );
 
@@ -196,7 +196,7 @@ always @* begin
         tune_4[i]    = tune_fail[i];
         warning_4[i] = spread_warning[i];
         spread_4[i]  = spread_fail[i];
-        cal_4[i]     = cal_busy[i];
+        cal_4[i]     = cal_pending[i];
         enable_4[i]  = enable_reg[i];
         if (sel_reg == i[1:0]) begin
             sel_hot[i] = 1'b1;
@@ -273,10 +273,10 @@ assign s_rand_axis_tready   = read && ptr_reg == REG_DATA;
  * Interrupt events. A calibration that fails again has its flag set already,
  * so its end counts too.
  * ************************************************************************* */
-wire [N_RACERS-1:0] cal_end = cal_last_reg & ~cal_busy;
+wire [N_RACERS-1:0] cal_end = cal_last_reg & ~cal_pending;
 
 wire [3:0] event_bits = {
-    |cal_last_reg && !(|cal_busy),
+    |cal_last_reg && !(|cal_pending),
     alarm && !alarm_last_reg,
     |(spread_warning & ~warning_last_reg),
     |{health_fail & ~health_last_reg, tune_fail & ~tune_last_reg,
@@ -320,7 +320,7 @@ always @(posedge clk or negedge rst_n) begin
         tune_last_reg    <= tune_fail;
         warning_last_reg <= spread_warning;
         spread_last_reg  <= spread_fail;
-        cal_last_reg     <= cal_busy;
+        cal_last_reg     <= cal_pending;
         alarm_last_reg   <= alarm;
         irq_reg          <= (irq_reg & ~irq_clear) | event_bits;
 

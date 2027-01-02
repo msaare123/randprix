@@ -62,7 +62,7 @@ gp_i2c_regs #(.N_RACERS(2)) regs_inst (
     .s_wr_axis_tdata(wr_data), .s_wr_axis_tvalid(wr_valid), .s_wr_axis_tready(wr_ready),
     .s_rand_axis_tdata(rand_data), .s_rand_axis_tvalid(rand_valid), .s_rand_axis_tready(rand_ready),
     .usable(2'b11), .health_fail(2'b0), .tune_fail(2'b0), .spread_warning(2'b0),
-    .spread_fail(2'b0), .cal_busy(2'b0), .alarm(1'b0),
+    .spread_fail(2'b0), .cal_pending(2'b0), .alarm(1'b0),
     .level(level), .lap_time(8'h5A),
     .trim_coarse(trim_coarse), .trim_medium(trim_medium), .trim_choice(trim_choice),
     .m_rd_axis_tdata(rd_data), .m_rd_axis_tvalid(rd_valid), .m_rd_axis_tready(rd_ready),

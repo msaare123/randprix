@@ -149,13 +149,13 @@ class Shadow:
     async def _searches(self):
         dut = self.dut
         while True:
-            await RisingEdge(dut.cal_valid)
+            await RisingEdge(dut.search_req_valid)
             await FallingEdge(dut.clk)
-            if dut.cal_valid.value and dut.cal_ready.value:
+            if dut.search_req_valid.value and dut.search_req_ready.value:
                 self.tuner.pol, self.tuner.min_laps = int(dut.trim_dir.value), int(dut.min_laps.value)
-                self.full = int(dut.cal_full.value)
+                self.full = int(dut.search_req_full.value)
                 self.count = 0
-                self.tuner.start(self.trim(int(dut.cal_racer.value)), self.full)
+                self.tuner.start(self.trim(int(dut.tuned_racer.value)), self.full)
 
     async def _requests(self):
         dut = self.dut
@@ -163,7 +163,7 @@ class Shadow:
             await RisingEdge(dut.stats_inst.busy_reg)
             await Timer(1, "ns")
             self.racer = int(dut.meas_racer.value)
-            self.tuning = int(dut.is_tuning_reg.value)
+            self.tuning = int(dut.meas_for_tuner_reg.value)
             assert self.gates[self.racer].state == ("CLOSED" if self.tuning else "OPEN")
             self.stats.start(skip=4 if self.tuning else 1, stop_early=self.tuning)
             if self.tuning:
@@ -175,16 +175,16 @@ class Shadow:
     async def _results(self):
         dut = self.dut
         while True:
-            await RisingEdge(dut.res_valid)
+            await RisingEdge(dut.meas_res_valid)
             await FallingEdge(dut.clk)
-            while dut.res_valid.value and not dut.res_ready.value:
+            while dut.meas_res_valid.value and not dut.meas_res_ready.value:
                 await FallingEdge(dut.clk)
-            if not dut.res_valid.value:
+            if not dut.meas_res_valid.value:
                 continue
             await Timer(1, "ns")            # A bit in the same clock comes first
             result, gate = self.waiting, self.gates[self.racer]
-            assert (min(int(dut.res_acc.value), ACC_TOP), min(int(dut.res_sum.value), SUM_TOP),
-                    dut.res_winner.value, dut.res_tmo.value) == (
+            assert (min(int(dut.meas_res_acc.value), ACC_TOP), min(int(dut.meas_res_sum.value), SUM_TOP),
+                    dut.meas_res_winner.value, dut.meas_res_tmo.value) == (
                 result.acc, result.sum, result.winner, result.tmo)
             self.results.append((self.racer, self.tuning, result))
             gate.min_laps = int(dut.min_laps.value)
@@ -192,10 +192,10 @@ class Shadow:
                 self.count += 1
                 self.tuner.min_laps = int(dut.min_laps.value)
                 verdict = self.tuner.decide(result)
-                assert dut.search_valid.value == (verdict != MEASURE)
+                assert dut.search_res_valid.value == (verdict != MEASURE)
                 if verdict == PASS:
                     gate.passed()
-                elif verdict == GIVE_UP and dut.verdict_valid.value:
+                elif verdict == GIVE_UP and dut.cal_res_valid.value:
                     gate.rejected()
                 if verdict != MEASURE:
                     self.searches.append((self.racer, self.full, self.count, verdict))
@@ -230,7 +230,8 @@ class Shadow:
                 assert getattr(block, flag).value == getattr(gate, flag)
             assert block.healthy.value == gate.healthy
             # Nor if the model is one clock ahead, because another result is taken now
-            if not any(b.close.value or b.output_fail.value for b in self.blocks) and not int(dut.take.value) & int(dut.valid.value):
+            taken = int(dut.race_ready.value) & int(dut.race_valid.value)
+            if not any(b.close.value or b.output_fail.value for b in self.blocks) and not taken:
                 assert dut.alarm.value == self.alarm()
 
     async def until(self, condition):
@@ -372,7 +373,7 @@ async def only_timeouts_after_the_search(dut):
     await bench.write(Reg.CAL, (1 << bench.n) - 1)
     await shadow.until(lambda: shadow.gates[0].state == "TESTING")
     bench.channels[0].racer_inst.max_laps.value = 0
-    await shadow.until(lambda: not int(dut.cal_busy.value))
+    await shadow.until(lambda: not int(dut.cal_pending.value))
     assert await bench.peek(Reg.FAIL) == [1]
     assert int(dut.usable.value) == (1 << bench.n) - 2
 
@@ -495,11 +496,11 @@ async def what_closes_a_gate(dut):
     await bench.write(Reg.CAL, 1)
     await ClockCycles(dut.clk, 3)
     await FallingEdge(dut.clk)
-    assert dut.usable.value == 0 and dut.cal_active.value == 1
+    assert dut.usable.value == 0 and dut.cal_pending.value == 1
     await bench.write(Reg.MANUAL, 1)
     await ClockCycles(dut.clk, 3000)
     await FallingEdge(dut.clk)
-    assert int(dut.open.value) == 0 and dut.cal_active.value == 0
+    assert int(dut.open.value) == 0 and dut.cal_pending.value == 0
     await bench.write(Reg.MANUAL, 0)
     await shadow.open(0)
     await bench.write(Reg.MANUAL, 1)
@@ -529,11 +530,11 @@ async def calibration_drops_a_check(dut):
     await shadow.until(lambda: dut.stats_inst.busy_reg.value)
     await ClockCycles(dut.clk, 2000)
     await FallingEdge(dut.clk)
-    assert dut.stats_inst.busy_reg.value == 1 and dut.is_tuning_reg.value == 0
+    assert dut.stats_inst.busy_reg.value == 1 and dut.meas_for_tuner_reg.value == 0
     await bench.write(Reg.CAL, 1 << bench.n - 1)
     await ClockCycles(dut.clk, 8)
     await FallingEdge(dut.clk)
-    assert dut.stats_inst.busy_reg.value == 1 and dut.is_tuning_reg.value == 1
+    assert dut.stats_inst.busy_reg.value == 1 and dut.meas_for_tuner_reg.value == 1
 
 
 @cocotb.test(timeout_time=10, timeout_unit="ms")
@@ -602,7 +603,7 @@ async def alarm_rules(dut):
         await FallingEdge(dut.clk)
         assert not int(dut.usable.value) >> racer & 1
         assert dut.alarm.value == 0
-        await shadow.until(lambda: not dut.cal_busy.value)
+        await shadow.until(lambda: not dut.cal_pending.value)
         left = bench.n - 1 - racer
         assert dut.alarm.value == (left < shadow.min_usable)
         assert (await bench.peek(Reg.FAIL))[0] >> 4 + racer == 1

@@ -61,9 +61,9 @@ class Trimmed(Quick):
         return await super().write(address, *data)
 
     async def finished(self):
-        while not self.dut.cal_busy.value:
+        while not self.dut.cal_pending.value:
             await FallingEdge(self.dut.clk)
-        while self.dut.cal_busy.value:
+        while self.dut.cal_pending.value:
             await ClockCycles(self.dut.clk, 20)
             await FallingEdge(self.dut.clk)
 
@@ -87,12 +87,17 @@ async def cal_in_idle(dut):
     await bench.start(*factory(1))
     shadow, everything = Shadow(bench), (1 << bench.n) - 1
     assert await bench.peek(Reg.CAL) == [0]
+    # A racer that is switched off waits, and no ring runs for it
+    await bench.write(Reg.ENABLE, 0)
     await bench.write(Reg.CAL, FULL | 1)
+    await stay_stopped(bench)
+    assert int(dut.cal_pending.value) == 1
+    await bench.write(Reg.ENABLE, everything)
     ran = set()
     await bench.write(Reg.CAL)
-    while dut.cal_busy.value:
+    while dut.cal_pending.value:
         ran |= {i for i, r in enumerate(bench.running()) if r}
-        assert int(dut.cal_busy.value) == 1
+        assert int(dut.cal_pending.value) == 1
         await ClockCycles(dut.clk, 7)
         await FallingEdge(dut.clk)
     assert ran == set(range(bench.n))
@@ -132,7 +137,7 @@ async def cal_in_run(dut):
     # Without AUTO_CAL nothing happens until CAL is written
     await ClockCycles(dut.clk, 20_000)
     await FallingEdge(dut.clk)
-    assert dut.cal_busy.value == 0 and shadow.trim(last) == shadow.tuner.trim
+    assert dut.cal_pending.value == 0 and shadow.trim(last) == shadow.tuner.trim
     before = len(shadow.mixed)
     await bench.write(Reg.CAL, 1 << last)
     await bench.finished()
@@ -153,9 +158,9 @@ async def cal_while_reading(dut, mode):
     await bench.write(Reg.CTRL, mode)
     await bench.write(Reg.CAL, FULL | 1)
     await ClockCycles(dut.clk, 30_000)
-    assert not shadow.searches and int(dut.cal_busy.value) == 1
+    assert not shadow.searches and int(dut.cal_pending.value) == 1
     await bench.write(Reg.DATA)
-    while dut.cal_busy.value:
+    while dut.cal_pending.value:
         if dut.ready.value:
             await bench.read()
         await FallingEdge(dut.clk)
@@ -221,14 +226,14 @@ async def auto_cal(dut):
             await bench.get_stuck(last, testing)
         await FallingEdge(dut.clk)
     await bench.get_stuck(last)
-    await shadow.until(lambda: not dut.cal_busy.value)
+    await shadow.until(lambda: not dut.cal_pending.value)
     await ClockCycles(dut.clk, 20_000)
     await FallingEdge(dut.clk)
-    assert [s[:2] for s in shadow.searches] == [(last, 1)] * 2 and dut.cal_busy.value == 0
+    assert [s[:2] for s in shadow.searches] == [(last, 1)] * 2 and dut.cal_pending.value == 0
     assert await bench.peek(Reg.FAIL) == [1 << last]
     await bench.write(Reg.IRQ, 0x0F)                    # Gives no new attempt
     await ClockCycles(dut.clk, 1000)
-    assert dut.cal_busy.value == 0
+    assert dut.cal_pending.value == 0
     await bench.get_stuck(last, False)
     await bench.write(Reg.CAL, 1 << last)
     await bench.finished()
@@ -264,7 +269,7 @@ async def inhibit_and_auto_cal(dut):
         while not dut.usable.value:
             await FallingEdge(dut.clk)
         assert len(shadow.mixed) == before
-        await shadow.until(lambda: not dut.cal_busy.value)      # Ends as the last gate opens
+        await shadow.until(lambda: not dut.cal_pending.value)      # Ends as the last gate opens
         assert [s[:2] for s in shadow.searches] == [(i, 0) for i in range(bench.n)]
         assert dut.usable.value == everything and await bench.peek(Reg.FAIL) == [0]
         assert await bench.peek(Reg.IRQ) == [0x08]

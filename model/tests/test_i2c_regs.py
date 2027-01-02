@@ -93,13 +93,13 @@ def test_interrupts():
     # A calibration that fails twice reports it twice
     for _ in range(2):
         write(regs, 0x1A, 0xFF)
-        s.cal_busy = 3
+        s.cal_pending = 3
         regs.update()
         assert read(regs, 0x03) == 3 and regs.irq == 0
-        s.cal_busy, s.tune_fail = 2, 1
+        s.cal_pending, s.tune_fail = 2, 1
         regs.update()
         assert regs.irq == 1
-        s.cal_busy = 0
+        s.cal_pending = 0
         regs.update()
         assert regs.irq == 9
 

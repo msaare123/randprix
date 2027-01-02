@@ -44,7 +44,7 @@ gp_trng_core #(
 localparam [1:0] SEARCH = 2'd2;
 
 wire [           1:0]   cal_state;      //= dut.cal_ctrl_inst.state_reg
-wire [           1:0]   cal_racer;      //= dut.cal_ctrl_inst.racer_reg
+wire [           1:0]   tuned_racer;    //= dut.cal_ctrl_inst.racer_reg
 wire [  N_RACERS-1:0]   verdict;        //= dut.g_gate[*].health_gate_inst.s_accept_valid
 wire [N_RACERS*2-1:0]   gate_state;     //= dut.g_gate[*].health_gate_inst.state_reg
 
@@ -58,7 +58,7 @@ for (i = 0; i < N_RACERS; i = i + 1) begin : g_racer
     wire closed = gate_state[2*i+:2] == 2'd0;
 
     assign wrong_verdict[i] = verdict[i] && !closed;
-    assign wrong_search[i]  = cal_state == SEARCH && cal_racer == i && !closed;
+    assign wrong_search[i]  = cal_state == SEARCH && tuned_racer == i && !closed;
 end
 endgenerate
 

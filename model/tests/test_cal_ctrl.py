@@ -52,17 +52,17 @@ class World:
         """Nothing happens by itself."""
         for _ in range(5):
             out = self.step()
-        return self.ctrl.state == IDLE and out.busy == [0, 0]
+        return self.ctrl.state == IDLE and out.pending == [0, 0]
 
 
 def test_requested_racers_one_after_another():
     w = World()
     w.x.gate = [OPEN, OPEN]
     w.step(request=(0, 1), full=1)
-    assert w.step().busy == [1, 1]
+    assert w.step().pending == [1, 1]
     assert w.search(1) == (0, 1)
     assert w.x.gate == [OPEN, OPEN]            # The other one was open all the time
-    assert w.step().busy == [0, 1]
+    assert w.step().pending == [0, 1]
     assert w.search(1) == (1, 1) and w.quiet()
 
 
@@ -121,10 +121,10 @@ def test_next_search_during_the_health_test():
     assert w.search(1, opens=None) == (0, 1)
     assert w.search(1, opens=None) == (1, 1)
     out = w.step()
-    assert out.busy == [1, 1] and out.run and out.state == IDLE
+    assert out.pending == [1, 1] and out.state == IDLE
     w.tested(1)
     w.tested(0, opens=False)                # Like any other failure
-    assert w.search(1) == (0, 0) and w.quiet() and not w.step().run
+    assert w.search(1) == (0, 0) and w.quiet()
 
 
 def test_working_racer_waits_for_the_health_test():
@@ -134,7 +134,7 @@ def test_working_racer_waits_for_the_health_test():
     w.search(1, opens=None)
     for _ in range(5):
         out = w.step()
-        assert out.state == IDLE and out.busy == [1, 1] and out.close == [0, 0] and out.run
+        assert out.state == IDLE and out.pending == [1, 1] and out.close == [0, 0]
     w.tested(0)
     assert w.search(1)[0] == 1 and w.quiet()
 
@@ -147,10 +147,8 @@ def test_health_test_of_a_disabled_racer():
     w.search(1, opens=None)
     w.x.enable = [0, 1]
     out = w.step(request=(1,))
-    assert out.busy == [1, 0] and not out.run
-    assert w.search(1)[0] == 1 and w.step().busy == [1, 0]
-    w.x.enable = [1, 1]
-    assert w.step().run
+    assert out.pending == [1, 0]
+    assert w.search(1)[0] == 1 and w.step().pending == [1, 0]
 
 
 def test_inhibit_interrupts_a_health_test():
@@ -159,7 +157,7 @@ def test_inhibit_interrupts_a_health_test():
     w.search(1, opens=None)
     w.x.inhibit = 1
     assert w.step().close == [1, 1]
-    assert w.step().busy == [1, 0]
+    assert w.step().pending == [1, 0]
     w.x.inhibit = 0
     assert w.search(1) == (0, 0) and w.quiet()      # Its trim was accepted already
     assert w.ctrl.attempts == [0, 0]
@@ -176,7 +174,7 @@ def test_manual_racers_are_skipped():
     w = World(auto_cal=1)
     w.x.manual, w.x.gate = [1, 0], [FAILED, CLOSED]
     w.step(request=(0,))
-    assert w.step().busy == [1, 0]          # For one clock, so its end is seen
+    assert w.step().pending == [1, 0]       # For one clock, so its end is seen
     assert w.quiet()
     w.x.manual, w.x.gate = [0, 0], [CLOSED, CLOSED]
     w.step(request=(1,))
@@ -191,11 +189,11 @@ def test_disabled_racer_waits():
     w.x.enable = [0, 1]
     w.step(request=(0, 1), full=1)
     assert w.search(1)[0] == 1
-    assert not w.quiet() and w.ctrl.state == IDLE and w.step().busy == [1, 0]
+    assert not w.quiet() and w.ctrl.state == IDLE and w.step().pending == [1, 0]
     w.x.enable = [1, 1]
     w.step(), w.step(taken=1)
     w.x.enable = [0, 1]
-    assert w.step().abort and w.step().busy == [1, 0]
+    assert w.step().abort and w.step().pending == [1, 0]
     w.x.enable = [1, 1]
     assert w.search(1) == (0, 1) and w.quiet()
 

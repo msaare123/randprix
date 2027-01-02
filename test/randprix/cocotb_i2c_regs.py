@@ -9,7 +9,7 @@ from cocotb.triggers import FallingEdge, ReadOnly
 
 from model.i2c_regs import Regs, State
 
-FLAGS = "usable", "health_fail", "tune_fail", "spread_warning", "spread_fail", "cal_busy"
+FLAGS = "usable", "health_fail", "tune_fail", "spread_warning", "spread_fail", "cal_pending"
 LEVELS = *FLAGS, "alarm", "level", "lap_time"
 BITS = {"alarm": 1, "level": 5, "lap_time": 8}
 SETTINGS = {"mode": "mode", "racer_sel": "sel", "auto_cal": "auto_cal", "trim_dir": "pol",

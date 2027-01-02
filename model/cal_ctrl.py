@@ -48,11 +48,10 @@ class Inputs:
 class Outputs:
     state: str
     racer: int
-    run: int                # The rings must run, in every mode
     abort: int              # The tuner must stop
     full: int
     close: list
-    busy: list              # The CAL register
+    pending: list           # The CAL register
     accept: list            # Verdict for each gate: 1, 0 or None
 
 
@@ -79,11 +78,11 @@ class CalCtrl:
         put_back = working and (pause or not x.enable[i]) and not x.manual[i] and not locking
         abort = working and bool(locking or pause or x.manual[i] or not x.enable[i])
 
-        out = Outputs(self.state, i, int(working or tests), int(abort), self.full,
+        out = Outputs(self.state, i, int(abort), self.full,
                       close=[int(bool(locking or (pause and not x.manual[r])
                                       or (self.state == ASK and i == r))) for r in range(n)],
-                      busy=[int(bool(self.wanted[r] or self.again[r] or failed[r]
-                                     or testing[r] or (working and i == r))) for r in range(n)],
+                      pending=[int(bool(self.wanted[r] or self.again[r] or failed[r]
+                                        or testing[r] or (working and i == r))) for r in range(n)],
                       accept=[None] * n)
 
         chosen = None

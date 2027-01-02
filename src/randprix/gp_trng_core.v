@@ -98,20 +98,21 @@ wire                auto_cal;
 wire                trim_dir;
 wire                lock;
 
-reg [1:0]   mode_last_reg;      //! Settings one clock ago, to see changes
+reg [1:0]   mode_last_reg;          //! Settings one clock ago, to see changes
 reg [1:0]   sel_last_reg;
 reg         raw_bit_reg;
 reg         raw_valid_reg;
-reg         is_tuning_reg;      //! gp_stats works for the tuner, not as a check
-reg [1:0]   turn_reg;           //! Racer of the next spread check
+reg         meas_for_tuner_reg;     //! 0 = it is a spread check
+reg [1:0]   check_racer_reg;        //! Racer of the next spread check
 
-wire        cal_active;     //! A racer is being calibrated, or tested after it
-wire [1:0]  cal_racer;
+wire [         1:0] tuned_racer;
+wire [N_RACERS-1:0] cal_pending;    //! Racers that are not finished yet
 
 wire sampling = mode == MODE_RAW || mode == MODE_LAP;
-wire                racing   = (mode != MODE_IDLE || cal_active)
-                               && !inhibit;
-wire [N_RACERS-1:0] run = racing ? enable : {N_RACERS{1'b0}};
+// A calibration runs the rings in IDLE too
+wire                cal_runs = |(cal_pending & enable & ~manual);
+wire                racing   = (mode != MODE_IDLE || cal_runs) && !inhibit;
+wire [N_RACERS-1:0] run      = racing ? enable : {N_RACERS{1'b0}};
 
 /*! ***************************************************************************
  * gp_racer_ch: the racers, one channel each
@@ -132,16 +133,16 @@ wire signed [         3:0]  tune_coarse;
 wire signed [         3:0]  tune_medium;
 wire        [        15:0]  tune_choice;
 wire                        tune_valid;
-reg        [N_RACERS-1:0]   cal_hot;
-wire        [   N_RACERS-1:0]   tune_hot = tune_valid ? cal_hot
+reg        [N_RACERS-1:0]   tuned_hot;
+wire        [   N_RACERS-1:0]   tune_hot = tune_valid ? tuned_hot
                                                       : {N_RACERS{1'b0}};
 wire [N_RACERS-1:0] new_valid = host_valid | tune_hot;
 
-wire [N_RACERS*14-1:0]  laps;
-wire [   N_RACERS-1:0]  winner;
-wire [   N_RACERS-1:0]  timeout;
-wire [   N_RACERS-1:0]  valid;
-wire [   N_RACERS-1:0]  take;
+wire [N_RACERS*14-1:0]  race_laps;
+wire [   N_RACERS-1:0]  race_winner;
+wire [   N_RACERS-1:0]  race_timeout;
+wire [   N_RACERS-1:0]  race_valid;
+wire [   N_RACERS-1:0]  race_ready;
 wire [   N_RACERS-1:0]  lap_clk;
 wire [   N_RACERS-1:0]  in_race;
 wire [   N_RACERS-1:0]  lap_512;
@@ -150,6 +151,10 @@ genvar g;
 
 generate
 for (g = 0; g < N_RACERS; g = g + 1) begin : g_racer
+    wire signed [ 3:0]  new_coarse = manual[g] ? host_coarse : tune_coarse;
+    wire signed [ 3:0]  new_medium = manual[g] ? host_medium : tune_medium;
+    wire        [15:0]  new_choice = manual[g] ? host_choice : tune_choice;
+
     gp_racer_ch
     racer_ch_inst (
         .clk            (clk),
@@ -160,9 +165,9 @@ for (g = 0; g < N_RACERS; g = g + 1) begin : g_racer
         .tmax           (tmax),
 
         // New trim code
-        .s_coarse       (manual[g] ? host_coarse : tune_coarse),
-        .s_medium       (manual[g] ? host_medium : tune_medium),
-        .s_choice       (manual[g] ? host_choice : tune_choice),
+        .s_coarse       (new_coarse),
+        .s_medium       (new_medium),
+        .s_choice       (new_choice),
         .s_valid        (new_valid[g]),
         .s_ready        (new_ready[g]),
 
@@ -172,11 +177,11 @@ for (g = 0; g < N_RACERS; g = g + 1) begin : g_racer
         .trim_choice    (trim_choice[16*g+:16]),
 
         // Result
-        .m_laps         (laps[14*g+:14]),
-        .m_winner       (winner[g]),
-        .m_timeout      (timeout[g]),
-        .m_valid        (valid[g]),
-        .m_ready        (take[g]),
+        .m_laps         (race_laps[14*g+:14]),
+        .m_winner       (race_winner[g]),
+        .m_timeout      (race_timeout[g]),
+        .m_valid        (race_valid[g]),
+        .m_ready        (race_ready[g]),
 
         // For the lap timer
         .racing         (in_race[g]),
@@ -194,8 +199,8 @@ assign mon = sampling ? lap_clk : {N_RACERS{1'b0}};
  * gp_sampler: bits of the selected racer. All other results are dropped, and so
  * are those from before a trim change, or the channel could not take the trim
  * ************************************************************************* */
-wire changed = mode != mode_last_reg
-               || (sampling && racer_sel != sel_last_reg);
+wire sel_changed = racer_sel != sel_last_reg;
+wire changed     = mode != mode_last_reg || (sampling && sel_changed);
 
 reg [        13:0]  sel_laps;
 reg                 sel_winner;
@@ -205,7 +210,7 @@ reg                 sel_new_trim;
 reg                 sel_racing;
 reg                 sel_lap_512;
 wire                sel_take;
-reg [N_RACERS-1:0]  sampler_ok;     //! Not the selected racer, or it is taken
+reg [N_RACERS-1:0]  sampler_ready;      //! Or not the selected racer
 
 wire restart = changed || (sampling && sel_new_trim);
 
@@ -217,13 +222,13 @@ reg                 meas_timeout;
 reg                 meas_valid;
 wire                meas_ready;
 reg [N_RACERS-1:0]  meas_hot;
-reg [N_RACERS-1:0]  stats_ok;       //! Not the measured racer, or it is taken
+reg [N_RACERS-1:0]  stats_ready;    //! Or not the measured racer
 
-wire [N_RACERS-1:0] gate_ok;
+wire [N_RACERS-1:0] gate_race_ready;
 
 // Racers to check
 wire [N_RACERS-1:0] usable;         //! Gate open and racer enabled
-reg                 turn_open;
+reg                 check_usable;
 reg                 meas_check;     //! The measured racer may be checked
 
 // Enabled racers that have not failed
@@ -235,24 +240,24 @@ wire bit_valid;
 integer     i;
 
 // Trim code in use by the racer that is calibrated
-reg [ 3:0]  cal_coarse;
-reg [ 3:0]  cal_medium;
-reg [15:0]  cal_choice;
+reg [ 3:0]  tuned_coarse;
+reg [ 3:0]  tuned_medium;
+reg [15:0]  tuned_choice;
 
 always @* begin
-    sel_laps     = 14'd0;
-    sel_winner   = 1'b0;
-    sel_timeout  = 1'b0;
-    sel_valid    = 1'b0;
-    sampler_ok   = {N_RACERS{1'b1}};
-    sel_new_trim = 1'b0;
-    sel_racing   = 1'b0;
-    sel_lap_512  = 1'b0;
+    sel_laps      = 14'd0;
+    sel_winner    = 1'b0;
+    sel_timeout   = 1'b0;
+    sel_valid     = 1'b0;
+    sampler_ready = {N_RACERS{1'b1}};
+    sel_new_trim  = 1'b0;
+    sel_racing    = 1'b0;
+    sel_lap_512   = 1'b0;
 
-    cal_hot    = {N_RACERS{1'b0}};
-    cal_coarse = 4'd0;
-    cal_medium = 4'd0;
-    cal_choice = 16'd0;
+    tuned_hot    = {N_RACERS{1'b0}};
+    tuned_coarse = 4'd0;
+    tuned_medium = 4'd0;
+    tuned_choice = 16'd0;
 
     meas_laps    = 14'd0;
     meas_winner  = 1'b0;
@@ -260,44 +265,45 @@ always @* begin
     meas_valid   = 1'b0;
     meas_check   = 1'b0;
     meas_hot     = {N_RACERS{1'b0}};
-    stats_ok     = {N_RACERS{1'b1}};
-    turn_open    = 1'b0;
+    stats_ready  = {N_RACERS{1'b1}};
+    check_usable = 1'b0;
     n_healthy    = 3'd0;
     for (i = 0; i < N_RACERS; i = i + 1) begin
         if (racer_sel == i[1:0]) begin
-            sel_laps    = laps[14*i+:14];
-            sel_winner  = winner[i];
-            sel_timeout = timeout[i];
-            sel_valid   = valid[i] && gate_ok[i]
+            sel_laps    = race_laps[14*i+:14];
+            sel_winner  = race_winner[i];
+            sel_timeout = race_timeout[i];
+            sel_valid   = race_valid[i] && gate_race_ready[i]
                           && (meas_racer != i[1:0] || meas_ready);
-            sampler_ok[i] = sel_take;
-            sel_new_trim  = new_valid[i];
-            sel_racing    = in_race[i];
-            sel_lap_512   = lap_512[i];
+            sampler_ready[i] = sel_take;
+            sel_new_trim     = new_valid[i];
+            sel_racing       = in_race[i];
+            sel_lap_512      = lap_512[i];
         end
-        if (cal_racer == i[1:0]) begin
-            cal_hot[i] = 1'b1;
-            cal_coarse = trim_coarse[4*i+:4];
-            cal_medium = trim_medium[4*i+:4];
-            cal_choice = trim_choice[16*i+:16];
+        if (tuned_racer == i[1:0]) begin
+            tuned_hot[i] = 1'b1;
+            tuned_coarse = trim_coarse[4*i+:4];
+            tuned_medium = trim_medium[4*i+:4];
+            tuned_choice = trim_choice[16*i+:16];
         end
         if (meas_racer == i[1:0]) begin
-            meas_laps    = laps[14*i+:14];
-            meas_winner  = winner[i];
-            meas_timeout = timeout[i];
-            meas_valid   = valid[i] && sampler_ok[i] && gate_ok[i];
-            meas_check   = usable[i];
-            meas_hot[i]  = 1'b1;
-            stats_ok[i]  = meas_ready;
+            meas_laps    = race_laps[14*i+:14];
+            meas_winner  = race_winner[i];
+            meas_timeout = race_timeout[i];
+            meas_valid     = race_valid[i] && sampler_ready[i]
+                             && gate_race_ready[i];
+            meas_check     = usable[i];
+            meas_hot[i]    = 1'b1;
+            stats_ready[i] = meas_ready;
         end
         n_healthy = n_healthy + {2'd0, healthy[i] && enable[i]};
-        if (turn_reg == i[1:0]) turn_open = usable[i];
+        if (check_racer_reg == i[1:0]) check_usable = usable[i];
     end
 end
 
 // A result is taken when all of its receivers can take it, and each one is
 // only offered what the others can take
-assign take = sampler_ok & stats_ok & gate_ok;
+assign race_ready = sampler_ready & stats_ready & gate_race_ready;
 
 assign alarm = n_healthy < MIN_USABLE;
 
@@ -338,7 +344,7 @@ lap_timer_inst (
     .rst_n          (rst_n),
 
     // Control
-    .clear          (racer_sel != sel_last_reg),
+    .clear          (sel_changed),
 
     // Selected racer
     .start          (sel_racing),
@@ -356,6 +362,10 @@ wire mix_valid;
 wire output_fail;       //! The combined bits have failed their test
 wire empty       = restart || output_fail || (mode == MODE_RUN && alarm);
 
+// From the combiner, or straight from one racer
+wire new_bit       = sampling ? bit_data : mix_data;
+wire new_bit_valid = sampling ? bit_valid : mix_valid;
+
 gp_shift_reg
 shift_reg_inst (
     .clk            (clk),
@@ -364,9 +374,9 @@ shift_reg_inst (
     // Control
     .clear          (empty),
 
-    // Random bits, from the combiner or straight from one racer
-    .s_axis_tdata   (sampling ? bit_data : mix_data),
-    .s_axis_tvalid  (sampling ? bit_valid : mix_valid),
+    // Random bits
+    .s_axis_tdata   (new_bit),
+    .s_axis_tvalid  (new_bit_valid),
 
     // Random byte
     .m_axis_tdata   (byte_data),
@@ -407,22 +417,29 @@ byte_fifo_inst (
  * gp_stats: measurements for the tuner, and between them the spread check of
  * each usable racer in turn. The tuner goes first, so its request drops a check
  * ************************************************************************* */
-wire        stats_ready;
-wire [14:0] res_acc;
-wire [19:0] res_sum;
-wire        res_winner;
-wire [ 4:0] res_tmo;
-wire        res_valid;
-wire        res_ready;
+wire        meas_req_ready;
+wire [14:0] meas_res_acc;
+wire [19:0] meas_res_sum;
+wire        meas_res_winner;
+wire [ 4:0] meas_res_tmo;
+wire        meas_res_valid;
+wire        meas_res_ready;
 
 // A result for the tuner waits for the racer to take a new trim
-wire tune_req;
-wire tune_res_ready;
-wire cal_cancel;
+wire meas_req_valid;
+wire tuner_res_ready;
+wire search_cancel;
 
-wire no_check = !meas_check || tune_req;
+wire no_check = !meas_check || meas_req_valid;
 
-wire check_result = res_valid && !is_tuning_reg;
+wire check_result = meas_res_valid && !meas_for_tuner_reg;
+
+wire meas_cancel = meas_for_tuner_reg ? search_cancel : no_check;
+
+// The next measurement. A check skips fewer races, because its trim is not new
+wire [1:0]  next_racer = meas_req_valid ? tuned_racer : check_racer_reg;
+wire [2:0]  next_skip  = meas_req_valid ? 3'd4 : 3'd1;
+wire        next_valid = meas_req_valid || check_usable;
 
 gp_stats
 stats_inst (
@@ -430,14 +447,14 @@ stats_inst (
     .rst_n          (rst_n),
 
     // Control
-    .cancel         (is_tuning_reg ? cal_cancel : no_check),
+    .cancel         (meas_cancel),
 
-    // Request. The trim is not new for a check
-    .s_racer        (tune_req ? cal_racer : turn_reg),
-    .s_skip         (tune_req ? 3'd4 : 3'd1),
-    .s_stop_early   (tune_req),
-    .s_valid        (tune_req || turn_open),
-    .s_ready        (stats_ready),
+    // Request
+    .s_racer        (next_racer),
+    .s_skip         (next_skip),
+    .s_stop_early   (meas_req_valid),
+    .s_valid        (next_valid),
+    .s_ready        (meas_req_ready),
 
     // Race result
     .s_race_laps    (meas_laps),
@@ -450,22 +467,22 @@ stats_inst (
     .m_racer        (meas_racer),
 
     // Result
-    .m_acc          (res_acc),
-    .m_sum          (res_sum),
-    .m_winner       (res_winner),
-    .m_tmo          (res_tmo),
-    .m_valid        (res_valid),
-    .m_ready        (res_ready)
+    .m_acc          (meas_res_acc),
+    .m_sum          (meas_res_sum),
+    .m_winner       (meas_res_winner),
+    .m_tmo          (meas_res_tmo),
+    .m_valid        (meas_res_valid),
+    .m_ready        (meas_res_ready)
 );
 
-assign res_ready = !is_tuning_reg || tune_res_ready;
+assign meas_res_ready = !meas_for_tuner_reg || tuner_res_ready;
 
 /*! ***************************************************************************
  * gp_limits: the verdict on that result
  * ************************************************************************* */
-wire res_accept;
-wire res_warning;
-wire res_fail;
+wire meas_res_accept;
+wire meas_res_warning;
+wire meas_res_fail;
 
 gp_limits
 limits_inst (
@@ -473,24 +490,27 @@ limits_inst (
     .min_laps   (min_laps),
 
     // Measurement
-    .acc        (res_acc),
-    .sum        (res_sum),
-    .tmo        (res_tmo),
+    .acc        (meas_res_acc),
+    .sum        (meas_res_sum),
+    .tmo        (meas_res_tmo),
 
     // Verdict
-    .accept     (res_accept),
-    .warning    (res_warning),
-    .fail       (res_fail)
+    .accept     (meas_res_accept),
+    .warning    (meas_res_warning),
+    .fail       (meas_res_fail)
 );
 
 /*! ***************************************************************************
  * gp_tuner: searches a trim for one racer
  * ************************************************************************* */
-wire cal_full;
-wire cal_valid;
-wire cal_ready;
-wire search_pass;
-wire search_valid;
+wire search_req_full;
+wire search_req_valid;
+wire search_req_ready;
+wire search_res_pass;
+wire search_res_valid;
+
+wire tune_ready      = |(new_ready & tuned_hot);
+wire tuner_res_valid = meas_res_valid && meas_for_tuner_reg;
 
 gp_tuner
 tuner_inst (
@@ -498,41 +518,41 @@ tuner_inst (
     .rst_n          (rst_n),
 
     // Control
-    .cancel         (cal_cancel),
+    .cancel         (search_cancel),
     .trim_dir       (trim_dir),
 
     // Search request
-    .s_full         (cal_full),
-    .s_valid        (cal_valid),
-    .s_ready        (cal_ready),
+    .s_full         (search_req_full),
+    .s_valid        (search_req_valid),
+    .s_ready        (search_req_ready),
 
     // Trim code in use
-    .trim_coarse    (cal_coarse),
-    .trim_medium    (cal_medium),
-    .trim_choice    (cal_choice),
+    .trim_coarse    (tuned_coarse),
+    .trim_medium    (tuned_medium),
+    .trim_choice    (tuned_choice),
 
     // New trim code
     .m_trim_coarse  (tune_coarse),
     .m_trim_medium  (tune_medium),
     .m_trim_choice  (tune_choice),
     .m_trim_valid   (tune_valid),
-    .m_trim_ready   (|(new_ready & cal_hot)),
+    .m_trim_ready   (tune_ready),
 
     // Measurement request
-    .m_meas_valid   (tune_req),
-    .m_meas_ready   (stats_ready),
+    .m_meas_valid   (meas_req_valid),
+    .m_meas_ready   (meas_req_ready),
 
     // Result
-    .s_res_accept   (res_accept),
-    .s_res_sum      (res_sum),
-    .s_res_winner   (res_winner),
-    .s_res_tmo      (res_tmo),
-    .s_res_valid    (res_valid && is_tuning_reg),
-    .s_res_ready    (tune_res_ready),
+    .s_res_accept   (meas_res_accept),
+    .s_res_sum      (meas_res_sum),
+    .s_res_winner   (meas_res_winner),
+    .s_res_tmo      (meas_res_tmo),
+    .s_res_valid    (tuner_res_valid),
+    .s_res_ready    (tuner_res_ready),
 
     // Verdict
-    .m_pass         (search_pass),
-    .m_valid        (search_valid)
+    .m_pass         (search_res_pass),
+    .m_valid        (search_res_valid)
 );
 
 /*! ***************************************************************************
@@ -544,13 +564,12 @@ wire [  N_RACERS-1:0]   health_fail;
 wire [  N_RACERS-1:0]   tune_fail;
 wire [  N_RACERS-1:0]   spread_warning;
 wire [  N_RACERS-1:0]   spread_fail;
-wire [  N_RACERS-1:0]   cal_close;
-wire [  N_RACERS-1:0]   cal_busy;
-wire [  N_RACERS-1:0]   ask_racers;
-wire                    ask_full;
-wire                    ask_valid;
-wire                    verdict_pass;
-wire                    verdict_valid;
+wire [  N_RACERS-1:0]   gate_close;
+wire [  N_RACERS-1:0]   cal_req_racers;
+wire                    cal_req_full;
+wire                    cal_req_valid;
+wire                    cal_res_pass;
+wire                    cal_res_valid;
 
 gp_cal_ctrl #(
     .N_RACERS           (N_RACERS)
@@ -569,31 +588,30 @@ gp_cal_ctrl #(
     .gate_state         (gate_state),
 
     // Calibration request
-    .s_racers           (ask_racers),
-    .s_full             (ask_full),
-    .s_valid            (ask_valid),
+    .s_racers           (cal_req_racers),
+    .s_full             (cal_req_full),
+    .s_valid            (cal_req_valid),
 
     // Search request
-    .m_full             (cal_full),
-    .m_valid            (cal_valid),
-    .m_ready            (cal_ready),
+    .m_full             (search_req_full),
+    .m_valid            (search_req_valid),
+    .m_ready            (search_req_ready),
 
     // Verdict of the search
-    .s_verdict_pass     (search_pass),
-    .s_verdict_valid    (search_valid),
+    .s_search_res_pass  (search_res_pass),
+    .s_search_res_valid (search_res_valid),
 
     // Verdict of the calibration
-    .m_verdict_pass     (verdict_pass),
-    .m_verdict_valid    (verdict_valid),
+    .m_cal_res_pass     (cal_res_pass),
+    .m_cal_res_valid    (cal_res_valid),
 
     // Control
-    .racer              (cal_racer),
-    .busy               (cal_active),
-    .cancel             (cal_cancel),
-    .close              (cal_close),
+    .racer              (tuned_racer),
+    .cancel             (search_cancel),
+    .close              (gate_close),
 
     // Racers not finished yet
-    .cal_busy           (cal_busy)
+    .cal_pending        (cal_pending)
 );
 
 /*! ***************************************************************************
@@ -607,29 +625,34 @@ wire [N_RACERS-1:0] gate_ready;
 
 generate
 for (g = 0; g < N_RACERS; g = g + 1) begin : g_gate
+    wire close        = host_valid[g] || gate_close[g];
+    wire verdict_here = cal_res_valid && tuned_hot[g];
+    wire check_here   = check_result && meas_hot[g];
+    wire race_offered = race_valid[g] && sampler_ready[g] && stats_ready[g];
+
     gp_health_gate
     health_gate_inst (
         .clk                (clk),
         .rst_n              (rst_n),
 
         // Control
-        .close              (host_valid[g] || cal_close[g]),
+        .close              (close),
         .output_fail        (output_fail && enable[g]),
 
         // Verdict of a calibration
-        .s_accept           (verdict_pass),
-        .s_accept_valid     (verdict_valid && cal_hot[g]),
+        .s_accept           (cal_res_pass),
+        .s_accept_valid     (verdict_here),
 
         // Spread check
-        .s_spread_warning   (res_warning),
-        .s_spread_fail      (res_fail),
-        .s_spread_valid     (check_result && meas_hot[g]),
+        .s_spread_warning   (meas_res_warning),
+        .s_spread_fail      (meas_res_fail),
+        .s_spread_valid     (check_here),
 
         // Race result
-        .s_race_bit         (laps[14*g+1]),
-        .s_race_timeout     (timeout[g]),
-        .s_race_valid       (valid[g] && sampler_ok[g] && stats_ok[g]),
-        .s_race_ready       (gate_ok[g]),
+        .s_race_bit         (race_laps[14*g+1]),
+        .s_race_timeout     (race_timeout[g]),
+        .s_race_valid       (race_offered),
+        .s_race_ready       (gate_race_ready[g]),
 
         // Random bits
         .m_axis_tdata       (gate_data[g]),
@@ -653,12 +676,14 @@ assign usable = open & enable;
 /*! ***************************************************************************
  * gp_combiner: XOR of all usable racers. Outside RUN it drops every bit
  * ************************************************************************* */
+wire [N_RACERS-1:0] mixed = mode == MODE_RUN ? usable : {N_RACERS{1'b0}};
+
 gp_combiner #(
     .N_RACERS       (N_RACERS),
     .MIN_USABLE     (MIN_USABLE)
 ) combiner_inst (
     // Racers that take part
-    .open           (mode == MODE_RUN ? usable : {N_RACERS{1'b0}}),
+    .open           (mixed),
 
     // Bits of each racer
     .s_axis_tdata   (gate_data),
@@ -675,6 +700,8 @@ gp_combiner #(
  * bits cancel each other. A failure fails all usable racers. Without a usable
  * racer it starts again, which also ends the failure
  * ************************************************************************* */
+wire none_usable = ~|usable;
+
 gp_health_gate
 output_test_inst (
     .clk                (clk),
@@ -686,7 +713,7 @@ output_test_inst (
 
     // Start
     .s_accept           (1'b1),
-    .s_accept_valid     (~|usable),
+    .s_accept_valid     (none_usable),
 
     // Spread check, not used
     .s_spread_warning   (1'b0),
@@ -743,7 +770,7 @@ gp_i2c_regs #(
     .tune_fail          (tune_fail),
     .spread_warning     (spread_warning),
     .spread_fail        (spread_fail),
-    .cal_busy           (cal_busy),
+    .cal_pending        (cal_pending),
 
     // Flags
     .alarm              (alarm),
@@ -784,19 +811,19 @@ gp_i2c_regs #(
     .m_trim_ready       (new_ready),
 
     // Calibration request
-    .m_cal_racers       (ask_racers),
-    .m_cal_full         (ask_full),
-    .m_cal_valid        (ask_valid)
+    .m_cal_racers       (cal_req_racers),
+    .m_cal_full         (cal_req_full),
+    .m_cal_valid        (cal_req_valid)
 );
 
 always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
-        mode_last_reg <= 2'd0;
-        sel_last_reg  <= 2'd0;
-        raw_bit_reg   <= 1'b0;
-        raw_valid_reg <= 1'b0;
-        is_tuning_reg <= 1'b0;
-        turn_reg      <= 2'd0;
+        mode_last_reg      <= 2'd0;
+        sel_last_reg       <= 2'd0;
+        raw_bit_reg        <= 1'b0;
+        raw_valid_reg      <= 1'b0;
+        meas_for_tuner_reg <= 1'b0;
+        check_racer_reg    <= 2'd0;
     end else begin
         mode_last_reg <= mode;
         sel_last_reg  <= racer_sel;
@@ -807,12 +834,12 @@ always @(posedge clk or negedge rst_n) begin
             raw_bit_reg <= bit_data;
         end
 
-        if (stats_ready) is_tuning_reg <= tune_req;
+        if (meas_req_ready) meas_for_tuner_reg <= meas_req_valid;
 
         // Goes round until a usable racer has its turn
-        if (stats_ready && !tune_req) begin
-            turn_reg <= {1'b0, turn_reg} + 3'd1 == RACERS ? 2'd0
-                                                          : turn_reg + 2'd1;
+        if (meas_req_ready && !meas_req_valid) begin
+            check_racer_reg <= {1'b0, check_racer_reg} + 3'd1 == RACERS
+                               ? 2'd0 : check_racer_reg + 2'd1;
         end
     end
 end
