@@ -32,8 +32,8 @@ class Tuner:
         self.lfsr = TUNER["lfsr_seed"]
 
     def start(self, trim, full):
-        """Starts a search. A quick one begins at the present trim."""
-        self.trim = Trim(0, 0, TUNER["first_pattern"]) if full else trim
+        """Starts a search. A quick one begins at the present trim, a full one at a new pattern."""
+        self.trim = Trim(0, 0, self._next_pattern()) if full else trim
         self.patterns = 1
         self.last = None        # Winner of the last measurement with this pattern
 
@@ -49,9 +49,12 @@ class Tuner:
             return FAIL
         self.patterns += 1
         self.last = None
-        self.lfsr = (self.lfsr >> 1) ^ (TUNER["lfsr_taps"] if self.lfsr & 1 else 0)
-        self.trim = self.trim._replace(choice=self.lfsr)
+        self.trim = self.trim._replace(choice=self._next_pattern())
         return MEASURE
+
+    def _next_pattern(self):
+        self.lfsr = (self.lfsr >> 1) ^ (TUNER["lfsr_taps"] if self.lfsr & 1 else 0)
+        return self.lfsr
 
     def _step(self, winner, result):
         """One step down if winner is 1, otherwise up. Returns False at the end of the range."""

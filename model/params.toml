@@ -30,7 +30,6 @@ choice_bits = 16
 [tuner]
 patterns = 64               # Choice patterns per search, the first one included
 coarse_below_sum = 31744    # Coarse step under 124 laps on average
-first_pattern = 0x5555      # Alternating choice bits, start of a full search
 lfsr_seed = 0xACE1          # After reset; the LFSR is never restarted
 lfsr_taps = 0xB400          # x^16 + x^14 + x^13 + x^11 + 1, right shift
 

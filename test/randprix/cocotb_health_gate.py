@@ -8,7 +8,7 @@ import numpy as np
 from cocotb.clock import Clock
 from cocotb.triggers import FallingEdge, ReadOnly
 
-from model.health_gate import CLOSED, OPEN, TESTING, HealthGate
+from model.health_gate import CLOSED, FAILED, OPEN, TESTING, HealthGate
 from model.stats import Result
 
 # Repeats, but is equal to the bit two before only half the time
@@ -71,6 +71,7 @@ class Bench:
         for name in ("healthy", "tune_fail", "health_fail", "spread_warning", "spread_fail"):
             assert getattr(dut, name).value == getattr(model, name), name
         assert dut.open.value == (model.state == OPEN)
+        assert [CLOSED, TESTING, OPEN, FAILED][int(dut.state.value)] == model.status
         return taken
 
     async def bits(self, bits):

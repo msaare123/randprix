@@ -14,6 +14,8 @@
  *   step left             medium steps
  *   all patterns used     the search ends with a failure
  *
+ * A full search starts with the next pattern too, so never twice with the same.
+ *
  * No trim is stored here: a step starts from the code that the racer uses. The
  * result of [gp_stats] waits until the racer has taken the new code.
  */
@@ -25,14 +27,13 @@
 `default_nettype none
 
 module gp_tuner #(
-    parameter PATTERNS      = 7'd64,        //! Per search, the first included
-    parameter COARSE_BELOW  = 20'd31744,    //! Sum that asks for a coarse step
-    parameter STOP_TMO      = 5'd9,         //! Timeouts for a medium step
-    parameter COARSE_MAX    = 4'sd4,
-    parameter MEDIUM_MAX    = 4'sd3,
-    parameter FIRST_PATTERN = 16'h5555,     //! Of a full search
-    parameter LFSR_SEED     = 16'hACE1,
-    parameter LFSR_TAPS     = 16'hB400      //! X^16 + x^14 + x^13 + x^11 + 1
+    parameter PATTERNS     = 7'd64,         //! Per search, the first included
+    parameter COARSE_BELOW = 20'd31744,     //! Sum that asks for a coarse step
+    parameter STOP_TMO     = 5'd9,          //! Timeouts for a medium step
+    parameter COARSE_MAX   = 4'sd4,
+    parameter MEDIUM_MAX   = 4'sd3,
+    parameter LFSR_SEED    = 16'hACE1,
+    parameter LFSR_TAPS    = 16'hB400       //! X^16 + x^14 + x^13 + x^11 + 1
 )(
     input  wire               clk,
     input  wire               rst_n,
@@ -106,6 +107,8 @@ wire result  = state_reg == STATE_DECIDE && s_res_valid && !cancel;
 wire give_up = !can_step && patterns_reg == PATTERNS;
 wire go_on   = result && !s_res_accept && !give_up;
 
+wire new_pattern = first || !can_step;
+
 always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
         state_reg      <= STATE_IDLE;
@@ -135,13 +138,14 @@ always @(posedge clk or negedge rst_n) begin
                     state_reg      <= STATE_MEASURE;
                     last_reg       <= down;
                     last_valid_reg <= can_step;
-                    if (!can_step) begin
-                        lfsr_reg     <= lfsr_next;
-                        patterns_reg <= patterns_reg + 7'd1;
-                    end
+                    if (!can_step) patterns_reg <= patterns_reg + 7'd1;
                 end
             end
         endcase
+
+        if (m_trim_valid && m_trim_ready && new_pattern) begin
+            lfsr_reg <= lfsr_next;
+        end
 
         if (cancel) state_reg <= STATE_IDLE;
     end
@@ -156,9 +160,8 @@ assign m_trim_coarse    = first ? 4'sd0 :
 assign m_trim_medium    = first ? 4'sd0 :
                           can_step && !use_coarse ? trim_medium + step
                                                   : trim_medium;
-assign m_trim_choice    = first ? FIRST_PATTERN :
-                          can_step ? trim_choice : lfsr_next;
-assign m_trim_valid = (first && !cancel) || go_on;
+assign m_trim_choice    = new_pattern ? lfsr_next : trim_choice;
+assign m_trim_valid     = (first && !cancel) || go_on;
 
 assign m_meas_valid = state_reg == STATE_MEASURE && !cancel;
 

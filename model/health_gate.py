@@ -24,6 +24,7 @@ from model.params import PARAMS
 
 HEALTH = PARAMS["health"]
 CLOSED, TESTING, OPEN = "CLOSED", "TESTING", "OPEN"
+FAILED = "FAILED"       # Only in HealthGate.status
 
 
 class HealthGate:
@@ -37,6 +38,11 @@ class HealthGate:
         self.spread_warning = False     # SPREAD register, [3:0]
         self.spread_fail = False        # SPREAD register, [7:4]
         self._restart()
+
+    @property
+    def status(self):
+        """What cal_ctrl sees: FAILED is a gate that was closed by a failure, until a verdict."""
+        return FAILED if (self.health_fail or self.spread_fail) and not self.tune_fail else self.state
 
     def _restart(self):
         self.repeats = 0        # How many times in a row the last bit has come

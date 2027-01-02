@@ -39,47 +39,49 @@ module gp_health_gate #(
     parameter PROPORTION_MAX = 10'd793,     //! Times in 1024 that fail
     parameter PATTERN_MIN    = 10'd231      //! 1024 - PROPORTION_MAX
 )(
-    input  wire clk,
-    input  wire rst_n,
+    input  wire       clk,
+    input  wire       rst_n,
 
     //! Control, a level: 1 closes the gate, but is no failure
-    input  wire close,
+    input  wire       close,
 
     //! Control, a level: 1 is a failure if the gate is open
-    input  wire output_fail,
+    input  wire       output_fail,
 
     //! Verdict of a calibration. Always taken, so no ready
-    input  wire s_accept,
-    input  wire s_accept_valid,
+    input  wire       s_accept,
+    input  wire       s_accept_valid,
 
     //! Spread check result input. Always taken, so no ready
-    input  wire s_spread_warning,
-    input  wire s_spread_fail,
-    input  wire s_spread_valid,
+    input  wire       s_spread_warning,
+    input  wire       s_spread_fail,
+    input  wire       s_spread_valid,
 
     //! Race result input, one beat per race
-    input  wire s_race_bit,         //! The bit laps[1]
-    input  wire s_race_timeout,     //! 1 = there is no bit
-    input  wire s_race_valid,
-    output wire s_race_ready,
+    input  wire       s_race_bit,           //! The bit laps[1]
+    input  wire       s_race_timeout,       //! 1 = there is no bit
+    input  wire       s_race_valid,
+    output wire       s_race_ready,
 
     //! Random bits AXIS output, 1 bit per beat. Withdrawn when the gate closes
-    output wire m_axis_tdata,
-    output wire m_axis_tvalid,
-    input  wire m_axis_tready,
+    output wire       m_axis_tdata,
+    output wire       m_axis_tvalid,
+    input  wire       m_axis_tready,
 
     //! State and flags, levels
-    output wire open,
-    output wire healthy,
-    output wire health_fail,
-    output wire tune_fail,
-    output wire spread_warning,
-    output wire spread_fail
+    output wire [1:0] state,                //! Also shows a failure
+    output wire       open,
+    output wire       healthy,
+    output wire       health_fail,
+    output wire       tune_fail,
+    output wire       spread_warning,
+    output wire       spread_fail
 );
 
 localparam [1:0] STATE_CLOSED  = 2'd0;
 localparam [1:0] STATE_TESTING = 2'd1;      // Counts the first 1024 bits
 localparam [1:0] STATE_OPEN    = 2'd2;
+localparam [1:0] STATE_FAILED  = 2'd3;      // Only in the output
 
 reg [1:0]   state_reg;
 reg         last_reg;           //! The bit before
@@ -196,6 +198,10 @@ always @(posedge clk or negedge rst_n) begin
     end
 end
 
+// A failed search comes after the failure, and needs no repair by itself
+wire repair = (health_fail_reg || spread_fail_reg) && !tune_fail_reg;
+
+assign state            = repair ? STATE_FAILED : state_reg;
 assign open             = state_reg == STATE_OPEN;
 assign healthy          = healthy_reg;
 assign health_fail      = health_fail_reg;

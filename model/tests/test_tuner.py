@@ -27,9 +27,19 @@ def started(trim=Trim(0, 0, 0x1234), **kw):
 def test_starting_points():
     tuner = Tuner()
     tuner.start(Trim(3, -2, 0x1234), full=True)
-    assert tuner.trim == (0, 0, 0x5555)
+    assert tuner.trim == (0, 0, 0xE270)
     tuner.start(Trim(3, -2, 0x1234), full=False)
     assert tuner.trim == (3, -2, 0x1234)
+
+
+def test_full_search_never_starts_the_same():
+    """Else a trim that is accepted, but fails the health tests, would come back every time."""
+    tuner, starts = Tuner(), set()
+    for _ in range(5):
+        tuner.start(Trim(), full=True)
+        starts.add(tuner.trim)
+        assert tuner.decide(GOOD) == PASS
+    assert len(starts) == 5
 
 
 def test_accepted_keeps_the_trim():

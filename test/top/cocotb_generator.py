@@ -7,6 +7,7 @@ from cocotb.triggers import FallingEdge, Timer
 from chip import ALARM_PIN, DEBUG_PINS, INHIBIT, READY_PIN, Chip, irq_low, quick_racer
 from i2c_host import Nack
 from model.mock_ring import Racer
+from model.tuner import Tuner
 from trng_regs import ADDRESS, ID_VALUE, TMAX_RESET, Ctrl, Irq, Mode, Reg, Status, select, usable
 
 
@@ -130,7 +131,7 @@ async def health(dut):
 @cocotb.test(timeout_time=30, timeout_unit="ms")
 async def lock(dut):
     """LOCK calibrates all racers by itself, then RUN gives random bytes. RAW is blocked."""
-    chip = Chip(dut)
+    chip, tuner = Chip(dut), Tuner()
     # Quick laps again. The search needs one medium step up
     steps = {"coarse_ps": 7.0, "medium_ps": 1.25}
     await chip.start(Racer(offset_ps=0.364 - 1.25, noise_ps=0.12, lap_ps=1000.0, close_ps=100.0, **steps))
@@ -147,7 +148,8 @@ async def lock(dut):
     for racer in range(len(chip.racers)):
         await chip.write(Reg.CTRL, Mode.RAW | select(racer))
         assert await chip.read(Reg.CTRL) == [Ctrl.AUTO_CAL | select(racer)]
-        assert await chip.read(Reg.TRIM_STEP, 3) == [0x10, 0x55, 0x55]
+        tuner.start(None, full=True)        # Another pattern for each
+        assert await chip.read(Reg.TRIM_STEP, 3) == [0x10, *tuner.trim.choice.to_bytes(2, "little")]
         await chip.write(Reg.MANUAL, 0x03)
         await chip.write(Reg.TRIM_STEP, 0x34)
         assert await chip.read(Reg.TRIM_STEP) == [0x10] and await chip.read(Reg.MANUAL) == [0]

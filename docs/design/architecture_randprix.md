@@ -363,7 +363,7 @@ flowchart TB
   A["CAL or AUTO_CAL starts, gate closes"] --> B[Measure 256 races]
   B --> D{"Spread, average and timeouts OK?"}
   D -- yes --> H["Restart health tests, 1024 clean bits"]
-  H --> O["Open the gate, next racer"]
+  H --> O["Open the gate"]
   D -- no --> F{"64 choice patterns used?"}
   F -- yes --> X["Mark racer failed, gate stays closed"]
   F -- no --> W["Step the trim, or take a new choice pattern"]
@@ -455,14 +455,14 @@ flowchart TB
   N -- 64 used --> F["Failed: gate stays closed"]
 ```
 
-The gate closes before the first measurement. A full search starts from coarse 0, medium 0 and an alternating choice pattern; a quick search starts from the current trim. After each measurement the tuner uses the first rule that applies:
+The gate closes before the first measurement. A full search starts from coarse 0, medium 0 and the next choice pattern; a quick search starts from the current trim. After each measurement the tuner uses the first rule that applies:
 
 1. **Accepted:** the search ends with Pass, and the health tests of the racer restart.
 2. **Same winner as before, or first measurement with this pattern:** step the trim against the winning edge. The step is coarse if `sum` < 31,744 (under 124 laps on average) and coarse is not at its end; otherwise it is medium. After 9 timeouts the step is always medium, because the ring is almost matched.
 3. **Other winner, or no step left:** take the next choice pattern from a 16-bit LFSR and keep the coarse and medium settings.
 4. **All 64 patterns used:** the search ends with Failed. The failure flag is set and the gate stays closed. The starting pattern counts as the first of the 64.
 
-The alternating pattern is 0x5555. The LFSR is x^16 + x^14 + x^13 + x^11 + 1, shifted right one step per new pattern. It starts from 0xACE1 at reset and is never restarted, so a new search tries other patterns. A quick search differs from a full one only in where it starts.
+The LFSR is x^16 + x^14 + x^13 + x^11 + 1, shifted right one step per new pattern. It starts from 0xACE1 at reset, which makes the first pattern 0xE270. It is never restarted, so a new search tries other patterns, and no two full searches start from the same trim. A quick search differs from a full one only in where it starts.
 
 Besides the trim itself, the tuner stores only the last winner and the number of patterns used. The number of steps per pattern is limited by the trim range, so every search ends.
 
@@ -480,8 +480,8 @@ A racer needs about 8 measurements on average, and 99.9% need at most 53, on a t
 
 - Offer a new trim code to the channel with a handshake. The channel holds the trim in use, and takes a new code only in CLEAR, while `start` is low. It then starts CLEAR again, so that a glitch in the ring is not counted as a lap. Ignore the first 4 races after a change.
 - Calibrate only when the driver asks, or after a failure or an inhibit pause if AUTO_CAL is on. The gate of that racer closes first and opens only if the result passes.
-- One racer at a time, the lowest number first: requests from CAL, then racers stopped by an inhibit pause, then failed ones. The next one starts when the gate of the present one has opened, or its search or a health test has failed.
-- A disabled racer waits until it is enabled, and its CAL bit reads 1 until then. If it is disabled during its calibration, that starts again later. The other racers are calibrated meanwhile.
+- One racer at a time, the lowest number first: requests from CAL, then racers stopped by an inhibit pause, then failed ones. The next one starts as soon as the search of the present one has ended. The 1024 clean bits are left to its health gate, and a racer that fails there counts as a failed one like any other. One exception keeps the output going: a racer whose gate is open waits until no other racer is giving its 1024 bits, so never two working racers are out at once.
+- A disabled racer waits until it is enabled, and its CAL bit reads 1 until then. If it is disabled during its search, that starts again later, and during its 1024 bits, these go on later. The other racers are calibrated meanwhile.
 - A racer in manual mode is skipped, and its CAL bit clears. If it enters manual mode during its calibration, that ends without a verdict.
 - In RAW and LAP, the selected racer waits for the host to read, so its calibration goes on only as fast as that. Each new trim restarts the data.
 - Never tune on the ones/zeros ratio of the output. That would hide a weak source.
@@ -664,9 +664,9 @@ A system without the IRQ wire polls STATUS instead, at least once per second. Th
 `AUTO_CAL` is CTRL bit 4 and is 0 after reset. When it is 1, the chip handles a racer failure as follows:
 
 1. The gate closes and the failure interrupt is set, exactly as without `AUTO_CAL`.
-2. The chip runs a quick search on that racer, then a full search if the quick one fails.
+2. The chip runs a quick search on that racer, then a full search if the quick one fails. The second and third automatic calibration of a racer start with the full search: its spread can look good at a trim where its bits fail the health tests, and a quick search would accept that trim again.
 3. If a search succeeds, the gate opens after 1024 clean bits. The interrupt bit stays set, so the driver still learns about the failure.
-4. If both searches fail, the gate stays closed until the driver acts. The same goes for a failed search that the driver or LOCK has started. `AUTO_CAL` therefore reacts only to the health tests and the spread check, never to a failed search.
+4. If the full search fails too, the gate stays closed until the driver acts. The same goes for a failed search that the driver or LOCK has started. `AUTO_CAL` therefore reacts only to the health tests and the spread check, never to a failed search.
 
 Each racer gets at most 3 automatic calibrations. Only a CAL request for that racer gives it 3 again; clearing IRQ does not. This limit stops a faulty racer from recalibrating forever without anyone noticing.
 

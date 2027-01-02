@@ -7,20 +7,26 @@ One racer at a time goes through these states:
   IDLE     the next racer is chosen
   ASK      its gate closes, and the tuner is asked for a search
   SEARCH   the tuner works
-  OPENING  the search has passed. Waits for the gate to open or for a health failure
+
+After a search that has passed, the health gate tests the racer by itself, and the next
+racer can start. Only one whose gate is open waits for the end of such tests, so that
+never two working racers are out at once.
 
 Who comes first: CAL requests, then the racers that an inhibit pause stopped, then
 failed racers. The last two only with AUTO_CAL. Their search is a quick one, and
-a full one if that fails. Only a failed racer uses one of its attempts.
+a full one if that fails. Only a failed racer uses one of its attempts, and only the
+first of them starts with the quick search.
 
 A racer that is switched off waits, also in the middle of its calibration, which
-starts again later. The same goes for an inhibit pause with AUTO_CAL. A racer in
-manual mode is skipped.
+starts again later. An inhibit pause with AUTO_CAL does the same, and also ends the tests.
+A racer in manual mode is skipped.
 """
 from dataclasses import dataclass
 
+from model.health_gate import FAILED, OPEN, TESTING
+
 ATTEMPTS = 3
-IDLE, ASK, SEARCH, OPENING = "IDLE", "ASK", "SEARCH", "OPENING"
+IDLE, ASK, SEARCH = "IDLE", "ASK", "SEARCH"
 
 
 @dataclass
@@ -28,10 +34,7 @@ class Inputs:
     """One clock. The lists have one element per racer."""
     enable: list
     manual: list
-    is_open: list
-    health_fail: list
-    spread_fail: list
-    tune_fail: list
+    gate: list              # HealthGate.status
     auto_cal: int = 0
     lock: int = 0
     inhibit: int = 0
@@ -45,6 +48,7 @@ class Inputs:
 class Outputs:
     state: str
     racer: int
+    run: int                # The rings must run, in every mode
     abort: int              # The tuner must stop
     full: int
     close: list
@@ -68,17 +72,18 @@ class CalCtrl:
         locking = x.lock and not self.last_lock
         self.last_lock = x.lock
         pause = x.inhibit and x.auto_cal
-        failed = [x.auto_cal and (x.health_fail[r] or x.spread_fail[r]) and not x.tune_fail[r]
-                  and not x.manual[r] and self.attempts[r] < ATTEMPTS for r in range(n)]
+        failed = [x.auto_cal and x.gate[r] == FAILED and not x.manual[r] and self.attempts[r] < ATTEMPTS for r in range(n)]
         working = self.state != IDLE
+        testing = [x.gate[r] == TESTING and not x.manual[r] for r in range(n)]
+        tests = any(testing[r] and x.enable[r] for r in range(n))
         put_back = working and (pause or not x.enable[i]) and not x.manual[i] and not locking
         abort = working and bool(locking or pause or x.manual[i] or not x.enable[i])
 
-        out = Outputs(self.state, i, int(abort), self.full,
+        out = Outputs(self.state, i, int(working or tests), int(abort), self.full,
                       close=[int(bool(locking or (pause and not x.manual[r])
                                       or (self.state == ASK and i == r))) for r in range(n)],
                       busy=[int(bool(self.wanted[r] or self.again[r] or failed[r]
-                                     or (working and i == r))) for r in range(n)],
+                                     or testing[r] or (working and i == r))) for r in range(n)],
                       accept=[None] * n)
 
         chosen = None
@@ -86,10 +91,13 @@ class CalCtrl:
             for group in (self.wanted, self.again, failed):
                 ready = [r for r in range(n) if group[r] and x.enable[r] and not x.manual[r]]
                 if ready:
+                    if x.gate[ready[0]] == OPEN and tests:
+                        break
                     chosen = ready[0]
                     self.racer, self.state = chosen, ASK
                     self.auto = int(group is not self.wanted)
-                    self.full = 0 if self.auto else self.wanted_full[chosen]
+                    self.full = (self.wanted_full[chosen] if group is self.wanted else
+                                 int(group is failed and self.attempts[chosen] > 0))
                     self.attempts[chosen] += group is failed
                     break
         elif abort:
@@ -99,13 +107,11 @@ class CalCtrl:
                 self.state = SEARCH
         elif self.state == SEARCH and x.verdict is not None:
             if x.verdict:
-                self.state, out.accept[i] = OPENING, 1
+                self.state, out.accept[i] = IDLE, 1
             elif self.auto and not self.full:
                 self.state, self.full = ASK, 1
             else:
                 self.state, out.accept[i] = IDLE, 0
-        elif self.state == OPENING and (x.is_open[i] or x.health_fail[i]):
-            self.state = IDLE
 
         for r in range(n):
             back = put_back and r == i
@@ -113,7 +119,7 @@ class CalCtrl:
             self.wanted[r] = int(bool(r in x.request
                                       or (keep and (self.wanted[r] or (back and not self.auto)))))
             self.again[r] = int(bool(keep and (self.again[r] or (back and self.auto)
-                                               or (pause and x.is_open[r]))))
+                                               or (pause and x.gate[r] in (TESTING, OPEN)))))
             if r in x.request:
                 self.wanted_full[r], self.attempts[r] = x.full, 0
         return out

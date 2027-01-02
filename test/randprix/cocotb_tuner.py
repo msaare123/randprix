@@ -180,6 +180,7 @@ async def cancel(dut):
             dut.m_trim_ready.value = 1
             await FallingEdge(dut.clk)
             dut.m_trim_ready.value = 0
+            bench.model.start(bench.trim, full=True)
         if stage >= 2:
             dut.m_meas_ready.value = 1
             await FallingEdge(dut.clk)

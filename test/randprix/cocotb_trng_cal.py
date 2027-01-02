@@ -194,7 +194,7 @@ async def beyond_the_trim_range(dut):
     assert await bench.peek(Reg.FAIL) == [0] and int(dut.usable.value) >> last == 1
 
 
-@cocotb.test(timeout_time=12, timeout_unit="ms")
+@cocotb.test(timeout_time=24, timeout_unit="ms")
 async def auto_cal(dut):
     """A failed racer recovers without the driver, but only three times."""
     bench = Trimmed(dut)
@@ -224,7 +224,7 @@ async def auto_cal(dut):
     await shadow.until(lambda: not dut.cal_busy.value)
     await ClockCycles(dut.clk, 20_000)
     await FallingEdge(dut.clk)
-    assert len(shadow.searches) == 2 and dut.cal_busy.value == 0
+    assert [s[:2] for s in shadow.searches] == [(last, 1)] * 2 and dut.cal_busy.value == 0
     assert await bench.peek(Reg.FAIL) == [1 << last]
     await bench.write(Reg.IRQ, 0x0F)                    # Gives no new attempt
     await ClockCycles(dut.clk, 1000)
@@ -264,7 +264,7 @@ async def inhibit_and_auto_cal(dut):
         while not dut.usable.value:
             await FallingEdge(dut.clk)
         assert len(shadow.mixed) == before
-        await bench.finished()
+        await shadow.until(lambda: not dut.cal_busy.value)      # Ends as the last gate opens
         assert [s[:2] for s in shadow.searches] == [(i, 0) for i in range(bench.n)]
         assert dut.usable.value == everything and await bench.peek(Reg.FAIL) == [0]
         assert await bench.peek(Reg.IRQ) == [0x08]
@@ -386,16 +386,16 @@ async def perfectly_matched_ring(dut):
     bench = Trimmed(dut)
     racers = factory(1)
     for racer in racers:
-        racer.offset_ps -= racer.mismatch(0, 0, 0x5555)
-        assert abs(racer.mismatch(0, 0, 0x5555)) < 1e-9
+        racer.offset_ps -= racer.mismatch(0, 0, 0xE270)
+        assert abs(racer.mismatch(0, 0, 0xE270)) < 1e-9
     await bench.start(*racers)
     shadow = Shadow(bench)
     await bench.write(Reg.CAL, FULL | 1)
     await shadow.until(lambda: shadow.results)
     first = shadow.results[0][2]
     assert first.tmo == 9 and first.races < 30
-    await shadow.until(lambda: shadow.trim(0) != (0, 0, 0x5555))
-    assert shadow.trim(0) == (0, 1, 0x5555)     # Never a coarse step after timeouts
+    await shadow.until(lambda: shadow.trim(0) != (0, 0, 0xE270))
+    assert shadow.trim(0) == (0, 1, 0xE270)     # Never a coarse step after timeouts
     await bench.finished()
     assert shadow.searches[0][3] == PASS and dut.usable.value == 1
 

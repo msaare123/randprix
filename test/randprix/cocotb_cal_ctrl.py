@@ -7,7 +7,10 @@ import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import FallingEdge, ReadOnly
 
-from model.cal_ctrl import ASK, IDLE, OPENING, SEARCH, CalCtrl, Inputs
+from model.cal_ctrl import ASK, IDLE, SEARCH, CalCtrl, Inputs
+from model.health_gate import CLOSED, FAILED, OPEN, TESTING
+
+GATE = [CLOSED, TESTING, OPEN, FAILED]      # Their numbers in the RTL
 
 
 def bits(values):
@@ -22,10 +25,8 @@ async def same_as_the_model(dut, seed):
     model, seen, attempts = CalCtrl(n), set(), 0
     dut.rst_n.value = 0
     cocotb.start_soon(Clock(dut.clk, 20, "ns").start())
-    x = Inputs(enable=[1] * n, manual=[0] * n, is_open=[0] * n, health_fail=[0] * n,
-               spread_fail=[0] * n, tune_fail=[0] * n)
-    for name in ("auto_cal", "lock", "inhibit", "manual", "open", "health_fail", "spread_fail",
-                 "tune_fail", "s_valid", "m_ready", "s_verdict_valid"):
+    x = Inputs(enable=[1] * n, manual=[0] * n, gate=[CLOSED] * n)
+    for name in ("auto_cal", "lock", "inhibit", "manual", "gate_state", "s_valid", "m_ready", "s_verdict_valid"):
         getattr(dut, name).value = 0
     dut.enable.value = (1 << n) - 1
     for _ in range(3):
@@ -44,22 +45,20 @@ async def same_as_the_model(dut, seed):
                 x.enable[r] ^= 1
             if rng.random() < (0.1 if x.manual[r] else 0.01):
                 x.manual[r] ^= 1
-            if x.is_open[r] and rng.random() < 0.01:
-                x.is_open[r] = 0
-                rng.choice([x.health_fail, x.spread_fail])[r] = 1
+            if x.gate[r] == OPEN and rng.random() < 0.01:
+                x.gate[r] = FAILED
+            elif x.gate[r] == TESTING and rng.random() < 0.02:
+                x.gate[r] = rng.choice([OPEN, OPEN, FAILED])
         x.request = tuple(r for r in range(n) if rng.random() < 0.5) if rng.random() < 0.02 else ()
         x.full = rng.getrandbits(1)
         x.taken = rng.random() < 0.5
         x.verdict = int(rng.random() < 0.6) if model.state == SEARCH and rng.random() < 0.2 else None
-        if model.state == OPENING and rng.random() < 0.1:
-            rng.choice([x.is_open, x.is_open, x.health_fail])[model.racer] = 1
 
         for name in ("auto_cal", "lock", "inhibit"):
             getattr(dut, name).value = getattr(x, name)
-        for name, port in (("enable", "enable"), ("manual", "manual"), ("is_open", "open"),
-                           ("health_fail", "health_fail"), ("spread_fail", "spread_fail"),
-                           ("tune_fail", "tune_fail")):
-            getattr(dut, port).value = bits(getattr(x, name))
+        for name in ("enable", "manual"):
+            getattr(dut, name).value = bits(getattr(x, name))
+        dut.gate_state.value = sum(GATE.index(g) << 2 * r for r, g in enumerate(x.gate))
         dut.s_racers.value = sum(1 << r for r in x.request)
         dut.s_full.value, dut.s_valid.value = x.full, bool(x.request)
         dut.m_ready.value = x.taken
@@ -67,7 +66,7 @@ async def same_as_the_model(dut, seed):
         await ReadOnly()
         out = model.step(x)
         attempts = max(attempts, *model.attempts)
-        assert dut.busy.value == (out.state != IDLE) and dut.cancel.value == out.abort
+        assert dut.busy.value == out.run and dut.cancel.value == out.abort
         assert dut.close.value == bits(out.close) and dut.cal_busy.value == bits(out.busy)
         assert dut.m_valid.value == (out.state == ASK and not out.abort)
         if out.state != IDLE:
@@ -80,9 +79,9 @@ async def same_as_the_model(dut, seed):
         await FallingEdge(dut.clk)
         for r in range(n):
             if out.accept[r]:
-                x.health_fail[r] = x.spread_fail[r] = x.tune_fail[r] = 0
+                x.gate[r] = TESTING
             elif out.accept[r] == 0:
-                x.tune_fail[r] = 1
-            if out.close[r]:
-                x.is_open[r] = 0
+                x.gate[r] = CLOSED
+            if out.close[r] and x.gate[r] != FAILED:
+                x.gate[r] = CLOSED
     assert len(seen) >= 20 and attempts == 3

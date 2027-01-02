@@ -105,7 +105,7 @@ reg         raw_valid_reg;
 reg         is_tuning_reg;      //! gp_stats works for the tuner, not as a check
 reg [1:0]   turn_reg;           //! Racer of the next spread check
 
-wire        cal_active;     //! A racer is being calibrated
+wire        cal_active;     //! A racer is being calibrated, or tested after it
 wire [1:0]  cal_racer;
 
 wire sampling = mode == MODE_RAW || mode == MODE_LAP;
@@ -538,18 +538,19 @@ tuner_inst (
 /*! ***************************************************************************
  * gp_cal_ctrl: which racer is calibrated, and when
  * ************************************************************************* */
-wire [N_RACERS-1:0] open;
-wire [N_RACERS-1:0] health_fail;
-wire [N_RACERS-1:0] tune_fail;
-wire [N_RACERS-1:0] spread_warning;
-wire [N_RACERS-1:0] spread_fail;
-wire [N_RACERS-1:0] cal_close;
-wire [N_RACERS-1:0] cal_busy;
-wire [N_RACERS-1:0] ask_racers;
-wire                ask_full;
-wire                ask_valid;
-wire                verdict_pass;
-wire                verdict_valid;
+wire [  N_RACERS-1:0]   open;
+wire [2*N_RACERS-1:0]   gate_state;
+wire [  N_RACERS-1:0]   health_fail;
+wire [  N_RACERS-1:0]   tune_fail;
+wire [  N_RACERS-1:0]   spread_warning;
+wire [  N_RACERS-1:0]   spread_fail;
+wire [  N_RACERS-1:0]   cal_close;
+wire [  N_RACERS-1:0]   cal_busy;
+wire [  N_RACERS-1:0]   ask_racers;
+wire                    ask_full;
+wire                    ask_valid;
+wire                    verdict_pass;
+wire                    verdict_valid;
 
 gp_cal_ctrl #(
     .N_RACERS           (N_RACERS)
@@ -565,10 +566,7 @@ gp_cal_ctrl #(
     .manual             (manual),
 
     // State of each racer
-    .open               (open),
-    .health_fail        (health_fail),
-    .spread_fail        (spread_fail),
-    .tune_fail          (tune_fail),
+    .gate_state         (gate_state),
 
     // Calibration request
     .s_racers           (ask_racers),
@@ -639,6 +637,7 @@ for (g = 0; g < N_RACERS; g = g + 1) begin : g_gate
         .m_axis_tready      (gate_ready[g]),
 
         // State and flags
+        .state              (gate_state[2*g+:2]),
         .open               (open[g]),
         .healthy            (healthy[g]),
         .health_fail        (health_fail[g]),
@@ -706,6 +705,7 @@ output_test_inst (
     .m_axis_tready      (1'b1),
 
     // State and flags
+    .state              (),
     .open               (),
     .healthy            (),
     .health_fail        (output_fail),

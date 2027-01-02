@@ -34,6 +34,7 @@ always @(posedge clk) rst_n <= 1'b1;
 wire    s_race_ready;
 wire    m_axis_tdata;
 wire    m_axis_tvalid;
+wire [1:0]  gate_state;
 wire    open;
 wire    healthy;
 wire    health_fail;
@@ -59,6 +60,7 @@ dut (
     .m_axis_tdata       (m_axis_tdata),
     .m_axis_tvalid      (m_axis_tvalid),
     .m_axis_tready      (m_axis_tready),
+    .state              (gate_state),
     .open               (open),
     .healthy            (healthy),
     .health_fail        (health_fail),
@@ -94,6 +96,9 @@ wire p_closed_gate_is_silent = !m_axis_tvalid || (open && healthy && !close);
 
 // 61 equal bits in a row never leave
 wire p_never_61_equal = run_reg <= 7'd60;
+
+// What gp_cal_ctrl sees as failed is a closed gate, so no other state is hidden
+wire p_failed_is_closed = gate_state != 2'd3 || state == CLOSED;
 
 wire h_state   = state != 2'd3;
 wire h_healthy = !open || healthy;
